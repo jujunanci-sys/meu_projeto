@@ -505,6 +505,16 @@
   const HIST_URL = 'https://economia.awesomeapi.com.br/json/daily/USD-BRL/30';
   const FALLBACK_LIVE = 'https://api.frankfurter.app/latest?from=USD&to=BRL';
   const STORE_KEY = 'dolar-app:salvos';
+  // Sem internet: mostra a última cotação e o histórico guardados no aparelho.
+  const LAST_KEY = 'dolar-app:ultima-cotacao';
+  const HIST_KEY = 'dolar-app:historico';
+  let fromCache = false;
+  const quando = ts => {
+    const d = new Date(ts), hoje = new Date();
+    const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    return d.toDateString() === hoje.toDateString() ? `hoje às ${hora}` : `${d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} às ${hora}`;
+  };
+  const offlineText = () => `Sem internet · cotação de ${quando(lastTick)}`;
 
   const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 4 });
   const brl2 = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -533,17 +543,21 @@
         else throw e;
       } catch {
         $('dot').classList.add('off');
-        $('status').textContent = 'Sem conexão com a cotação. Tentando de novo…';
+        $('status').textContent = lastTick ? offlineText() : 'Sem conexão com a cotação. Tentando de novo…';
       }
     } finally {
       inFlight = false;
     }
   }
 
-  function update(price, low, high, pct) {
+  function update(price, low, high, pct, cached) {
     const prev = current;
     current = price;
     lastTick = Date.now();
+    if (!cached) {
+      fromCache = false;
+      try { localStorage.setItem(LAST_KEY, JSON.stringify({ price, low, high, pct, at: lastTick })); } catch {}
+    }
 
     const el = $('price');
     el.innerHTML = `<span class="cur">R$</span>${num(price)}`;
@@ -574,12 +588,14 @@
     renderSim();
     renderSaved();
     renderChart();
-    checkAlert();
+    if (!cached) checkAlert();
   }
 
   function tick() {
     $('clock').textContent = new Date().toLocaleTimeString('pt-BR');
-    if (lastTick) {
+    if (lastTick && fromCache) {
+      $('status').textContent = offlineText();
+    } else if (lastTick) {
       const s = Math.round((Date.now() - lastTick) / 1000);
       $('status').textContent = s <= 1 ? 'Ao vivo' : `Ao vivo · há ${s}s`;
     }
@@ -604,7 +620,13 @@
         const r = await fetch(`https://api.frankfurter.app/${start}..?from=USD&to=BRL`);
         const j = await r.json();
         history = Object.entries(j.rates).map(([k, v]) => ({ date: new Date(k + 'T12:00:00'), value: v.BRL }));
-      } catch { history = []; }
+      } catch {
+        history = [];
+        try { history = (JSON.parse(localStorage.getItem(HIST_KEY)) || []).map(h => ({ date: new Date(h.t), value: h.v })); } catch {}
+      }
+    }
+    if (history.length) {
+      try { localStorage.setItem(HIST_KEY, JSON.stringify(history.map(h => ({ t: h.date.getTime(), v: h.value })))); } catch {}
     }
     renderVerdict();
     renderChart();
@@ -898,6 +920,18 @@
     $('iosHint').hidden = true;
     try { localStorage.setItem('dolar-app:dica-ios', '1'); } catch {}
   });
+
+  // Mostra na hora a última cotação guardada; a da internet substitui assim que chegar.
+  try {
+    const last = JSON.parse(localStorage.getItem(LAST_KEY));
+    if (last && last.price) {
+      fromCache = true;
+      update(last.price, last.low, last.high, last.pct, true);
+      lastTick = last.at;
+      $('dot').classList.add('off');
+      $('status').textContent = offlineText();
+    }
+  } catch {}
 
   renderSaved();
   fetchHistory();

@@ -1,7 +1,7 @@
 // Service worker do Dólar Hoje.
 // Guarda a "casca" do app para ele abrir rápido e funcionar como app instalado.
-// A cotação nunca vem do cache: sempre da internet.
-const CACHE = 'dolar-hoje-v7';
+// A cotação vem da internet; o app guarda a última para mostrar quando estiver sem sinal.
+const CACHE = 'dolar-hoje-v8';
 const SHELL = [
   './',
   './index.html',
@@ -25,19 +25,33 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-  const url = new URL(event.request.url);
-  if (event.request.method !== 'GET' || url.origin !== self.location.origin) return; // APIs e fontes: direto da rede
+  const req = event.request;
+  const url = new URL(req.url);
+  if (req.method !== 'GET') return;
 
-  // Arquivos do app: tenta a rede primeiro (pega atualizações); sem internet, usa o cache.
-  event.respondWith(
-    fetch(event.request)
-      .then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(event.request, copy));
-        return res;
-      })
-      .catch(() => caches.match(event.request).then(r => r || caches.match('./index.html')))
-  );
+  // Fontes: guardadas no aparelho para o visual ficar igual sem internet.
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    event.respondWith(caches.open(CACHE).then(async c => {
+      const hit = await c.match(req);
+      const net = fetch(req).then(res => { if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone()); return res; }).catch(() => hit);
+      return hit || net;
+    }));
+    return;
+  }
+  if (url.origin !== self.location.origin) return; // cotação: sempre da internet (a última fica guardada pelo app)
+
+  // Arquivos do app: tenta a rede primeiro (pega atualizações); sem internet ou com sinal
+  // muito fraco (mais de 4 s), usa o que está guardado.
+  event.respondWith((async () => {
+    const cached = await caches.match(req).then(r => r || (req.mode === 'navigate' ? caches.match('./index.html') : undefined));
+    const net = fetch(req).then(res => {
+      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+      return res;
+    });
+    if (!cached) return net.catch(() => caches.match('./index.html'));
+    const timeout = new Promise(resolve => setTimeout(() => resolve(cached), 4000));
+    return Promise.race([net.catch(() => cached), timeout]);
+  })());
 });
 
 // Tocar na notificação abre (ou traz para frente) o app.
