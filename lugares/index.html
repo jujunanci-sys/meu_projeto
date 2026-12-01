@@ -1,0 +1,271 @@
+<title>Lugares para Visitar</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, travel
+   IDEA a passport: each place is a page entry, visited ones get a stamp
+   PICTURE a route band of stops across the top, filled as places are visited
+   COLOUR white ground, ink navy, cobalt band, coral stamp, sun yellow
+   TYPE Archivo 800 display + Inter
+   LAYOUT laptop: form left, list right under the route band; phone: band, form, list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1424);--ink:light-dark(#14213d,#eef2fb);--mut:light-dark(#5a6780,#a3afc6);--band:light-dark(#1d4ed8,#173a9e);--bandink:#ffffff;--coral:light-dark(#e8542f,#ff7a59);--sun:#ffd166;--card:light-dark(#f5f7fc,#161e33);--line:light-dark(#d9dfec,#2a3552)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:var(--bandink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:24px}
+h1{font:800 clamp(32px,5vw,48px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0}
+.top{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+.stats{display:flex;gap:24px}
+.stat b{display:block;font:800 32px/1 Archivo,sans-serif}
+.stat span{font-size:14px;opacity:.85}
+.route{position:relative;height:96px;margin-top:20px}
+.route svg{position:absolute;inset:0;width:100%;height:100%}
+main{padding-block:28px 56px}
+.grid{display:grid;gap:28px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,360px) minmax(0,1fr);align-items:start}form.panel{position:sticky;top:16px}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+h2{font:800 22px/1.2 Archivo,sans-serif;margin:0 0 14px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--band);outline-offset:1px}
+textarea{min-height:72px;resize:vertical}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.btns{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+button{font:600 15px Inter,sans-serif;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button:hover{border-color:var(--ink)}
+button.pri{background:var(--band);border-color:var(--band);color:#fff}
+button.pri:hover{filter:brightness(1.1)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.tools input{flex:1 1 200px;width:auto}
+.tools select{flex:0 1 180px;width:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:36px;padding:6px 12px;font-size:14px;border-radius:999px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:grid;gap:12px}
+.place{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.num{font:800 18px/1 Archivo,sans-serif;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:2px dashed var(--line);color:var(--mut)}
+.place.done .num{background:var(--coral);border:2px solid var(--coral);color:#fff}
+.place h3{font:800 19px/1.25 Archivo,sans-serif;margin:0}
+.place.done h3{color:var(--mut)}
+.addr{margin:4px 0 0;overflow-wrap:anywhere}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.tag{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.tag.p{background:var(--sun);border-color:var(--sun);color:#14213d}
+.notes{color:var(--mut);font-size:15px;margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.links{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:14px;font-weight:600}
+.links a{color:var(--band)}
+:root[data-theme=dark] .links a{color:#8fb0ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .links a{color:#8fb0ff}}
+.acts{display:flex;flex-direction:column;gap:6px}
+.acts button{min-height:36px;padding:6px 10px;font-size:13px}
+.stamp{position:absolute;right:110px;top:10px;transform:rotate(-12deg);border:3px solid var(--coral);color:var(--coral);border-radius:8px;padding:2px 8px;font:800 14px Archivo,sans-serif;letter-spacing:.04em;opacity:.85;pointer-events:none}
+.confirm{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border-radius:10px;padding:10px 12px;font-size:14px}
+.empty{text-align:center;padding:40px 16px;border:2px dashed var(--line);border-radius:14px;color:var(--mut)}
+.empty b{display:block;font:800 22px Archivo,sans-serif;color:var(--ink);margin-bottom:6px}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+.err{color:var(--coral);font-size:14px;margin-top:8px}
+@media(max-width:600px){.place{grid-template-columns:auto minmax(0,1fr)}.acts{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.stamp{right:12px}}
+@media(prefers-reduced-motion:no-preference){.place{transition:border-color .2s}.place:hover{border-color:var(--mut)}}
+</style>
+
+<header class="pad"><div class="wrap">
+  <div class="top">
+    <h1>Lugares para visitar</h1>
+    <div class="stats">
+      <div class="stat"><b id="sTotal">0</b><span>na lista</span></div>
+      <div class="stat"><b id="sDone">0</b><span>visitados</span></div>
+      <div class="stat"><b id="sPct">0%</b><span>do roteiro</span></div>
+    </div>
+  </div>
+  <div class="route" id="route" aria-hidden="true"></div>
+</div></header>
+
+<main class="pad"><div class="wrap grid">
+  <form class="panel" id="form" autocomplete="off">
+    <h2 id="formTitle">Novo lugar</h2>
+    <label for="fNome">Nome do lugar *</label>
+    <input id="fNome" required maxlength="120" placeholder="Ex.: Museu do Amanhã">
+    <label for="fEnd">Endereço *</label>
+    <input id="fEnd" required maxlength="240" placeholder="Rua, número, bairro">
+    <div class="row2">
+      <div><label for="fCidade">Cidade</label><input id="fCidade" maxlength="80" placeholder="Rio de Janeiro"></div>
+      <div><label for="fCat">Categoria</label><select id="fCat"></select></div>
+    </div>
+    <label for="fPri">Prioridade</label>
+    <select id="fPri"><option value="2">Quero muito ir</option><option value="1" selected>Normal</option><option value="0">Se der tempo</option></select>
+    <label for="fNotas">Observações</label>
+    <textarea id="fNotas" maxlength="1000" placeholder="Horário, preço, quem indicou…"></textarea>
+    <div class="btns">
+      <button class="pri" type="submit" id="fSalvar">Adicionar lugar</button>
+      <button type="button" id="fCancelar" hidden>Cancelar edição</button>
+    </div>
+    <div class="err" id="err" hidden></div>
+    <p class="note" id="modo">Carregando…</p>
+  </form>
+
+  <section>
+    <div class="tools">
+      <input id="busca" type="search" placeholder="Buscar por nome, endereço ou cidade" aria-label="Buscar">
+      <select id="ordem" aria-label="Ordenar">
+        <option value="pri">Prioridade</option><option value="new">Mais recentes</option><option value="az">Nome (A–Z)</option><option value="city">Cidade</option>
+      </select>
+    </div>
+    <div class="tools chips" id="chips"></div>
+    <div class="list" id="list"></div>
+  </section>
+</div></main>
+
+<script>
+{
+const CATS=["Restaurante","Bar / Café","Museu / Cultura","Natureza / Parque","Praia","Passeio / Ponto turístico","Compras","Evento","Outro"];
+const PRI=["Se der tempo","Normal","Quero muito ir"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let places=[],editing=null,confirmDel=null,filtro="todos",store=null,canWrite=true;
+
+$("fCat").innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join("");
+$("fCat").value="Passeio / Ponto turístico";
+
+/* ---------- armazenamento: banco compartilhado (artifact) ou navegador ---------- */
+const LS="lugares-para-visitar-v1";
+const local={
+  load(){try{return JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){return[]}},
+  save(){try{localStorage.setItem(LS,JSON.stringify(places))}catch(e){}},
+  async put(p){const i=places.findIndex(x=>x.id===p.id);if(i>=0)places[i]=p;else places.push(p);this.save();render()},
+  async del(id){places=places.filter(x=>x.id!==id);this.save();render()}
+};
+function useLocal(){store=local;places=local.load();$("modo").textContent="Salvo neste navegador.";render()}
+
+async function start(){
+  const db=window.claude?.use?await window.claude.use("db").catch(()=>null):null;
+  if(!db){useLocal();return}
+  const user=await window.claude.use("user").catch(()=>null);
+  if(user?.can){const c=await user.can("data.write");if(c===false)canWrite=false}
+  const col=db.collection("lugares");
+  store={
+    async put(p){const{id,...body}=p;await col.doc(id).set(body)},
+    async del(id){await col.doc(id).delete()}
+  };
+  $("modo").textContent="Conectando…";
+  const t=setTimeout(()=>{$("modo").textContent="Não foi possível carregar a lista ainda. Verifique a conexão."},10000);
+  col.onSnapshot(s=>{
+    places=s.docs.map(d=>({id:d.id,...d.data()}));
+    if(!s.metadata.fromCache){clearTimeout(t);$("modo").textContent=canWrite?"Salvo na nuvem — aparece em qualquer aparelho.":"Somente leitura."}
+    render();
+  },e=>{clearTimeout(t);$("modo").textContent="Erro ao carregar ("+e.code+")."});
+  if(!canWrite){$("form").querySelectorAll("input,select,textarea,button").forEach(el=>el.disabled=true)}
+}
+
+/* ---------- formulário ---------- */
+function resetForm(){
+  editing=null;$("form").reset();$("fCat").value="Passeio / Ponto turístico";$("fPri").value="1";
+  $("formTitle").textContent="Novo lugar";$("fSalvar").textContent="Adicionar lugar";$("fCancelar").hidden=true;$("err").hidden=true;
+}
+$("fCancelar").onclick=resetForm;
+$("form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const nome=$("fNome").value.trim(),endereco=$("fEnd").value.trim();
+  if(!nome||!endereco)return;
+  const old=editing?places.find(p=>p.id===editing):null;
+  const p={id:editing||("l"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),
+    nome,endereco,cidade:$("fCidade").value.trim(),categoria:$("fCat").value,prioridade:+$("fPri").value,
+    notas:$("fNotas").value.trim(),visitado:old?.visitado||false,criado:old?.criado||Date.now()};
+  try{await store.put(p);resetForm();$("fNome").focus()}
+  catch(er){$("err").hidden=false;$("err").textContent=er?.code==="quota_exceeded"?"A lista está cheia. Apague alguns lugares.":"Não foi possível salvar. Tente de novo."}
+});
+
+function edit(id){
+  const p=places.find(x=>x.id===id);if(!p)return;
+  editing=id;$("fNome").value=p.nome;$("fEnd").value=p.endereco;$("fCidade").value=p.cidade||"";
+  $("fCat").value=p.categoria||"Outro";$("fPri").value=String(p.prioridade??1);$("fNotas").value=p.notas||"";
+  $("formTitle").textContent="Editar lugar";$("fSalvar").textContent="Salvar alterações";$("fCancelar").hidden=false;
+  $("form").scrollIntoView({behavior:"smooth",block:"start"});$("fNome").focus({preventScroll:true});
+}
+
+/* ---------- lista ---------- */
+const mapsUrl=p=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([p.nome,p.endereco,p.cidade].filter(Boolean).join(", "));
+const wazeUrl=p=>"https://waze.com/ul?navigate=yes&q="+encodeURIComponent([p.endereco,p.cidade].filter(Boolean).join(", "));
+
+function visible(){
+  const q=$("busca").value.trim().toLowerCase();
+  let v=places.filter(p=>{
+    if(filtro==="pendentes"&&p.visitado)return false;
+    if(filtro==="visitados"&&!p.visitado)return false;
+    if(CATS.includes(filtro)&&p.categoria!==filtro)return false;
+    return !q||[p.nome,p.endereco,p.cidade,p.notas].join(" ").toLowerCase().includes(q);
+  });
+  const o=$("ordem").value;
+  const cmp={pri:(a,b)=>(b.prioridade??1)-(a.prioridade??1)||b.criado-a.criado,new:(a,b)=>b.criado-a.criado,
+    az:(a,b)=>a.nome.localeCompare(b.nome,"pt-BR"),city:(a,b)=>(a.cidade||"~").localeCompare(b.cidade||"~","pt-BR")||a.nome.localeCompare(b.nome,"pt-BR")}[o];
+  return v.sort((a,b)=>(a.visitado-b.visitado)||cmp(a,b));
+}
+
+function render(){
+  const total=places.length,done=places.filter(p=>p.visitado).length;
+  $("sTotal").textContent=total;$("sDone").textContent=done;$("sPct").textContent=total?Math.round(done/total*100)+"%":"0%";
+  const used=CATS.filter(c=>places.some(p=>p.categoria===c));
+  const opts=[["todos","Todos"],["pendentes","A visitar"],["visitados","Visitados"],...used.map(c=>[c,c])];
+  if(!opts.some(o=>o[0]===filtro))filtro="todos";
+  $("chips").innerHTML=opts.map(([k,l])=>`<button type="button" class="chip" data-f="${esc(k)}" aria-pressed="${k===filtro}">${esc(l)}</button>`).join("");
+  const v=visible();
+  if(!total){$("list").innerHTML=`<div class="empty"><b>Sua lista está vazia</b>Adicione o primeiro lugar no formulário. Cada lugar visitado ganha um carimbo.</div>`}
+  else if(!v.length){$("list").innerHTML=`<div class="empty"><b>Nada encontrado</b>Tente outra busca ou filtro.</div>`}
+  else $("list").innerHTML=v.map((p,i)=>`
+    <article class="place${p.visitado?" done":""}">
+      <div class="num">${p.visitado?"✓":i+1}</div>
+      <div>
+        <h3>${esc(p.nome)}</h3>
+        <p class="addr">${esc(p.endereco)}${p.cidade?" — "+esc(p.cidade):""}</p>
+        <div class="meta"><span class="tag">${esc(p.categoria||"Outro")}</span>${p.prioridade===2?'<span class="tag p">Quero muito ir</span>':p.prioridade===0?'<span class="tag">Se der tempo</span>':""}</div>
+        ${p.notas?`<p class="notes">${esc(p.notas)}</p>`:""}
+        <div class="links"><a href="${mapsUrl(p)}" target="_blank" rel="noopener">Abrir no Google Maps</a><a href="${wazeUrl(p)}" target="_blank" rel="noopener">Ir com Waze</a></div>
+      </div>
+      ${canWrite?`<div class="acts">
+        <button type="button" data-a="vis" data-id="${esc(p.id)}">${p.visitado?"Desmarcar":"Já visitei"}</button>
+        <button type="button" data-a="edit" data-id="${esc(p.id)}">Editar</button>
+        <button type="button" data-a="del" data-id="${esc(p.id)}">Apagar</button>
+      </div>`:""}
+      ${p.visitado?'<span class="stamp">VISITADO</span>':""}
+      ${confirmDel===p.id?`<div class="confirm">Apagar “${esc(p.nome)}”?<button type="button" class="pri" data-a="yes" data-id="${esc(p.id)}">Sim, apagar</button><button type="button" data-a="no">Cancelar</button></div>`:""}
+    </article>`).join("");
+  drawRoute();
+}
+
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b){filtro=b.dataset.f;render()}});
+$("busca").addEventListener("input",render);$("ordem").addEventListener("change",render);
+$("list").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-a]");if(!b)return;
+  const id=b.dataset.id,p=places.find(x=>x.id===id),a=b.dataset.a;
+  try{
+    if(a==="vis"&&p)await store.put({...p,visitado:!p.visitado});
+    if(a==="edit")edit(id);
+    if(a==="del"){confirmDel=id;render()}
+    if(a==="no"){confirmDel=null;render()}
+    if(a==="yes"){confirmDel=null;if(editing===id)resetForm();await store.del(id)}
+  }catch(er){$("err").hidden=false;$("err").textContent="Não foi possível salvar. Tente de novo."}
+});
+
+/* ---------- faixa do roteiro ---------- */
+const route=$("route");
+function drawRoute(){
+  const W=route.clientWidth,H=route.clientHeight;if(!W)return;
+  const n=Math.max(places.length,1),maxStops=Math.max(3,Math.floor(W/44)),k=Math.min(n,maxStops);
+  const sorted=[...places].sort((a,b)=>(b.visitado-a.visitado)||a.criado-b.criado).slice(0,k);
+  const xs=Array.from({length:k},(_,i)=>k===1?W/2:24+i*(W-48)/(k-1));
+  const y=i=>H/2+Math.sin(i*1.3)*(H*0.22);
+  let d=`M0 ${y(-0.6).toFixed(1)}`;xs.forEach((x,i)=>{d+=` L${x.toFixed(1)} ${y(i).toFixed(1)}`});d+=` L${W} ${y(k-0.4).toFixed(1)}`;
+  const dots=xs.map((x,i)=>{const p=sorted[i],v=p&&p.visitado;
+    return `<circle cx="${x}" cy="${y(i)}" r="${v?11:8}" fill="${v?"var(--coral)":"var(--band)"}" stroke="#fff" stroke-width="3"/>`+(v?`<path d="M${x-4} ${y(i)}l3 3 5-6" stroke="#fff" stroke-width="2.4" fill="none"/>`:"")}).join("");
+  route.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>${places.length?dots:`<text x="${W/2}" y="${H/2+5}" text-anchor="middle" fill="#fff" font-size="15" opacity=".85">Seu roteiro aparece aqui</text>`}</svg>`;
+}
+const ro=new ResizeObserver(drawRoute);ro.observe(route);
+
+render();
+start();
+}
+</script>
