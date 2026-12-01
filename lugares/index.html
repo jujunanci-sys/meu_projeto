@@ -340,7 +340,12 @@ function registerOffline(){
   add("link",{rel:"apple-touch-icon",href:"icon-192.png"});
   add("meta",{name:"theme-color",content:"#e3e3e1"});
   add("meta",{name:"apple-mobile-web-app-capable",content:"yes"});
-  if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+  if("serviceWorker"in navigator){
+    const tinha=!!navigator.serviceWorker.controller;let recarregou=false;
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{if(tinha&&!recarregou){recarregou=true;location.reload()}});
+    navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{});
+      document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update().catch(()=>{})})}).catch(()=>{});
+  }
 }
 
 /* ---------- folha de cadastro ---------- */
