@@ -98,6 +98,26 @@ textarea{min-height:80px;resize:vertical}
 .cacts a.go{background:var(--solid);color:var(--onsolid)}
 .cacts button.x{background:transparent;color:var(--mut);padding-inline:8px}
 .cacts button.x:hover{color:var(--ink)}
+.cacts .lbtn{font:600 13px Inter,sans-serif;border-radius:999px;padding:8px 13px;min-height:36px;border:2px solid var(--hair);background:transparent;color:var(--ink);cursor:pointer}
+.cacts .lbtn[aria-expanded=true]{background:var(--solid);border-color:var(--solid);color:var(--onsolid)}
+.lojas{background:var(--field);border-radius:20px;padding:14px;display:grid;gap:10px}
+.lojas h4{font:700 15px/1.2 "Inter Tight",sans-serif;margin:0;letter-spacing:-.01em}
+.lojas ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.lojas li{display:flex;align-items:center;gap:10px;min-height:40px}
+.lojas li span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px}
+.lojas li small{color:var(--mut);font-size:12px;white-space:nowrap}
+.lojas li.ok span{text-decoration:line-through;color:var(--mut)}
+.lchk{flex:0 0 28px;width:28px;height:28px;border-radius:50%;border:2px solid var(--hair);background:var(--card);display:grid;place-items:center;cursor:pointer;color:var(--onsolid);padding:0}
+.lchk[aria-pressed=true]{background:var(--solid);border-color:var(--solid)}
+.lchk svg{width:14px;height:14px}
+.lx{border:0;background:transparent;color:var(--mut);font-size:18px;width:32px;height:32px;border-radius:50%;cursor:pointer}
+.lx:hover{color:var(--ink);background:var(--card)}
+.ladd{display:flex;gap:6px}
+.ladd input{flex:1;background:var(--card);border-radius:999px;padding:9px 14px;font-size:15px}
+.ladd button,.lperto,.lplus{font:600 13px Inter,sans-serif;border:0;border-radius:999px;padding:8px 14px;min-height:38px;background:var(--solid);color:var(--onsolid);cursor:pointer;white-space:nowrap}
+.lperto{background:var(--card);color:var(--ink);justify-self:start}
+.lplus{min-height:32px;padding:6px 12px;background:var(--card);color:var(--ink)}
+.lmsg{margin:0;color:var(--mut);font-size:13px}
 .confirm{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;background:var(--field);border-radius:18px;padding:10px 12px}
 .confirm button{font:600 13px Inter,sans-serif;border:0;border-radius:999px;padding:8px 14px;cursor:pointer;background:var(--card);color:var(--ink)}
 .confirm button.red{background:var(--red);color:#fff}
@@ -170,12 +190,6 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:14px 
       <button type="button" data-v="grupos" aria-pressed="true">Por região</button>
       <button type="button" data-v="lista" aria-pressed="false">Lista</button>
       <button type="button" data-v="mapa" aria-pressed="false">Mapa</button>
-    </div>
-    <div class="bar">
-      <div class="pills" id="chips"></div>
-      <select id="ordem" class="sort" aria-label="Ordenar">
-        <option value="dist">Distância</option><option value="pri">Prioridade</option><option value="new">Recentes</option><option value="az">A–Z</option><option value="city">Cidade</option>
-      </select>
     </div>
     <div id="list"></div>
   </section>
@@ -338,6 +352,7 @@ $("form").addEventListener("submit",async e=>{
   const p={id:editing||("l"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),
     nome,endereco,numero:$("fNum").value.trim(),zip:$("fZip").value.trim(),cidade:$("fCidade").value.trim(),categoria:cat,prioridade:+$("fPri").value,
     notas:$("fNotas").value.trim(),visitado:old?.visitado||false,criado:old?.criado||Date.now()};
+  if(old?.lojas)p.lojas=old.lojas;
   if(picked&&picked.sig===assin()){p.lat=picked.lat;p.lon=picked.lon}
   try{await store.put(p);closeSheet()}
   catch(er){$("err").hidden=false;$("err").textContent=er?.code==="quota_exceeded"?"A lista está cheia. Apague alguns lugares para adicionar outros.":"O lugar não foi salvo. Verifique a conexão e tente de novo."}
@@ -520,25 +535,18 @@ const wazeUrl=p=>"https://waze.com/ul?navigate=yes&q="+encodeURIComponent(addr(p
 function visible(){
   const q=$("busca").value.trim().toLowerCase();
   const v=places.filter(p=>{
-    if(filtro==="pendentes"&&p.visitado)return false;
-    if(filtro==="visitados"&&!p.visitado)return false;
-    if(CATS.some(x=>x[0]===filtro)&&catOf(p)!==filtro)return false;
-    return !q||[p.nome,addr(p),p.notas].join(" ").toLowerCase().includes(q);
+    return !q||[p.nome,addr(p),p.notas,...(p.lojas||[]).map(l=>l.n)].join(" ").toLowerCase().includes(q);
   });
   const cmp={dist:(a,b)=>(distOf(a)??1e9)-(distOf(b)??1e9),pri:(a,b)=>(b.prioridade??1)-(a.prioridade??1)||b.criado-a.criado,new:(a,b)=>b.criado-a.criado,
-    az:(a,b)=>a.nome.localeCompare(b.nome,"pt-BR"),city:(a,b)=>(a.cidade||"~").localeCompare(b.cidade||"~","pt-BR")||a.nome.localeCompare(b.nome,"pt-BR")}[$("ordem").value];
+    az:(a,b)=>a.nome.localeCompare(b.nome,"pt-BR"),city:(a,b)=>(a.cidade||"~").localeCompare(b.cidade||"~","pt-BR")||a.nome.localeCompare(b.nome,"pt-BR")}.dist;
   return v.sort((a,b)=>(a.visitado-b.visitado)||cmp(a,b));
 }
 
 function render(){
   const total=places.length;
-  const used=CATS.filter(([c])=>places.some(p=>catOf(p)===c));
-  const opts=[["todos","Todos"],["pendentes","A visitar"],["visitados","Visitados"],...used.map(([c,k])=>[c,c,k])];
-  if(!opts.some(o=>o[0]===filtro))filtro="todos";
-  $("chips").innerHTML=opts.map(([k,l,c])=>`<button type="button" class="pill" ${c?`style="--c:var(--p-${c})"`:""} data-f="${esc(k)}" aria-pressed="${k===filtro}">${c?"<i></i>":""}${esc(l)}</button>`).join("");
   const v=visible();
   if(!total)$("list").innerHTML=`<div class="empty"><b>Sua lista está vazia</b><p>Toque em “Adicionar lugar” para salvar o primeiro endereço.</p></div>`;
-  else if(!v.length)$("list").innerHTML=`<div class="empty"><b>Nada encontrado</b><p>Mude a busca ou escolha outro filtro.</p></div>`;
+  else if(!v.length)$("list").innerHTML=`<div class="empty"><b>Nada encontrado</b><p>Tente outra palavra na busca.</p></div>`;
   else if(view==="grupos"){
     const{gs,sem}=agrupar(v);
     $("list").innerHTML=gs.map(G=>{const u=rotaGrupo(G.m),n=G.m.filter(p=>!p.visitado).length;return `
@@ -560,9 +568,50 @@ function render(){
   }
   else $("list").innerHTML=`<div class="cards">${v.map(card).join("")}</div>`;
   document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view));
-  $("ordem").hidden=view!=="lista";
   drawDial();
 }
+/* ---------- lojas de cada lugar ---------- */
+const abertas=new Set(),perto={};
+const TIPOS={clothes:"Roupas",shoes:"Calçados",mall:"Shopping",department_store:"Loja de departamentos",supermarket:"Mercado",convenience:"Conveniência",electronics:"Eletrônicos",mobile_phone:"Celulares",computer:"Informática",cosmetics:"Cosméticos",beauty:"Beleza",perfumery:"Perfumaria",toys:"Brinquedos",sports:"Esportes",outdoor:"Aventura",jewelry:"Joias",watches:"Relógios",bag:"Bolsas",gift:"Presentes",fashion_accessories:"Acessórios",books:"Livraria",variety_store:"Variedades",chemist:"Farmácia",pharmacy:"Farmácia",optician:"Ótica",furniture:"Móveis",houseware:"Casa",video_games:"Games",baby_goods:"Bebê",candy:"Doces",chocolate:"Chocolates",wine:"Vinhos",alcohol:"Bebidas",art:"Arte",music:"Música",pet:"Pet shop"};
+function painelLojas(p){
+  const L=p.lojas||[],id=esc(p.id),P=perto[p.id],nomes=new Set(L.map(l=>l.n.toLowerCase()));
+  const lista=L.length?`<ul>${L.map((l,i)=>`<li class="${l.v?"ok":""}">${canWrite?`<button type="button" class="lchk" data-a="lv" data-id="${id}" data-i="${i}" aria-pressed="${!!l.v}" aria-label="${l.v?"Desmarcar":"Marcar como visitada"}: ${esc(l.n)}">${l.v?CHECK:""}</button>`:""}<span>${esc(l.n)}</span>${l.t?`<small>${esc(l.t)}</small>`:""}${canWrite?`<button type="button" class="lx" data-a="ldel" data-id="${id}" data-i="${i}" aria-label="Tirar ${esc(l.n)}">×</button>`:""}</li>`).join("")}</ul>`:`<p class="lmsg">Nenhuma loja na lista ainda.</p>`;
+  let pertoHtml="";
+  if(!P)pertoHtml=`<button type="button" class="lperto" data-a="perto" data-id="${id}">Ver lojas por perto</button>`;
+  else if(P.st==="load")pertoHtml=`<p class="lmsg">Procurando lojas num raio de 600 m…</p>`;
+  else if(P.st==="err")pertoHtml=`<p class="lmsg">${esc(P.msg)}</p>${P.retry?`<button type="button" class="lperto" data-a="perto" data-id="${id}">Tentar de novo</button>`:""}`;
+  else pertoHtml=P.list.length?`<ul>${P.list.map((x,i)=>`<li><span>${esc(x.n)}</span><small>${esc([x.t,x.m<1000?Math.round(x.m/10)*10+" m":(x.m/1000).toFixed(1)+" km"].filter(Boolean).join(" · "))}</small>${nomes.has(x.n.toLowerCase())?`<small>✓ na lista</small>`:canWrite?`<button type="button" class="lplus" data-a="padd" data-id="${id}" data-i="${i}">+ Adicionar</button>`:""}</li>`).join("")}</ul>`:`<p class="lmsg">Nenhuma loja encontrada num raio de 600 m.</p>`;
+  return `<div class="lojas">
+    <h4>Lojas a visitar</h4>${lista}
+    ${canWrite?`<form class="ladd" data-id="${id}"><input maxlength="80" placeholder="Nome da loja" aria-label="Nome da loja para ${esc(p.nome)}"><button type="submit">Adicionar</button></form>`:""}
+    <h4>Lojas por perto</h4>${pertoHtml}
+  </div>`;
+}
+async function buscarPerto(p){
+  if(!(Number.isFinite(p.lat)&&Number.isFinite(p.lon))){perto[p.id]={st:"err",msg:"Para ver lojas por perto, toque em Editar e escolha o endereço pela busca. Assim o app salva a localização exata."};render();return}
+  if(!navigator.onLine){perto[p.id]={st:"err",msg:"Sem internet. Tente de novo quando se conectar.",retry:true};render();return}
+  perto[p.id]={st:"load"};render();
+  const q=`[out:json][timeout:20];nwr(around:600,${p.lat},${p.lon})[shop][name];out center 80;`;
+  let els=null;
+  for(const u of["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"]){
+    try{const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q)});if(!r.ok)continue;els=(await r.json()).elements;break}catch(e){}
+  }
+  if(!els){perto[p.id]={st:"err",msg:window.claude?"A busca de lojas não funciona dentro do Claude. Use o app pelo link do GitHub.":"A busca de lojas não respondeu. Tente de novo em instantes.",retry:true};render();return}
+  const vistos=new Set(),list=[];
+  for(const e of els){const n=(e.tags?.name||"").trim(),la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;if(!n||!Number.isFinite(la)||vistos.has(n.toLowerCase()))continue;vistos.add(n.toLowerCase());
+    list.push({n:n.slice(0,80),t:TIPOS[e.tags.shop]||"",m:kmEntre(p,{lat:la,lon:lo})*1000})}
+  list.sort((a,b)=>a.m-b.m);
+  perto[p.id]={st:"ok",list:list.slice(0,40)};render();
+}
+async function salvarLojas(p,lojas){await store.put({...p,lojas})}
+$("list").addEventListener("submit",async e=>{
+  const fm=e.target.closest(".ladd");if(!fm)return;e.preventDefault();
+  const p=places.find(x=>x.id===fm.dataset.id),inp=fm.querySelector("input"),n=inp.value.trim().slice(0,80);if(!p||!n)return;
+  if((p.lojas||[]).some(l=>l.n.toLowerCase()===n.toLowerCase())){inp.value="";return}
+  await salvarLojas(p,[...(p.lojas||[]),{n,v:false}]);
+  setTimeout(()=>{const ni=document.querySelector(`.ladd[data-id="${CSS.escape(p.id)}"] input`);if(ni)ni.focus()},30);
+});
+
 function card(p){const c=catOf(p),k=keyOf(c),d=distOf(p);return `
     <article class="cardp${p.visitado?" done":""}">
       <div class="ctop">
@@ -579,21 +628,28 @@ function card(p){const c=catOf(p),k=keyOf(c),d=distOf(p);return `
       <div class="cacts">
         <a class="go" href="${mapsUrl(p)}" target="_blank" rel="noopener">Rota</a>
         <a href="${wazeUrl(p)}" target="_blank" rel="noopener">Waze</a>
+        <button type="button" class="lbtn" data-a="lojas" data-id="${esc(p.id)}" aria-expanded="${abertas.has(p.id)}">Lojas${(p.lojas||[]).length?` · ${(p.lojas||[]).filter(l=>l.v).length}/${p.lojas.length}`:""}</button>
         ${canWrite?`<button type="button" class="x" data-a="edit" data-id="${esc(p.id)}">Editar</button><button type="button" class="x" data-a="del" data-id="${esc(p.id)}">Apagar</button>`:""}
       </div>
+      ${abertas.has(p.id)?painelLojas(p):""}
       ${confirmDel===p.id?`<div class="confirm">Apagar este lugar?<button type="button" class="red" data-a="yes" data-id="${esc(p.id)}">Apagar</button><button type="button" data-a="no">Manter</button></div>`:""}
     </article>`}
 
-$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b){filtro=b.dataset.f;render()}});
 $("busca").addEventListener("input",render);
 $("list").addEventListener("click",e=>{const f=e.target.closest("[data-fit]");if(f){mapFit=f.dataset.fit;render();return}const g=e.target.closest("[data-pin]");if(g)pickPin(g.dataset.pin)});
 $("list").addEventListener("keydown",e=>{const g=e.target.closest("[data-pin]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pickPin(g.dataset.pin)}});
-document.querySelector(".seg").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;view=b.dataset.v;try{localStorage.setItem("lugares-vista",view)}catch(er){}render()});$("ordem").addEventListener("change",render);
+document.querySelector(".seg").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;view=b.dataset.v;try{localStorage.setItem("lugares-vista",view)}catch(er){}render()});
 $("list").addEventListener("click",async e=>{
   const b=e.target.closest("[data-a]");if(!b)return;
   const id=b.dataset.id,p=places.find(x=>x.id===id),a=b.dataset.a;
   try{
     if(a==="vis"&&p)await store.put({...p,visitado:!p.visitado});
+    if(a==="lojas"){abertas.has(id)?abertas.delete(id):abertas.add(id);render()}
+    if(a==="perto"&&p)buscarPerto(p);
+    const i=+b.dataset.i,L=p?.lojas||[];
+    if(a==="lv"&&L[i])await salvarLojas(p,L.map((l,j)=>j===i?{...l,v:!l.v}:l));
+    if(a==="ldel"&&L[i])await salvarLojas(p,L.filter((_,j)=>j!==i));
+    if(a==="padd"&&perto[id]?.list?.[i]){const x=perto[id].list[i];if(!L.some(l=>l.n.toLowerCase()===x.n.toLowerCase()))await salvarLojas(p,[...L,{n:x.n,t:x.t,v:false}])}
     if(a==="edit")edit(id);
     if(a==="del"){confirmDel=id;render()}
     if(a==="no"){confirmDel=null;render()}
@@ -633,6 +689,7 @@ $("importar").addEventListener("change",async e=>{
     const id=typeof x.id==="string"&&/^[A-Za-z0-9_-]{1,60}$/.test(x.id)?x.id:"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     const p={id,nome,endereco,numero:str(x.numero,20),zip:str(x.zip,10),cidade:str(x.cidade,80),categoria:catOf({categoria:str(x.categoria,60)}),
       prioridade:[0,1,2].includes(x.prioridade)?x.prioridade:1,notas:str(x.notas,1000),visitado:x.visitado===true,criado:Number.isFinite(x.criado)?x.criado:Date.now()};
+    if(Array.isArray(x.lojas))p.lojas=x.lojas.slice(0,100).map(l=>({n:str(l?.n,80),t:str(l?.t,40),v:l?.v===true})).filter(l=>l.n);
     if(Number.isFinite(x.lat)&&Number.isFinite(x.lon)&&Math.abs(x.lat)<=90&&Math.abs(x.lon)<=180){p.lat=x.lat;p.lon=x.lon}
     if(places.some(q=>q.id===id))atual++;else novos++;
     try{await store.put(p)}catch(er){ioMsg("A importação parou no meio. Tente de novo.");return}
