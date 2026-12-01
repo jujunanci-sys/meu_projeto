@@ -66,6 +66,14 @@ textarea{min-height:80px;resize:vertical}
 .mapbar::-webkit-scrollbar{display:none}
 .mapnote{font-size:13px;color:var(--mut);margin:0 4px 10px}
 .mapbar .pill[aria-pressed=true]{background:var(--solid);color:var(--onsolid)}
+.mapwrap{position:relative}
+.mapctl{position:absolute;right:12px;top:12px;z-index:500;display:flex;flex-direction:column;gap:6px}
+.mapctl button{width:44px;height:44px;border-radius:14px;border:0;background:var(--solid);color:var(--onsolid);font:600 22px/1 Inter,sans-serif;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 6px rgb(0 0 0/.2)}
+.mapctl button:active{transform:scale(.95)}
+.mapctl button.on{background:var(--p-passeio);color:#111}
+.map.svgmode{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.map.svgmode.arrastando{cursor:grabbing}
+.lme span{display:block;width:18px;height:18px;border-radius:50%;background:#2f7dff;border:3px solid #fff;box-shadow:0 0 0 6px rgb(47 125 255/.25)}
 .map{position:relative;height:clamp(380px,62vh,640px);background:light-dark(#d6dfe3,#0c1418);border-radius:28px;overflow:hidden}
 .map svg{position:absolute;inset:0;width:100%;height:100%}
 .map text{font:500 12px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:light-dark(#d6dfe3,#0c1418);stroke-width:3px}
@@ -429,10 +437,11 @@ function pinIcon(p,sel){
     html:`<span style="width:${r*2}px;height:${r*2}px;background:${p.visitado?"var(--solid)":`var(--p-${kk})`};border:${sel?3:2}px solid ${p.visitado?"var(--solid)":"#111"}">${p.visitado?'<svg viewBox="0 0 20 20" width="12" height="12"><path d="M4 10.5l4 4 8-9" fill="none" stroke="var(--onsolid)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>':""}</span>${sel?`<b>${esc(p.nome)}</b>`:""}`});
 }
 function drawLeaflet(el){
+  el.classList.remove("svgmode");
   if(lmap&&lmap.getContainer()!==el){lmap.remove();lmap=null}
   if(el.querySelector("svg")&&!lmap)el.innerHTML="";
   if(!lmap){
-    lmap=L.map(el,{zoomControl:true,attributionControl:true,scrollWheelZoom:false,tap:true});
+    lmap=L.map(el,{zoomControl:false,attributionControl:true,scrollWheelZoom:true,tap:true});
     L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:19,
       attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(lmap);
     lmap.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
@@ -446,6 +455,7 @@ function drawLeaflet(el){
   for(const p of v){const g0=geo(p),sel=p.id===mapSel,k=g0.lat.toFixed(4)+","+g0.lon.toFixed(4),n=iguais[k]=(iguais[k]||0)+1,
     g=n>1?{lat:g0.lat+Math.sin(n*2.1)*.0035*Math.ceil(n/6),lon:g0.lon+Math.cos(n*2.1)*.0035*Math.ceil(n/6)}:g0;
     L.marker([g.lat,g.lon],{icon:pinIcon(p,sel),title:p.nome,alt:p.nome,zIndexOffset:sel?1000:0,riseOnHover:true}).on("click",()=>pickPin(p.id)).addTo(cam)}
+  if(minhaPos)L.marker([minhaPos.lat,minhaPos.lon],{icon:L.divIcon({className:"lme",iconSize:[24,24],iconAnchor:[12,12],html:"<span></span>"}),title:"Você está aqui",keyboard:false}).addTo(cam);
   const key=mapFit+"|"+v.map(p=>p.id).join(",");
   if(key!==lfitKey){lfitKey=key;lmap.fitBounds([[b[1],b[0]],[b[3],b[2]]],{padding:[36,36],maxZoom:16,animate:false})}
 }
@@ -463,17 +473,23 @@ function carregarMapaReal(){
 addEventListener("online",()=>{if(!tilesOk)carregarMapaReal()});
 /* mapa desenhado no próprio app (offline e dentro do Claude); contorno e condados: US Census via us-atlas */
 function drawSvg(el){
+  el.classList.add("svgmode");
   const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
   const v=visible().filter(geo);
   const{gs}=agrupar(v),fg=mapFit.startsWith("g:")?gs.find(G=>G.nome===mapFit.slice(2)):null;
-  let pts=fg?fg.m.map(geo):[ORIG,...v.map(geo)],b;
-  if(mapFit==="fl")b=[-87.7,24.4,-79.9,31.1];
-  else{b=[Math.min(...pts.map(p=>p.lon)),Math.min(...pts.map(p=>p.lat)),Math.max(...pts.map(p=>p.lon)),Math.max(...pts.map(p=>p.lat))];
-    const mn=fg?.07:.12,cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2,hw=Math.max((b[2]-b[0])/2,mn),hh=Math.max((b[3]-b[1])/2,mn);b=[cx-hw,cy-hh,cx+hw,cy+hh]}
+  const chave=mapFit+"|"+v.map(p=>p.id).join(",");
+  if(!svgB||chave!==svgKey){svgKey=chave;
+    let pts=fg?fg.m.map(geo):[ORIG,...v.map(geo)],b;
+    if(mapFit==="fl")b=[-87.7,24.4,-79.9,31.1];
+    else{b=[Math.min(...pts.map(p=>p.lon)),Math.min(...pts.map(p=>p.lat)),Math.max(...pts.map(p=>p.lon)),Math.max(...pts.map(p=>p.lat))];
+      const mn=fg?.07:.12,cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2,hw=Math.max((b[2]-b[0])/2,mn),hh=Math.max((b[3]-b[1])/2,mn);b=[cx-hw,cy-hh,cx+hw,cy+hh]}
+    svgB=b}
+  const b=svgB;
   const k=Math.cos((b[1]+b[3])/2*Math.PI/180),pad=46;
   const sc=Math.min((W-2*pad)/((b[2]-b[0])*k),(H-2*pad)/(b[3]-b[1]));
   const ox=W/2-((b[0]+b[2])/2)*k*sc,oy=H/2+((b[1]+b[3])/2)*sc;
   const X=lon=>ox+lon*k*sc,Y=lat=>oy-lat*sc;
+  svgProj={k,sc,ox,oy};
   const path=rs=>rs.map(r=>"M"+r.map(([x,y])=>X(x).toFixed(1)+" "+Y(y).toFixed(1)).join("L")+"Z").join("");
   let t=`<path d="${path(NB_SHAPE)}" fill="var(--card)" opacity=".55" stroke="var(--hair)" stroke-width="1"/><path d="${path(FL_SHAPE)}" fill="var(--card)" stroke="var(--hair)" stroke-width="1.2"/>`;
   const linha=ls=>ls.map(r=>"M"+r.map(([x,y])=>X(x).toFixed(1)+" "+Y(y).toFixed(1)).join("L")).join("");
@@ -517,7 +533,47 @@ function drawSvg(el){
       <circle class="pin" r="${r}" fill="${p.visitado?"var(--solid)":`var(--p-${kk})`}" stroke="${p.visitado?"var(--solid)":"var(--ink)"}" stroke-width="${sel?3:2}"/>
       ${p.visitado?`<path d="M-4 0l3 3 5-6" fill="none" stroke="var(--onsolid)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`:""}
       ${sel||(fg&&fg.m.includes(p))?`<text class="lbl" x="${r+6}" y="4">${esc(p.nome)}</text>`:""}</g>`}
+  if(minhaPos){const x=X(minhaPos.lon),y=Y(minhaPos.lat);t+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="#2f7dff" opacity=".22"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#2f7dff" stroke="#fff" stroke-width="3"/>`}
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${t}</svg>`;
+}
+/* navegação: arrastar, pinça, rodinha, toque duplo e botões */
+let svgB=null,svgKey="",svgProj=null,minhaPos=null,arrastou=false,quadro=0;
+const redesenhar=()=>{if(quadro)return;quadro=requestAnimationFrame(()=>{quadro=0;const el=$("map");if(el&&!lmap)drawSvg(el)})};
+function svgZoom(px,py,f){
+  if(!svgB||!svgProj)return;const{k,sc,ox,oy}=svgProj;
+  const span=svgB[3]-svgB[1];if(f>1&&span<.012||f<1&&span>14)return;
+  const lon=(px-ox)/(k*sc),lat=(oy-py)/sc;
+  svgB=[lon-(lon-svgB[0])/f,lat-(lat-svgB[1])/f,lon+(svgB[2]-lon)/f,lat+(svgB[3]-lat)/f];redesenhar();
+}
+function svgPan(dx,dy){if(!svgB||!svgProj)return;const{k,sc}=svgProj,a=dx/(k*sc),c=dy/sc;svgB=[svgB[0]-a,svgB[1]+c,svgB[2]-a,svgB[3]+c];redesenhar()}
+function ligarGestos(el){
+  const toques=new Map();let ult=null,dist0=0;
+  const centro=()=>{const ps=[...toques.values()];return{x:ps.reduce((a,p)=>a+p.x,0)/ps.length,y:ps.reduce((a,p)=>a+p.y,0)/ps.length}};
+  const distancia=()=>{const[a,b]=[...toques.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+  const loc=e=>{const r=el.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+  el.addEventListener("pointerdown",e=>{if(lmap)return;toques.set(e.pointerId,loc(e));arrastou=false;ult=centro();if(toques.size===2)dist0=distancia()});
+  el.addEventListener("pointermove",e=>{if(lmap||!toques.has(e.pointerId))return;toques.set(e.pointerId,loc(e));const c=centro();
+    if(toques.size===2){const d=distancia();if(dist0){svgZoom(c.x,c.y,d/dist0)}dist0=d}
+    const dx=c.x-ult.x,dy=c.y-ult.y;if(Math.abs(dx)+Math.abs(dy)>0){if(!arrastou&&Math.hypot(dx,dy)<4&&toques.size===1)return;arrastou=true;el.classList.add("arrastando");if(!el.hasPointerCapture(e.pointerId))try{el.setPointerCapture(e.pointerId)}catch(er){}svgPan(dx,dy)}ult=c});
+  const fim=e=>{toques.delete(e.pointerId);el.classList.remove("arrastando");ult=toques.size?centro():null;dist0=toques.size===2?distancia():0};
+  el.addEventListener("pointerup",fim);el.addEventListener("pointercancel",fim);
+  el.addEventListener("click",e=>{if(arrastou){e.stopPropagation();e.preventDefault();arrastou=false}},true);
+  el.addEventListener("wheel",e=>{if(lmap)return;e.preventDefault();const p=loc(e);svgZoom(p.x,p.y,e.deltaY<0?1.25:.8)},{passive:false});
+  el.addEventListener("dblclick",e=>{if(lmap)return;e.preventDefault();const p=loc(e);svgZoom(p.x,p.y,1.8)});
+}
+function botaoMapa(z,btn){
+  const el=$("map");if(!el)return;
+  if(z==="in"){lmap?lmap.zoomIn():svgZoom(el.clientWidth/2,el.clientHeight/2,1.6)}
+  if(z==="out"){lmap?lmap.zoomOut():svgZoom(el.clientWidth/2,el.clientHeight/2,1/1.6)}
+  if(z==="fit"){lfitKey="";svgB=null;drawMap()}
+  if(z==="eu"){
+    btn.classList.add("on");
+    navigator.geolocation.getCurrentPosition(pos=>{
+      minhaPos={lat:pos.coords.latitude,lon:pos.coords.longitude};btn.classList.remove("on");
+      if(lmap){drawMap();lmap.setView([minhaPos.lat,minhaPos.lon],Math.max(lmap.getZoom(),14))}
+      else{if(svgB){const hw=(svgB[2]-svgB[0])/2,hh=(svgB[3]-svgB[1])/2;svgB=[minhaPos.lon-hw,minhaPos.lat-hh,minhaPos.lon+hw,minhaPos.lat+hh]}drawMap()}
+    },()=>{btn.classList.remove("on");const n=$("mapBottom");if(n)n.insertAdjacentHTML("afterbegin",'<p class="maphint">Não deu para achar sua localização. Confira se o app tem permissão de localização.</p>')},{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+  }
 }
 const mapRO=new ResizeObserver(()=>{if(lmap)lmap.invalidateSize();else drawMap()});
 function pickPin(id){mapSel=mapSel===id?null:id;render()}
@@ -628,7 +684,8 @@ function render(){
     const gnames=agrupar(v).gs.map(G=>G.nome);
     if(mapFit.startsWith("g:")&&!gnames.includes(mapFit.slice(2)))mapFit="lugares";
     const fits=[["lugares","Todos os lugares"],...gnames.map(n=>["g:"+n,n]),["fl","Flórida inteira"]];
-    if(!$("map")){$("list").innerHTML=`<div id="mapTop"></div><div class="map" id="map" aria-label="Mapa com a partida e os lugares"></div><div id="mapBottom"></div>`;mapRO.disconnect();mapRO.observe($("map"))}
+    if(!$("map")){$("list").innerHTML=`<div id="mapTop"></div><div class="mapwrap"><div class="map" id="map" aria-label="Mapa com a partida e os lugares. Arraste para mover e use os botões para aproximar ou afastar."></div>
+      <div class="mapctl"><button type="button" data-z="in" aria-label="Aproximar">+</button><button type="button" data-z="out" aria-label="Afastar">−</button><button type="button" data-z="fit" aria-label="Ajustar aos lugares" title="Ajustar aos lugares"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>${window.claude||!("geolocation"in navigator)?"":`<button type="button" data-z="eu" aria-label="Mostrar onde estou" title="Onde estou"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="4"/><path d="M10 1v3M10 16v3M1 10h3M16 10h3"/></svg></button>`}</div></div><div id="mapBottom"></div>`;mapRO.disconnect();mapRO.observe($("map"));ligarGestos($("map"))}
     $("mapTop").innerHTML=`<div class="mapbar">${fits.map(([k,l])=>`<button type="button" class="pill" data-fit="${esc(k)}" aria-pressed="${mapFit===k}">${esc(l)}</button>`).join("")}</div>
       ${sem?`<p class="mapnote">${sem} ${sem===1?"lugar sem ZIP não aparece":"lugares sem ZIP não aparecem"} no mapa.</p>`:""}`;
     $("mapBottom").innerHTML=mapSel&&v.some(p=>p.id===mapSel)?`<div class="mapsel">${card(v.find(p=>p.id===mapSel))}</div>`:`<p class="maphint">Toque num alfinete para ver o lugar.${tilesOk?"":" Com internet, no app do GitHub, o mapa mostra ruas e bairros."}</p>`;
@@ -705,7 +762,7 @@ function card(p){const c=catOf(p),k=keyOf(c),d=distOf(p);return `
     </article>`}
 
 $("busca").addEventListener("input",render);
-$("list").addEventListener("click",e=>{const f=e.target.closest("[data-fit]");if(f){mapFit=f.dataset.fit;render();return}const g=e.target.closest("[data-pin]");if(g)pickPin(g.dataset.pin)});
+$("list").addEventListener("click",e=>{const z=e.target.closest("[data-z]");if(z){botaoMapa(z.dataset.z,z);return}const f=e.target.closest("[data-fit]");if(f){mapFit=f.dataset.fit;render();return}const g=e.target.closest("[data-pin]");if(g)pickPin(g.dataset.pin)});
 $("list").addEventListener("keydown",e=>{const g=e.target.closest("[data-pin]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pickPin(g.dataset.pin)}});
 document.querySelector(".seg").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;view=b.dataset.v;try{localStorage.setItem("lugares-vista",view)}catch(er){}render()});
 $("list").addEventListener("click",async e=>{
