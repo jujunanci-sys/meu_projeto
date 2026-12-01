@@ -85,6 +85,7 @@ textarea{min-height:80px;resize:vertical}
 .lpin span{position:absolute;left:3px;top:3px;border-radius:50%;display:grid;place-items:center;box-shadow:0 1px 3px rgb(0 0 0/.3)}
 .lpin b{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:4px;white-space:nowrap;font:600 13px Inter,sans-serif;color:#111;background:#fff;padding:2px 8px;border-radius:999px;box-shadow:0 1px 3px rgb(0 0 0/.25)}
 .map .leaflet-container{font:13px Inter,sans-serif}
+.linkbtn{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}
 .maphint{margin:12px 4px 0;color:var(--mut);font-size:14px}
 .mapsel{margin-top:12px;max-width:520px}
 .cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
@@ -427,7 +428,8 @@ function mapaDados(){
 }
 function drawMap(){
   const el=$("map");if(!el)return;
-  if(tilesOk&&window.L)return drawLeaflet(el);
+  if(tilesOk&&window.L&&!PROVEDORES[provIdx].desenho)return drawLeaflet(el);
+  if(lmap){lmap.remove();lmap=null;el.innerHTML="";el.className="map"}
   drawSvg(el);
 }
 /* mapa de verdade (Leaflet + mapa base CARTO/OpenStreetMap) quando há internet fora do Claude */
@@ -462,18 +464,26 @@ function drawLeaflet(el){
 const PROVEDORES=[
   {nome:"OpenStreetMap",url:"https://tile.openstreetmap.org/{z}/{x}/{y}.png",teste:"https://tile.openstreetmap.org/7/35/54.png",op:{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}},
   {nome:"Esri",url:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",teste:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/7/54/35",op:{maxZoom:19,attribution:'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, OpenStreetMap'}},
-  {nome:"CARTO",url:"https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",teste:"https://a.basemaps.cartocdn.com/rastertiles/voyager/7/35/54.png",op:{subdomains:"abcd",maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}}
+  {nome:"OSM Humanitário",url:"https://tile-{s}.openstreetmap.fr/hot/{z}/{x}/{y}.png",teste:"https://tile-a.openstreetmap.fr/hot/7/35/54.png",op:{subdomains:"abc",maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, estilo HOT'}},
+  {nome:"Desenhado (sem internet)",desenho:true}
 ];
-let provIdx=0;try{const i=+localStorage.getItem("lugares-mapa-provedor");if(PROVEDORES[i])provIdx=i}catch(e){}
+let provIdx=0;try{const n=localStorage.getItem("lugares-mapa-fundo");const i=PROVEDORES.findIndex(P=>P.nome===n);if(i>=0)provIdx=i;localStorage.removeItem("lugares-mapa-provedor")}catch(e){}
 function usarProvedor(i){
-  if(!lmap)return;provIdx=i;try{localStorage.setItem("lugares-mapa-provedor",String(i))}catch(e){}
-  if(lmap._fundo)lmap.removeLayer(lmap._fundo);
-  const P=PROVEDORES[i];let ok=0,erros=0;
+  provIdx=i;try{localStorage.setItem("lugares-mapa-fundo",PROVEDORES[i].nome)}catch(e){}
+  mostrarProvedor();
+  const P=PROVEDORES[i];
+  if(P.desenho||!lmap){drawMap();return}
+  if(lmap._fundo)lmap.removeLayer(lmap._fundo);let ok=0,erros=0;
   const camada=L.tileLayer(P.url,P.op);
   camada.on("tileload",()=>{ok++});
   camada.on("tileerror",()=>{erros++;if(!ok&&erros>=4&&lmap&&lmap._fundo===camada){const prox=(i+1)%PROVEDORES.length;if(prox!==lmap._inicio)usarProvedor(prox)}});
   lmap._fundo=camada.addTo(lmap);camada.bringToBack();
   const b=document.querySelector('[data-z="prov"]');if(b)b.title="Mapa: "+P.nome+" (toque para trocar)";
+}
+function mostrarProvedor(){
+  const n=$("mapBottom");if(!n||window.claude)return;n.querySelector(".provmsg")?.remove();
+  const nome=tilesOk||PROVEDORES[provIdx].desenho?PROVEDORES[provIdx].nome:"Desenhado (sem internet)";
+  n.insertAdjacentHTML("afterbegin",`<p class="maphint provmsg">Mapa de fundo: <b>${esc(nome)}</b> · <button type="button" class="linkbtn" data-z="prov">Trocar</button> se aparecer algum aviso no mapa.</p>`);
 }
 function testarTile(u){return new Promise(ok=>{const im=new Image();const t=setTimeout(()=>ok(false),8000);im.onload=()=>{clearTimeout(t);ok(true)};im.onerror=()=>{clearTimeout(t);ok(false)};im.src=u})}
 let leafletP=null;
@@ -482,7 +492,7 @@ function carregarMapaReal(){
   leafletP=new Promise(ok=>{
     const css=document.createElement("link");css.rel="stylesheet";css.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(css);
     const js=document.createElement("script");js.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
-    js.onload=async()=>{for(let n=0;n<PROVEDORES.length;n++){const i=(provIdx+n)%PROVEDORES.length;if(await testarTile(PROVEDORES[i].teste)){provIdx=i;tilesOk=true;return ok(true)}}ok(false)};
+    js.onload=async()=>{if(PROVEDORES[provIdx].desenho){tilesOk=true;return ok(true)}for(let n=0;n<PROVEDORES.length;n++){const i=(provIdx+n)%PROVEDORES.length;if(PROVEDORES[i].desenho)continue;if(await testarTile(PROVEDORES[i].teste)){provIdx=i;tilesOk=true;return ok(true)}}ok(false)};
     js.onerror=()=>ok(false);document.head.appendChild(js);
   }).then(r=>{if(r&&view==="mapa")render();if(!r)leafletP=null;return r});
   return leafletP;
@@ -583,7 +593,7 @@ function botaoMapa(z,btn){
   if(z==="in"){lmap?lmap.zoomIn():svgZoom(el.clientWidth/2,el.clientHeight/2,1.6)}
   if(z==="out"){lmap?lmap.zoomOut():svgZoom(el.clientWidth/2,el.clientHeight/2,1/1.6)}
   if(z==="fit"){lfitKey="";svgB=null;drawMap()}
-  if(z==="prov"){if(lmap){lmap._inicio=(provIdx+1)%PROVEDORES.length;usarProvedor(lmap._inicio);const n=$("mapBottom");if(n){n.querySelector(".provmsg")?.remove();n.insertAdjacentHTML("afterbegin",`<p class="maphint provmsg">Mapa de fundo: ${esc(PROVEDORES[provIdx].nome)}.</p>`)}}else carregarMapaReal()}
+  if(z==="prov"){const prox=(provIdx+1)%PROVEDORES.length;if(lmap)lmap._inicio=prox;usarProvedor(prox);if(!tilesOk&&!PROVEDORES[prox].desenho)carregarMapaReal()}
   if(z==="eu"){
     btn.classList.add("on");
     navigator.geolocation.getCurrentPosition(pos=>{
@@ -706,6 +716,7 @@ function render(){
       <div class="mapctl"><button type="button" data-z="in" aria-label="Aproximar">+</button><button type="button" data-z="out" aria-label="Afastar">−</button><button type="button" data-z="fit" aria-label="Ajustar aos lugares" title="Ajustar aos lugares"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>${window.claude?"":`<button type="button" data-z="prov" aria-label="Trocar o mapa de fundo" title="Trocar mapa"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10 2 2 6l8 4 8-4zM2 10l8 4 8-4M2 14l8 4 8-4"/></svg></button>`}${window.claude||!("geolocation"in navigator)?"":`<button type="button" data-z="eu" aria-label="Mostrar onde estou" title="Onde estou"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="4"/><path d="M10 1v3M10 16v3M1 10h3M16 10h3"/></svg></button>`}</div></div><div id="mapBottom"></div>`;mapRO.disconnect();mapRO.observe($("map"));ligarGestos($("map"))}
     $("mapTop").innerHTML=`<div class="mapbar">${fits.map(([k,l])=>`<button type="button" class="pill" data-fit="${esc(k)}" aria-pressed="${mapFit===k}">${esc(l)}</button>`).join("")}</div>
       ${sem?`<p class="mapnote">${sem} ${sem===1?"lugar sem ZIP não aparece":"lugares sem ZIP não aparecem"} no mapa.</p>`:""}`;
+    queueMicrotask(mostrarProvedor);
     $("mapBottom").innerHTML=mapSel&&v.some(p=>p.id===mapSel)?`<div class="mapsel">${card(v.find(p=>p.id===mapSel))}</div>`:`<p class="maphint">Toque num alfinete para ver o lugar.${tilesOk?"":" Com internet, no app do GitHub, o mapa mostra ruas e bairros."}</p>`;
     drawMap();
   }
