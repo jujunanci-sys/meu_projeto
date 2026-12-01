@@ -1,5 +1,5 @@
 // Service worker do app "Lugares para Visitar": guarda o app no aparelho para abrir sem internet.
-const VERSAO = "lugares-v10";
+const VERSAO = "lugares-v11";
 const APP = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -23,8 +23,10 @@ self.addEventListener("fetch", e => {
   if (!mesmoSite && !fonte) return;
 
   // Rede primeiro (pega atualizações), cópia salva quando estiver offline.
+  // Páginas e arquivos do app: sempre confere se há versão nova (sem usar a cópia guardada pelo navegador).
+  const doApp = mesmoSite && (req.mode === "navigate" || /\.(html|js|webmanifest)$|\/$/.test(url.pathname));
   e.respondWith(
-    fetch(req)
+    fetch(doApp ? new Request(req, { cache: "no-cache" }) : req)
       .then(res => {
         if (res.ok || res.type === "opaque") {
           const copia = res.clone();
