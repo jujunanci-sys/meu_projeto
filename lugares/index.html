@@ -112,7 +112,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:14px 
   <section>
     <div class="search">
       <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="m14 14 4 4"/></svg>
-      <input id="busca" type="search" placeholder="Buscar lugar, endereço ou cidade" aria-label="Buscar">
+      <input id="busca" type="search" placeholder="Buscar lugar, endereço, cidade ou ZIP" aria-label="Buscar">
     </div>
     <div class="bar">
       <div class="pills" id="chips"></div>
@@ -131,8 +131,12 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:14px 
     <div class="phead"><h2 id="formTitle">Novo lugar</h2><button type="button" class="close" id="fechar" aria-label="Fechar">×</button></div>
     <label for="fNome">Nome do lugar *</label>
     <input id="fNome" required maxlength="120" placeholder="Ex.: Kennedy Space Center">
-    <label for="fEnd">Endereço *</label>
-    <input id="fEnd" required maxlength="240" placeholder="Rua e número">
+    <label for="fEnd">Rua *</label>
+    <input id="fEnd" required maxlength="240" placeholder="Ex.: Seven Seas Dr">
+    <div class="row2">
+      <div><label for="fNum">Número</label><input id="fNum" maxlength="20" inputmode="numeric" placeholder="1180"></div>
+      <div><label for="fZip">ZIP code</label><input id="fZip" maxlength="10" inputmode="numeric" placeholder="32830"></div>
+    </div>
     <div class="row2">
       <div><label for="fCidade">Cidade</label><input id="fCidade" maxlength="80" placeholder="Orlando"></div>
       <div><label for="fPri">Prioridade</label><select id="fPri"><option value="2">Quero muito ir</option><option value="1" selected>Normal</option><option value="0">Se der tempo</option></select></div>
@@ -232,22 +236,24 @@ $("form").addEventListener("submit",async e=>{
   if(!nome||!endereco)return;
   const old=editing?places.find(p=>p.id===editing):null;
   const p={id:editing||("l"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),
-    nome,endereco,cidade:$("fCidade").value.trim(),categoria:cat,prioridade:+$("fPri").value,
+    nome,endereco,numero:$("fNum").value.trim(),zip:$("fZip").value.trim(),cidade:$("fCidade").value.trim(),categoria:cat,prioridade:+$("fPri").value,
     notas:$("fNotas").value.trim(),visitado:old?.visitado||false,criado:old?.criado||Date.now()};
   try{await store.put(p);closeSheet()}
   catch(er){$("err").hidden=false;$("err").textContent=er?.code==="quota_exceeded"?"A lista está cheia. Apague alguns lugares para adicionar outros.":"O lugar não foi salvo. Verifique a conexão e tente de novo."}
 });
 function edit(id){
   const p=places.find(x=>x.id===id);if(!p)return;
-  resetForm();editing=id;$("fNome").value=p.nome;$("fEnd").value=p.endereco;$("fCidade").value=p.cidade||"";
+  resetForm();editing=id;$("fNome").value=p.nome;$("fEnd").value=p.endereco;$("fNum").value=p.numero||"";$("fZip").value=p.zip||"";$("fCidade").value=p.cidade||"";
   cat=catOf(p);drawCats();$("fPri").value=String(p.prioridade??1);$("fNotas").value=p.notas||"";
   $("formTitle").textContent="Editar lugar";$("fSalvar").textContent="Salvar alterações";openSheet();
 }
 
 /* ---------- lista ---------- */
-const dest=p=>[p.nome,p.endereco,p.cidade].filter(Boolean).join(", ");
+const rua=p=>[p.numero,p.endereco].filter(Boolean).join(" ");
+const addr=p=>[rua(p),[p.cidade,p.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+const dest=p=>[p.nome,addr(p)].filter(Boolean).join(", ");
 const mapsUrl=p=>"https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(ORIGEM)+"&destination="+encodeURIComponent(dest(p));
-const wazeUrl=p=>"https://waze.com/ul?navigate=yes&q="+encodeURIComponent([p.endereco,p.cidade].filter(Boolean).join(", "));
+const wazeUrl=p=>"https://waze.com/ul?navigate=yes&q="+encodeURIComponent(addr(p));
 
 function visible(){
   const q=$("busca").value.trim().toLowerCase();
@@ -255,7 +261,7 @@ function visible(){
     if(filtro==="pendentes"&&p.visitado)return false;
     if(filtro==="visitados"&&!p.visitado)return false;
     if(CATS.some(x=>x[0]===filtro)&&catOf(p)!==filtro)return false;
-    return !q||[p.nome,p.endereco,p.cidade,p.notas].join(" ").toLowerCase().includes(q);
+    return !q||[p.nome,addr(p),p.notas].join(" ").toLowerCase().includes(q);
   });
   const cmp={pri:(a,b)=>(b.prioridade??1)-(a.prioridade??1)||b.criado-a.criado,new:(a,b)=>b.criado-a.criado,
     az:(a,b)=>a.nome.localeCompare(b.nome,"pt-BR"),city:(a,b)=>(a.cidade||"~").localeCompare(b.cidade||"~","pt-BR")||a.nome.localeCompare(b.nome,"pt-BR")}[$("ordem").value];
@@ -280,7 +286,7 @@ function render(){
       <div class="cbody">
         <div class="ccat">${esc(c)}</div>
         <h3>${esc(p.nome)}</h3>
-        <p class="addr">${esc(p.endereco)}${p.cidade?", "+esc(p.cidade):""}</p>
+        <p class="addr">${esc(addr(p))}</p>
         ${p.prioridade===2?'<span class="prio hot">Quero muito ir</span>':p.prioridade===0?'<span class="prio">Se der tempo</span>':""}
         ${p.notas?`<p class="notes">${esc(p.notas)}</p>`:""}
       </div>
