@@ -1,5 +1,5 @@
 // Service worker do app "Lugares para Visitar": guarda o app no aparelho para abrir sem internet.
-const VERSAO = "lugares-v12";
+const VERSAO = "lugares-v13";
 const APP = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
