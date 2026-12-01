@@ -62,6 +62,19 @@ textarea{min-height:80px;resize:vertical}
 .ghead a{font:600 14px Inter,sans-serif;text-decoration:none;border-radius:999px;padding:10px 16px;background:var(--solid);color:var(--onsolid);white-space:nowrap}
 .gnote{margin:0 4px 12px;color:var(--mut);font-size:14px}
 .km{white-space:nowrap}
+.mapbar{display:flex;gap:6px;align-items:center;margin-bottom:10px;overflow-x:auto;scrollbar-width:none;padding-block:2px}
+.mapbar::-webkit-scrollbar{display:none}
+.mapnote{font-size:13px;color:var(--mut);margin:0 4px 10px}
+.mapbar .pill[aria-pressed=true]{background:var(--solid);color:var(--onsolid)}
+.map{position:relative;height:clamp(380px,62vh,640px);background:light-dark(#d6dfe3,#0c1418);border-radius:28px;overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map text{font:500 12px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:light-dark(#d6dfe3,#0c1418);stroke-width:3px}
+.map text.lbl{fill:var(--ink);font-weight:600;stroke:var(--card)}
+[data-pin]{cursor:pointer}
+[data-pin]:focus{outline:none}
+[data-pin]:focus-visible .pin{stroke:var(--p-passeio);stroke-width:4}
+.maphint{margin:12px 4px 0;color:var(--mut);font-size:14px}
+.mapsel{margin-top:12px;max-width:520px}
 .cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
 .cardp{background:var(--card);border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:14px;min-height:220px}
 .cardp.done{opacity:.6}
@@ -140,6 +153,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:14px 
     <div class="seg" role="group" aria-label="Organizar">
       <button type="button" data-v="grupos" aria-pressed="true">Por região</button>
       <button type="button" data-v="lista" aria-pressed="false">Lista</button>
+      <button type="button" data-v="mapa" aria-pressed="false">Mapa</button>
     </div>
     <div class="bar">
       <div class="pills" id="chips"></div>
@@ -341,7 +355,62 @@ function rotaGrupo(m){
   const last=pend[pend.length-1],way=pend.slice(0,-1).slice(0,9);
   return "https://www.google.com/maps/dir/?api=1&travelmode=driving&origin="+encodeURIComponent(ORIGEM)+"&destination="+encodeURIComponent(dest(last))+(way.length?"&waypoints="+encodeURIComponent(way.map(dest).join("|")):"");
 }
-let view="grupos";try{view=localStorage.getItem("lugares-vista")==="lista"?"lista":"grupos"}catch(e){}
+/* ---------- mapa (desenhado no próprio app; contorno: US Census via us-atlas) ---------- */
+const FL_SHAPE=[[[-80.75,24.86],[-80.7,24.91],[-80.68,24.88],[-80.73,24.84]],[[-80.85,24.8],[-80.82,24.84],[-80.78,24.84],[-80.8,24.81],[-80.85,24.8]],[[-81.12,24.71],[-80.94,24.78],[-80.92,24.76],[-81.08,24.69],[-81.12,24.71]],[[-81.81,24.57],[-81.74,24.66],[-81.67,24.7],[-81.58,24.74],[-81.44,24.81],[-81.31,24.76],[-81.29,24.71],[-81.24,24.67],[-81.4,24.62],[-81.51,24.64],[-81.68,24.56],[-81.81,24.55]],[[-82.01,24.54],[-81.87,24.56],[-81.91,24.53],[-81.97,24.51],[-82.02,24.52]],[[-82.16,24.56],[-82.14,24.59],[-82.1,24.58],[-82.12,24.55],[-82.16,24.56]],[[-82.27,26.7],[-82.18,26.5],[-82.15,26.48],[-82.09,26.46],[-82.01,26.45],[-82.06,26.43],[-82.1,26.42],[-82.17,26.47],[-82.2,26.49],[-82.24,26.59],[-82.27,26.66],[-82.27,26.7]],[[-82.93,24.63],[-82.88,24.64],[-82.94,24.62]],[[-84.67,29.79],[-84.57,29.84],[-84.62,29.78],[-84.66,29.77]],[[-85,31],[-84.98,30.93],[-84.94,30.89],[-84.94,30.82],[-84.91,30.75],[-84.86,30.71],[-84.38,30.69],[-83.44,30.64],[-82.7,30.6],[-82.21,30.57],[-82.23,30.51],[-82.2,30.49],[-82.21,30.42],[-82.17,30.36],[-82.04,30.37],[-82.04,30.43],[-82.02,30.48],[-82.01,30.58],[-82.05,30.66],[-82.04,30.71],[-82.04,30.75],[-82.01,30.76],[-81.98,30.78],[-81.95,30.83],[-81.9,30.82],[-81.87,30.79],[-81.81,30.79],[-81.74,30.77],[-81.72,30.74],[-81.6,30.73],[-81.54,30.71],[-81.49,30.73],[-81.44,30.71],[-81.44,30.6],[-81.43,30.52],[-81.41,30.48],[-81.4,30.4],[-81.39,30.3],[-81.31,29.97],[-81.26,29.86],[-81.26,29.81],[-81.16,29.56],[-81.05,29.31],[-80.94,29.11],[-80.71,28.76],[-80.57,28.59],[-80.56,28.53],[-80.52,28.46],[-80.59,28.41],[-80.6,28.36],[-80.61,28.29],[-80.59,28.18],[-80.57,28.1],[-80.51,27.97],[-80.38,27.74],[-80.33,27.6],[-80.31,27.53],[-80.29,27.5],[-80.26,27.38],[-80.19,27.25],[-80.16,27.19],[-80.14,27.11],[-80.09,27.02],[-80.03,26.8],[-80.04,26.59],[-80.06,26.44],[-80.08,26.26],[-80.09,26.23],[-80.12,25.99],[-80.12,25.84],[-80.13,25.77],[-80.15,25.7],[-80.15,25.67],[-80.17,25.73],[-80.24,25.72],[-80.28,25.64],[-80.3,25.57],[-80.33,25.53],[-80.34,25.47],[-80.32,25.44],[-80.33,25.4],[-80.33,25.34],[-80.36,25.33],[-80.37,25.29],[-80.29,25.32],[-80.2,25.49],[-80.18,25.52],[-80.18,25.49],[-80.2,25.41],[-80.33,25.22],[-80.36,25.15],[-80.45,25.07],[-80.57,24.95],[-80.66,24.9],[-80.55,25.01],[-80.5,25.05],[-80.47,25.09],[-80.46,25.16],[-80.44,25.19],[-80.5,25.2],[-80.52,25.22],[-80.66,25.19],[-80.71,25.15],[-80.75,25.15],[-80.81,25.19],[-80.88,25.17],[-80.9,25.14],[-81,25.12],[-81.08,25.12],[-81.14,25.16],[-81.17,25.22],[-81.16,25.29],[-81.14,25.34],[-81.13,25.38],[-81.17,25.46],[-81.21,25.5],[-81.2,25.53],[-81.23,25.59],[-81.27,25.61],[-81.29,25.69],[-81.35,25.69],[-81.38,25.78],[-81.47,25.8],[-81.55,25.85],[-81.62,25.9],[-81.66,25.89],[-81.69,25.85],[-81.75,25.96],[-81.8,26.09],[-81.82,26.24],[-81.85,26.33],[-81.87,26.38],[-81.97,26.48],[-82.01,26.48],[-82.01,26.53],[-82.06,26.55],[-82.06,26.49],[-82.11,26.48],[-82.11,26.54],[-82.14,26.64],[-82.18,26.68],[-82.13,26.7],[-82.09,26.67],[-82.05,26.8],[-82.06,26.88],[-82.09,26.89],[-82.09,26.92],[-82.07,26.96],[-82.12,26.95],[-82.14,26.93],[-82.18,26.92],[-82.15,26.79],[-82.18,26.77],[-82.25,26.76],[-82.27,26.72],[-82.27,26.78],[-82.29,26.83],[-82.35,26.91],[-82.44,27.06],[-82.48,27.14],[-82.55,27.26],[-82.64,27.39],[-82.69,27.44],[-82.71,27.49],[-82.74,27.54],[-82.71,27.52],[-82.65,27.52],[-82.61,27.59],[-82.57,27.61],[-82.52,27.69],[-82.48,27.72],[-82.43,27.76],[-82.39,27.84],[-82.41,27.9],[-82.49,27.92],[-82.47,27.82],[-82.55,27.85],[-82.53,27.88],[-82.53,27.93],[-82.55,27.97],[-82.69,28.03],[-82.69,27.97],[-82.72,27.95],[-82.69,27.92],[-82.63,27.91],[-82.59,27.82],[-82.62,27.78],[-82.62,27.73],[-82.71,27.7],[-82.7,27.64],[-82.73,27.61],[-82.75,27.65],[-82.74,27.72],[-82.79,27.79],[-82.82,27.81],[-82.85,27.86],[-82.83,28.02],[-82.85,28.08],[-82.86,28.22],[-82.83,28.22],[-82.83,28.14],[-82.81,28.06],[-82.78,28.06],[-82.8,28.19],[-82.76,28.22],[-82.76,28.25],[-82.73,28.29],[-82.73,28.32],[-82.71,28.37],[-82.71,28.4],[-82.67,28.44],[-82.67,28.52],[-82.65,28.59],[-82.67,28.65],[-82.67,28.7],[-82.71,28.72],[-82.7,28.76],[-82.73,28.85],[-82.69,28.91],[-82.76,29],[-82.78,29.07],[-82.82,29.08],[-82.8,29.1],[-82.8,29.15],[-83,29.18],[-83.03,29.13],[-83.09,29.22],[-83.08,29.26],[-83.13,29.28],[-83.17,29.29],[-83.18,29.34],[-83.2,29.39],[-83.24,29.43],[-83.3,29.44],[-83.31,29.48],[-83.4,29.52],[-83.4,29.61],[-83.41,29.67],[-83.46,29.68],[-83.49,29.71],[-83.54,29.72],[-83.59,29.78],[-83.59,29.81],[-83.62,29.84],[-83.64,29.89],[-83.69,29.92],[-83.79,29.98],[-83.93,30.04],[-84.02,30.1],[-84.06,30.1],[-84.16,30.07],[-84.27,30.1],[-84.27,30.07],[-84.36,30.01],[-84.33,29.92],[-84.38,29.89],[-84.43,29.91],[-84.54,29.91],[-84.65,29.85],[-84.88,29.73],[-84.88,29.77],[-84.91,29.78],[-84.94,29.75],[-84.99,29.71],[-85.12,29.72],[-85.08,29.67],[-85.07,29.64],[-85.01,29.62],[-84.9,29.67],[-84.8,29.7],[-84.7,29.77],[-84.78,29.69],[-84.88,29.66],[-85,29.6],[-85.05,29.59],[-85.08,29.62],[-85.14,29.63],[-85.22,29.68],[-85.29,29.68],[-85.35,29.66],[-85.4,29.74],[-85.42,29.84],[-85.39,29.88],[-85.39,29.79],[-85.37,29.71],[-85.34,29.69],[-85.31,29.73],[-85.3,29.81],[-85.36,29.9],[-85.43,29.95],[-85.49,29.96],[-85.54,30],[-85.6,30.06],[-85.7,30.1],[-85.78,30.16],[-85.92,30.24],[-86.09,30.3],[-86.3,30.36],[-86.41,30.38],[-86.63,30.4],[-86.75,30.39],[-86.92,30.37],[-87.15,30.33],[-87.27,30.32],[-87.52,30.28],[-87.47,30.3],[-87.49,30.32],[-87.46,30.34],[-87.43,30.41],[-87.37,30.44],[-87.44,30.48],[-87.45,30.53],[-87.39,30.62],[-87.4,30.67],[-87.53,30.74],[-87.54,30.78],[-87.63,30.85],[-87.59,30.96],[-87.6,31],[-87,31],[-86.52,30.99],[-85.89,30.99],[-85.5,31],[-85.24,31],[-85,31]]],NB_SHAPE=[[[-88.2,35],[-87.66,35],[-87.44,35],[-86.86,34.99],[-86.53,34.99],[-86.4,34.99],[-85.83,34.99],[-85.61,34.98],[-85.55,34.71],[-85.47,34.33],[-85.41,34],[-85.36,33.75],[-85.31,33.48],[-85.19,32.87],[-85.17,32.81],[-85.12,32.77],[-85.1,32.65],[-85.07,32.58],[-85.01,32.52],[-85,32.45],[-85,32.32],[-84.94,32.3],[-84.93,32.22],[-85.01,32.18],[-85.06,32.14],[-85.05,32.01],[-85.08,31.94],[-85.13,31.88],[-85.12,31.73],[-85.06,31.62],[-85.05,31.52],[-85.06,31.43],[-85.09,31.36],[-85.09,31.29],[-85.1,31.23],[-85.04,31.11],[-85.01,31.05],[-85.24,31],[-85.5,31],[-85.89,30.99],[-86.52,30.99],[-87,31],[-87.6,31],[-87.63,30.87],[-87.54,30.78],[-87.4,30.67],[-87.39,30.62],[-87.45,30.53],[-87.37,30.44],[-87.43,30.41],[-87.46,30.34],[-87.52,30.28],[-87.66,30.25],[-87.8,30.23],[-88,30.23],[-87.94,30.26],[-87.77,30.26],[-87.81,30.33],[-87.91,30.41],[-87.93,30.49],[-87.9,30.55],[-87.91,30.62],[-88.01,30.68],[-88.06,30.65],[-88.09,30.56],[-88.1,30.5],[-88.11,30.38],[-88.14,30.32],[-88.26,30.38],[-88.33,30.39],[-88.4,30.37],[-88.41,30.56],[-88.42,30.87],[-88.44,31.23],[-88.47,31.89],[-88.44,32.14],[-88.37,32.75],[-88.35,32.93],[-88.23,33.89],[-88.21,34.03],[-88.14,34.58],[-88.1,34.89],[-88.16,34.92],[-88.2,35]],[[-85.61,34.98],[-85.47,34.98],[-84.98,34.99],[-84.32,34.99],[-83.62,34.99],[-83.11,35],[-83.12,34.94],[-83.23,34.88],[-83.32,34.79],[-83.34,34.68],[-83.23,34.61],[-83.17,34.61],[-83.09,34.52],[-83,34.47],[-82.9,34.49],[-82.85,34.42],[-82.79,34.34],[-82.74,34.25],[-82.72,34.15],[-82.65,34.07],[-82.6,34.03],[-82.56,33.94],[-82.46,33.88],[-82.35,33.84],[-82.25,33.75],[-82.2,33.66],[-82.15,33.6],[-82.05,33.56],[-81.98,33.48],[-81.91,33.44],[-81.92,33.37],[-81.84,33.27],[-81.81,33.21],[-81.74,33.14],[-81.65,33.09],[-81.56,33.05],[-81.49,33.01],[-81.51,32.95],[-81.46,32.9],[-81.43,32.84],[-81.43,32.77],[-81.43,32.7],[-81.39,32.65],[-81.37,32.58],[-81.28,32.55],[-81.2,32.47],[-81.16,32.35],[-81.12,32.28],[-81.12,32.19],[-81.11,32.11],[-81.04,32.08],[-80.92,32.04],[-80.84,32.02],[-80.91,31.94],[-80.97,31.92],[-80.99,31.86],[-81.07,31.88],[-81.04,31.82],[-81.07,31.77],[-81.13,31.72],[-81.19,31.73],[-81.13,31.7],[-81.13,31.62],[-81.26,31.55],[-81.2,31.54],[-81.26,31.4],[-81.28,31.33],[-81.29,31.21],[-81.37,31.14],[-81.4,31.07],[-81.43,31.01],[-81.49,30.98],[-81.41,30.98],[-81.4,30.91],[-81.46,30.77],[-81.44,30.71],[-81.54,30.71],[-81.6,30.73],[-81.72,30.74],[-81.81,30.79],[-81.87,30.79],[-81.95,30.83],[-81.98,30.78],[-82.04,30.75],[-82.05,30.66],[-82.01,30.58],[-82.02,30.48],[-82.04,30.37],[-82.17,30.36],[-82.21,30.42],[-82.2,30.49],[-82.23,30.56],[-82.7,30.6],[-83.44,30.64],[-84.38,30.69],[-84.86,30.71],[-84.91,30.75],[-84.94,30.82],[-84.94,30.89],[-85,31],[-85.04,31.11],[-85.11,31.19],[-85.12,31.28],[-85.09,31.36],[-85.06,31.43],[-85.05,31.52],[-85.06,31.62],[-85.13,31.69],[-85.14,31.84],[-85.08,31.94],[-85.05,32.01],[-85.05,32.09],[-85.01,32.18],[-84.93,32.22],[-84.94,32.3],[-85,32.32],[-84.96,32.42],[-85.01,32.52],[-85.07,32.58],[-85.1,32.65],[-85.12,32.77],[-85.17,32.81],[-85.19,32.87],[-85.31,33.48],[-85.36,33.75],[-85.41,34],[-85.47,34.33],[-85.55,34.71],[-85.61,34.98]]];
+const CIDADES=[["Orlando","32801"],["Tampa","33602"],["Miami","33130"],["Jacksonville","32202"],["Tallahassee","32301"],["Kissimmee","34741"],["Cocoa Beach","32931"],["Fort Myers","33901"],["Daytona Beach","32114"],["St. Petersburg","33701"],["Gainesville","32601"],["Sarasota","34236"],["West Palm Beach","33401"],["Key West","33040"],["Pensacola","32502"],["Ocala","34471"],["Naples","34102"],["Clearwater","33755"]];
+let mapFit="lugares",mapSel=null;
+function drawMap(){
+  const el=$("map");if(!el)return;const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+  const v=visible().filter(geo);
+  const{gs}=agrupar(v),fg=mapFit.startsWith("g:")?gs.find(G=>G.nome===mapFit.slice(2)):null;
+  let pts=fg?fg.m.map(geo):[ORIG,...v.map(geo)],b;
+  if(mapFit==="fl")b=[-87.7,24.4,-79.9,31.1];
+  else{b=[Math.min(...pts.map(p=>p.lon)),Math.min(...pts.map(p=>p.lat)),Math.max(...pts.map(p=>p.lon)),Math.max(...pts.map(p=>p.lat))];
+    const mn=fg?.07:.12,cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2,hw=Math.max((b[2]-b[0])/2,mn),hh=Math.max((b[3]-b[1])/2,mn);b=[cx-hw,cy-hh,cx+hw,cy+hh]}
+  const k=Math.cos((b[1]+b[3])/2*Math.PI/180),pad=46;
+  const sc=Math.min((W-2*pad)/((b[2]-b[0])*k),(H-2*pad)/(b[3]-b[1]));
+  const ox=W/2-((b[0]+b[2])/2)*k*sc,oy=H/2+((b[1]+b[3])/2)*sc;
+  const X=lon=>ox+lon*k*sc,Y=lat=>oy-lat*sc;
+  const path=rs=>rs.map(r=>"M"+r.map(([x,y])=>X(x).toFixed(1)+" "+Y(y).toFixed(1)).join("L")+"Z").join("");
+  let t=`<path d="${path(NB_SHAPE)}" fill="var(--card)" opacity=".55" stroke="var(--hair)" stroke-width="1"/><path d="${path(FL_SHAPE)}" fill="var(--card)" stroke="var(--hair)" stroke-width="1.2"/>`;
+  // regiões
+  for(const G of gs){if(G.m.length<2)continue;const cs=G.m.map(geo),cx=cs.reduce((a,c)=>a+X(c.lon),0)/cs.length,cy=cs.reduce((a,c)=>a+Y(c.lat),0)/cs.length;
+    const r=Math.max(...cs.map(c=>Math.hypot(X(c.lon)-cx,Y(c.lat)-cy)))+24;
+    t+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="var(--ink)" fill-opacity=".05" stroke="var(--ink)" stroke-opacity=".25" stroke-dasharray="3 5"/>`}
+  const cidadesAt=t.length;
+  // partida
+  const hx=X(ORIG.lon),hy=Y(ORIG.lat);
+  t+=`<g transform="translate(${hx.toFixed(1)} ${hy.toFixed(1)})"><rect x="-14" y="-14" width="28" height="28" rx="9" fill="var(--solid)"/><path d="M-7 1 0-6 7 1V8H2.5V3.5h-5V8H-7z" fill="var(--onsolid)"/></g>`;
+  // alfinetes (lugares com o mesmo ZIP ficam lado a lado)
+  const pins=v.map((p,i)=>{const g=geo(p),a=i*2.4;return{p,x:X(g.lon)+Math.cos(a)*.5,y:Y(g.lat)+Math.sin(a)*.5}});
+  const MIN=26;
+  for(let it=0;it<60;it++){
+    for(let i=0;i<pins.length;i++){
+      const A=pins[i];
+      let dx=A.x-hx,dy=A.y-hy,d=Math.hypot(dx,dy)||.01;
+      if(d<MIN){A.x+=dx/d*(MIN-d);A.y+=dy/d*(MIN-d)}
+      for(let j=i+1;j<pins.length;j++){const B=pins[j];dx=B.x-A.x;dy=B.y-A.y;d=Math.hypot(dx,dy)||.01;
+        if(d<MIN){const m=(MIN-d)/2;A.x-=dx/d*m;A.y-=dy/d*m;B.x+=dx/d*m;B.y+=dy/d*m}}
+    }
+  }
+  // cidades de referência (somem quando ficariam embaixo de um alfinete)
+  let cid="";
+  for(const[n,z]of CIDADES){const g=geoZip(z);if(!g)continue;const x=X(g.lon),y=Y(g.lat);if(x<8||x>W-60||y<14||y>H-8)continue;
+    const w=n.length*6.6+8;if(pins.some(q=>q.x>x-16&&q.x<x+w+14&&Math.abs(q.y-y)<20)||Math.hypot(x-hx,y-hy)<24)continue;
+    cid+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.2" fill="var(--mut)"/><text x="${(x+6).toFixed(1)}" y="${(y+4).toFixed(1)}">${esc(n)}</text>`}
+  t=t.slice(0,cidadesAt)+cid+t.slice(cidadesAt);
+  pins.sort((a,b)=>(a.p.id===mapSel)-(b.p.id===mapSel));
+  for(const{p,x,y}of pins){const sel=p.id===mapSel,r=sel?13:10,kk=keyOf(catOf(p));
+    t+=`<g data-pin="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.nome)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
+      <circle r="22" fill="transparent"/>
+      <circle class="pin" r="${r}" fill="${p.visitado?"var(--solid)":`var(--p-${kk})`}" stroke="${p.visitado?"var(--solid)":"var(--ink)"}" stroke-width="${sel?3:2}"/>
+      ${p.visitado?`<path d="M-4 0l3 3 5-6" fill="none" stroke="var(--onsolid)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`:""}
+      ${sel||(fg&&fg.m.includes(p))?`<text class="lbl" x="${r+6}" y="4">${esc(p.nome)}</text>`:""}</g>`}
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${t}</svg>`;
+}
+const mapRO=new ResizeObserver(drawMap);
+function pickPin(id){mapSel=mapSel===id?null:id;render()}
+let view="grupos";try{{const v=localStorage.getItem("lugares-vista");view=v==="lista"||v==="mapa"?v:"grupos"}}catch(e){}
 
 /* ---------- lista ---------- */
 const rua=p=>[p.numero,p.endereco].filter(Boolean).join(" ");
@@ -380,9 +449,20 @@ function render(){
       <div class="cards">${G.m.map(card).join("")}</div></section>`}).join("")+
       (sem.length?`<section class="grp"><div class="ghead"><div><h2>Sem localização</h2><p>Adicione o ZIP code da Flórida para agrupar estes lugares.</p></div></div><div class="cards">${sem.map(card).join("")}</div></section>`:"");
   }
+  else if(view==="mapa"){
+    const sem=v.filter(p=>!geo(p)).length;
+    const gnames=agrupar(v).gs.map(G=>G.nome);
+    if(mapFit.startsWith("g:")&&!gnames.includes(mapFit.slice(2)))mapFit="lugares";
+    const fits=[["lugares","Todos os lugares"],...gnames.map(n=>["g:"+n,n]),["fl","Flórida inteira"]];
+    $("list").innerHTML=`<div class="mapbar">${fits.map(([k,l])=>`<button type="button" class="pill" data-fit="${esc(k)}" aria-pressed="${mapFit===k}">${esc(l)}</button>`).join("")}</div>
+      ${sem?`<p class="mapnote">${sem} ${sem===1?"lugar sem ZIP não aparece":"lugares sem ZIP não aparecem"} no mapa.</p>`:""}
+      <div class="map" id="map" role="img" aria-label="Mapa da Flórida com a partida e os lugares"></div>
+      ${mapSel&&v.some(p=>p.id===mapSel)?`<div class="mapsel">${card(v.find(p=>p.id===mapSel))}</div>`:`<p class="maphint">Toque num alfinete para ver o lugar.</p>`}`;
+    mapRO.disconnect();mapRO.observe($("map"));
+  }
   else $("list").innerHTML=`<div class="cards">${v.map(card).join("")}</div>`;
   document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view));
-  $("ordem").hidden=view==="grupos";
+  $("ordem").hidden=view!=="lista";
   drawDial();
 }
 function card(p){const c=catOf(p),k=keyOf(c),d=distOf(p);return `
@@ -408,6 +488,8 @@ function card(p){const c=catOf(p),k=keyOf(c),d=distOf(p);return `
 
 $("chips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b){filtro=b.dataset.f;render()}});
 $("busca").addEventListener("input",render);
+$("list").addEventListener("click",e=>{const f=e.target.closest("[data-fit]");if(f){mapFit=f.dataset.fit;render();return}const g=e.target.closest("[data-pin]");if(g)pickPin(g.dataset.pin)});
+$("list").addEventListener("keydown",e=>{const g=e.target.closest("[data-pin]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pickPin(g.dataset.pin)}});
 document.querySelector(".seg").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;view=b.dataset.v;try{localStorage.setItem("lugares-vista",view)}catch(er){}render()});$("ordem").addEventListener("change",render);
 $("list").addEventListener("click",async e=>{
   const b=e.target.closest("[data-a]");if(!b)return;
