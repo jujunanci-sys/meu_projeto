@@ -86,6 +86,7 @@ textarea{min-height:80px;resize:vertical}
 .lpin b{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:4px;white-space:nowrap;font:600 13px Inter,sans-serif;color:#111;background:#fff;padding:2px 8px;border-radius:999px;box-shadow:0 1px 3px rgb(0 0 0/.25)}
 .map .leaflet-container{font:13px Inter,sans-serif}
 .linkbtn{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}
+.rdot{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--c);border:2px solid #111;margin-right:.3em;vertical-align:.08em}
 .maphint{margin:12px 4px 0;color:var(--mut);font-size:14px}
 .mapsel{margin-top:12px;max-width:520px}
 .cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
@@ -192,7 +193,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:14px 
       <input type="file" id="importar" accept=".json,application/json" hidden>
     </div>
     <p class="note iomsg" id="ioMsg" hidden></p>
-    <p class="note">Versão 12</p>
+    <p class="note">Versão 13</p>
   </aside>
 
   <section>
@@ -393,7 +394,14 @@ const geo=p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)?{lat:p.lat,lon:p.lon
 const distOf=p=>{const g=geo(p);return g?kmEntre(ORIG,g):null};
 const fmtKm=d=>d<2?"bem perto":`≈ ${Math.round(d)} km · ${Math.round(d/1.609)} mi`;
 const RAIO=10;
-function agrupar(list){
+/* cada região (lugares perto uns dos outros) tem sua cor, da mais perto para a mais longe da partida */
+const PALETA=["#ff5d8f","#3a86ff","#2fc48d","#ff9f1c","#8f5bff","#ffd23f","#22c3e6","#e5322d","#8ac926","#c77dff","#f15bb5","#00a6a6"];
+let coresDe=null,coresMapa=new Map();
+function corDe(p){
+  if(coresDe!==places){coresDe=places;coresMapa=new Map();agrupar(places,true).gs.forEach((G,i)=>G.m.forEach(q=>coresMapa.set(q.id,PALETA[i%PALETA.length])))}
+  return coresMapa.get(p.id)||"#bcbcbc";
+}
+function agrupar(list,semCor){
   const com=list.filter(geo).sort((a,b)=>distOf(a)-distOf(b)),sem=list.filter(p=>!geo(p)),gs=[];
   for(const p of com){
     const g=geo(p);let alvo=null,melhor=RAIO;
@@ -411,6 +419,7 @@ function agrupar(list){
     G.nome=cs.length?cs[0]+(cs.length>1?" e arredores":""):"Região do ZIP "+String(G.m[0].zip).slice(0,5);
   }
   gs.sort((a,b)=>a.d-b.d);
+  if(!semCor)for(const G of gs)G.cor=corDe(G.m[0]);
   return{gs,sem};
 }
 function rotaGrupo(m){
@@ -440,9 +449,9 @@ function drawMap(){
 }
 /* mapa de verdade (Leaflet + mapa base CARTO/OpenStreetMap) quando há internet fora do Claude */
 function pinIcon(p,sel){
-  const kk=keyOf(catOf(p)),r=sel?15:11;
+  const r=sel?15:11;
   return L.divIcon({className:"lpin",iconSize:[r*2+6,r*2+6],iconAnchor:[r+3,r+3],
-    html:`<span style="width:${r*2}px;height:${r*2}px;background:${p.visitado?"var(--solid)":`var(--p-${kk})`};border:${sel?3:2}px solid ${p.visitado?"var(--solid)":"#111"}">${p.visitado?'<svg viewBox="0 0 20 20" width="12" height="12"><path d="M4 10.5l4 4 8-9" fill="none" stroke="var(--onsolid)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>':""}</span>${sel?`<b>${esc(p.nome)}</b>`:""}`});
+    html:`<span style="width:${r*2}px;height:${r*2}px;background:${corDe(p)};border:${sel?3:2}px solid #111;${p.visitado?"opacity:.6;":""}">${p.visitado?'<svg viewBox="0 0 20 20" width="12" height="12"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>':""}</span>${sel?`<b>${esc(p.nome)}</b>`:""}`});
 }
 function drawLeaflet(el){
   el.classList.remove("svgmode");
@@ -456,7 +465,7 @@ function drawLeaflet(el){
   }else lmap.invalidateSize();
   const{v,gs,fg,b}=mapaDados(),cam=lmap._camada;cam.clearLayers();
   for(const G of gs){if(G.m.length<2)continue;const cs=G.m.map(geo),c={lat:cs.reduce((a,x)=>a+x.lat,0)/cs.length,lon:cs.reduce((a,x)=>a+x.lon,0)/cs.length};
-    L.circle([c.lat,c.lon],{radius:Math.max(...cs.map(x=>kmEntre(c,x)))*1000+600,color:"#111",weight:1,opacity:.35,dashArray:"3 5",fillColor:"#111",fillOpacity:.05,interactive:false}).addTo(cam)}
+    L.circle([c.lat,c.lon],{radius:Math.max(...cs.map(x=>kmEntre(c,x)))*1000+600,color:G.cor,weight:2,opacity:.8,dashArray:"4 5",fillColor:G.cor,fillOpacity:.12,interactive:false}).addTo(cam)}
   L.marker([ORIG.lat,ORIG.lon],{icon:L.divIcon({className:"lhome",iconSize:[30,30],iconAnchor:[15,15],html:'<svg viewBox="-15 -15 30 30" width="30" height="30"><rect x="-14" y="-14" width="28" height="28" rx="9" fill="#111"/><path d="M-7 1 0-6 7 1V8H2.5V3.5h-5V8H-7z" fill="#fff"/></svg>'}),title:"Partida",keyboard:false}).addTo(cam);
   const iguais={};
   for(const p of v){const g0=geo(p),sel=p.id===mapSel,k=g0.lat.toFixed(4)+","+g0.lon.toFixed(4),n=iguais[k]=(iguais[k]||0)+1,
@@ -536,7 +545,7 @@ function drawSvg(el){
   // regiões
   for(const G of gs){if(G.m.length<2)continue;const cs=G.m.map(geo),cx=cs.reduce((a,c)=>a+X(c.lon),0)/cs.length,cy=cs.reduce((a,c)=>a+Y(c.lat),0)/cs.length;
     const r=Math.max(...cs.map(c=>Math.hypot(X(c.lon)-cx,Y(c.lat)-cy)))+24;
-    t+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="var(--ink)" fill-opacity=".05" stroke="var(--ink)" stroke-opacity=".25" stroke-dasharray="3 5"/>`}
+    t+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${G.cor}" fill-opacity=".14" stroke="${G.cor}" stroke-opacity=".8" stroke-width="1.5" stroke-dasharray="4 5"/>`}
   const cidadesAt=t.length;
   // partida
   const hx=X(ORIG.lon),hy=Y(ORIG.lat);
@@ -560,11 +569,11 @@ function drawSvg(el){
     cid+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.2" fill="var(--mut)"/><text x="${(x+6).toFixed(1)}" y="${(y+4).toFixed(1)}">${esc(n)}</text>`}
   t=t.slice(0,cidadesAt)+cid+t.slice(cidadesAt);
   pins.sort((a,b)=>(a.p.id===mapSel)-(b.p.id===mapSel));
-  for(const{p,x,y}of pins){const sel=p.id===mapSel,r=sel?13:10,kk=keyOf(catOf(p));
+  for(const{p,x,y}of pins){const sel=p.id===mapSel,r=sel?13:10;
     t+=`<g data-pin="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.nome)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
       <circle r="22" fill="transparent"/>
-      <circle class="pin" r="${r}" fill="${p.visitado?"var(--solid)":`var(--p-${kk})`}" stroke="${p.visitado?"var(--solid)":"var(--ink)"}" stroke-width="${sel?3:2}"/>
-      ${p.visitado?`<path d="M-4 0l3 3 5-6" fill="none" stroke="var(--onsolid)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`:""}
+      <circle class="pin" r="${r}" fill="${corDe(p)}" fill-opacity="${p.visitado?.6:1}" stroke="#111" stroke-width="${sel?3:2}"/>
+      ${p.visitado?`<path d="M-4 0l3 3 5-6" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`:""}
       ${sel||(fg&&fg.m.includes(p))?`<text class="lbl" x="${r+6}" y="4">${esc(p.nome)}</text>`:""}</g>`}
   if(minhaPos){const x=X(minhaPos.lon),y=Y(minhaPos.lat);t+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="#2f7dff" opacity=".22"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#2f7dff" stroke="#fff" stroke-width="3"/>`}
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${t}</svg>`;
@@ -708,19 +717,19 @@ function render(){
   else if(view==="grupos"){
     const{gs,sem}=agrupar(v);
     $("list").innerHTML=gs.map(G=>{const u=rotaGrupo(G.m),n=G.m.filter(p=>!p.visitado).length;return `
-      <section class="grp"><div class="ghead"><div><h2>${esc(G.nome)}</h2><p>${G.m.length} ${G.m.length===1?"lugar":"lugares"} · ${fmtKm(G.d)} da partida</p></div>
+      <section class="grp"><div class="ghead"><div><h2><i class="rdot" style="--c:${G.cor}"></i>${esc(G.nome)}</h2><p>${G.m.length} ${G.m.length===1?"lugar":"lugares"} · ${fmtKm(G.d)} da partida</p></div>
       ${u?`<a href="${u}" target="_blank" rel="noopener">${n>1?`Rota com os ${Math.min(n,10)}`:"Rota"}</a>`:""}</div>
       <div class="cards">${G.m.map(card).join("")}</div></section>`}).join("")+
       (sem.length?`<section class="grp"><div class="ghead"><div><h2>Sem localização</h2><p>Adicione o ZIP code da Flórida para agrupar estes lugares.</p></div></div><div class="cards">${sem.map(card).join("")}</div></section>`:"");
   }
   else if(view==="mapa"){
     const sem=v.filter(p=>!geo(p)).length;
-    const gnames=agrupar(v).gs.map(G=>G.nome);
+    const gsM=agrupar(v).gs,gnames=gsM.map(G=>G.nome),gcor=Object.fromEntries(gsM.map(G=>[G.nome,G.cor]));
     if(mapFit.startsWith("g:")&&!gnames.includes(mapFit.slice(2)))mapFit="lugares";
     const fits=[["lugares","Todos os lugares"],...gnames.map(n=>["g:"+n,n]),["fl","Flórida inteira"]];
     if(!$("map")){$("list").innerHTML=`<div id="mapTop"></div><div class="mapwrap"><div class="map" id="map" aria-label="Mapa com a partida e os lugares. Arraste para mover e use os botões para aproximar ou afastar."></div>
       <div class="mapctl"><button type="button" data-z="in" aria-label="Aproximar">+</button><button type="button" data-z="out" aria-label="Afastar">−</button><button type="button" data-z="fit" aria-label="Ajustar aos lugares" title="Ajustar aos lugares"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>${window.claude?"":`<button type="button" data-z="prov" aria-label="Trocar o mapa de fundo" title="Trocar mapa"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10 2 2 6l8 4 8-4zM2 10l8 4 8-4M2 14l8 4 8-4"/></svg></button>`}${window.claude||!("geolocation"in navigator)?"":`<button type="button" data-z="eu" aria-label="Mostrar onde estou" title="Onde estou"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="4"/><path d="M10 1v3M10 16v3M1 10h3M16 10h3"/></svg></button>`}</div></div><div id="mapBottom"></div>`;mapRO.disconnect();mapRO.observe($("map"));ligarGestos($("map"))}
-    $("mapTop").innerHTML=`<div class="mapbar">${fits.map(([k,l])=>`<button type="button" class="pill" data-fit="${esc(k)}" aria-pressed="${mapFit===k}">${esc(l)}</button>`).join("")}</div>
+    $("mapTop").innerHTML=`<div class="mapbar">${fits.map(([k,l])=>`<button type="button" class="pill" data-fit="${esc(k)}" aria-pressed="${mapFit===k}"${gcor[l]&&k.startsWith("g:")?` style="--c:${gcor[l]}"`:""}>${gcor[l]&&k.startsWith("g:")?"<i></i>":""}${esc(l)}</button>`).join("")}</div>
       ${sem?`<p class="mapnote">${sem} ${sem===1?"lugar sem ZIP não aparece":"lugares sem ZIP não aparecem"} no mapa.</p>`:""}`;
     queueMicrotask(mostrarProvedor);
     $("mapBottom").innerHTML=mapSel&&v.some(p=>p.id===mapSel)?`<div class="mapsel">${card(v.find(p=>p.id===mapSel))}</div>`:`<p class="maphint">Toque num alfinete para ver o lugar.${tilesOk?"":" Com internet, no app do GitHub, o mapa mostra ruas e bairros."}</p>`;
@@ -776,7 +785,7 @@ $("list").addEventListener("submit",async e=>{
 function card(p){const c=catOf(p),k=keyOf(c),d=distOf(p);return `
     <article class="cardp${p.visitado?" done":""}">
       <div class="ctop">
-        <div class="cat" style="--c:var(--p-${k})"><svg viewBox="0 0 20 20" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg></div>
+        <div class="cat" style="--c:${geo(p)?corDe(p):`var(--p-${k})`}"><svg viewBox="0 0 20 20" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg></div>
         ${canWrite?`<button type="button" class="tog" data-a="vis" data-id="${esc(p.id)}" aria-label="${p.visitado?"Desmarcar visita":"Marcar como visitado"}" aria-pressed="${!!p.visitado}">${p.visitado?CHECK:""}</button>`:""}
       </div>
       <div class="cbody">
