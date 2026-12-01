@@ -1,3 +1,5 @@
+<!doctype html>
+<meta charset="utf-8">
 <title>Lugares para Visitar</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -200,23 +202,66 @@ const local={
   async put(p){const i=places.findIndex(x=>x.id===p.id);if(i>=0)places[i]=p;else places.push(p);this.save();render()},
   async del(id){places=places.filter(x=>x.id!==id);this.save();render()}
 };
-function useLocal(){store=local;places=local.load();$("modo").textContent="Salvo neste navegador";render()}
+function useLocal(){store=local;places=local.load();$("modo").textContent="Salvo neste aparelho · funciona offline";render()}
+
+/* nuvem com cópia no aparelho: a lista abre do cache e as mudanças feitas sem
+   internet ficam numa fila, enviada quando a conexão volta */
+const CACHE="lugares-cache-v1",PEND="lugares-pendentes-v1";
+const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"null")??d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let pend=lsGet(PEND,{}),server=null,col=null,flushing=false,synced=false;
+function applyPend(list){
+  const m=new Map(list.map(p=>[p.id,p]));
+  for(const[id,o]of Object.entries(pend)){if(o.op==="del")m.delete(id);else m.set(id,o.p)}
+  return[...m.values()];
+}
+function status(){
+  const n=Object.keys(pend).length;
+  if(!canWrite){$("modo").textContent="Somente leitura";return}
+  if(!navigator.onLine)$("modo").textContent="Offline · "+(n?n+(n===1?" alteração aguardando":" alterações aguardando")+" internet":"mostrando a cópia salva no aparelho");
+  else if(n)$("modo").textContent="Sincronizando "+n+(n===1?" alteração…":" alterações…");
+  else $("modo").textContent=synced?"Salvo na nuvem · também funciona offline":"Conectando…";
+}
+function refresh(){places=applyPend(server??lsGet(CACHE,[]));render();status()}
+function queue(id,o){pend[id]=o;lsSet(PEND,pend);refresh();flush()}
+async function flush(){
+  if(flushing||!col||!navigator.onLine)return;flushing=true;
+  try{
+    for(const id of Object.keys(pend)){
+      const o=pend[id];
+      if(o.op==="del")await col.doc(id).delete();else{const{id:_,...body}=o.p;await col.doc(id).set(body)}
+      if(pend[id]===o){delete pend[id];lsSet(PEND,pend)}
+    }
+  }catch(e){if(e?.code==="quota_exceeded")$("modo").textContent="A lista está cheia. Apague alguns lugares."}
+  finally{flushing=false;status()}
+}
 
 async function start(){
   const db=window.claude?.use?await window.claude.use("db").catch(()=>null):null;
-  if(!db){useLocal();return}
+  if(!db){useLocal();registerOffline();return}
+  store={async put(p){queue(p.id,{op:"put",p})},async del(id){queue(id,{op:"del"})}};
+  refresh();
   const user=await window.claude.use("user").catch(()=>null);
-  if(user?.can){const c=await user.can("data.write");if(c===false)canWrite=false}
-  const col=db.collection("lugares");
-  store={async put(p){const{id,...body}=p;await col.doc(id).set(body)},async del(id){await col.doc(id).delete()}};
-  $("modo").textContent="Conectando…";
-  const t=setTimeout(()=>{$("modo").textContent="A lista ainda não carregou. Verifique a conexão."},10000);
+  if(user?.can){const c=await user.can("data.write");if(c===false){canWrite=false;document.querySelector(".dock").hidden=true}}
+  col=db.collection("lugares");
+  const t=setTimeout(()=>{if(!synced)$("modo").textContent="Sem conexão · mostrando a cópia salva no aparelho"},10000);
   col.onSnapshot(s=>{
-    places=s.docs.map(d=>({id:d.id,...d.data()}));
-    if(!s.metadata.fromCache){clearTimeout(t);$("modo").textContent=canWrite?"Salvo na nuvem · aparece em qualquer aparelho":"Somente leitura"}
-    render();
-  },e=>{clearTimeout(t);$("modo").textContent="Erro ao carregar a lista ("+e.code+")."});
-  if(!canWrite){document.querySelector(".dock").hidden=true;render()}
+    server=s.docs.map(d=>({id:d.id,...d.data()}));lsSet(CACHE,server);
+    if(!s.metadata.fromCache){clearTimeout(t);synced=true;flush()}
+    refresh();
+  },e=>{clearTimeout(t);$("modo").textContent="Erro ao carregar a lista ("+e.code+"). Mostrando a cópia salva."});
+  addEventListener("online",()=>{status();flush()});addEventListener("offline",status);
+}
+
+/* versão instalável: manifesto, ícone e service worker só fora do claude.ai */
+function registerOffline(){
+  if(location.protocol!=="https:"&&location.hostname!=="localhost")return;
+  const add=(tag,attrs)=>{const el=document.createElement(tag);Object.assign(el,attrs);document.head.appendChild(el)};
+  add("link",{rel:"manifest",href:"manifest.webmanifest"});
+  add("link",{rel:"apple-touch-icon",href:"icon-192.png"});
+  add("meta",{name:"theme-color",content:"#e3e3e1"});
+  add("meta",{name:"apple-mobile-web-app-capable",content:"yes"});
+  if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 
 /* ---------- folha de cadastro ---------- */
