@@ -416,7 +416,7 @@ dialog.sheet::backdrop{background:rgba(22,22,26,.42)}
     <p class="foot" id="dataMsg">Use antes de apagar o ícone do app ou para passar sua lista para outro celular. A cópia inclui fotos e preços.</p>
     <input type="file" id="importFile" accept="application/json,.json" hidden>
   </section>
-  <p class="foot center"><span class="ver">Versão 24</span></p>
+  <p class="foot center"><span class="ver">Versão 25</span></p>
 </main>
 <!-- aba Lugares desativada: os lugares agora ficam no app Lugares para Visitar -->
 <main class="app" id="tabLugares" hidden>
@@ -533,13 +533,20 @@ const navTitles={compras:"Lista de compras",lugares:"Lugares",carteira:"Carteira
 const TABS=["compras","carteira"], TAB_ID={compras:"Compras",lugares:"Lugares",carteira:"Carteira"};
 let tab="compras";
 function setNavTitle(){const t=document.getElementById("navTitle"); if(t)t.textContent=navTitles[tab]}
-function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+let uidN=0;
+function uid(){return Date.now().toString(36)+(uidN++).toString(36)+Math.random().toString(36).slice(2,8)}
+/* cada item precisa de um código só dele; se dois itens tiverem o mesmo, o segundo ganha um novo */
+function fixIds(list){
+  const seen=new Set(); let fixed=false;
+  for(const it of list){ let id=it.id==null?"":String(it.id); if(!id||seen.has(id)){id=uid(); fixed=true} if(it.id!==id){it.id=id; fixed=true} seen.add(id) }
+  return fixed;
+}
 function load(){
   try{const r=localStorage.getItem(KEY); if(r){const j=JSON.parse(r); if(Array.isArray(j))return j;}}catch(e){}
   return [];
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
-items=load(); save();
+items=load(); fixIds(items); save();
 
 const $=id=>document.getElementById(id);
 const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -714,6 +721,7 @@ netUpdate();
 /* marcar: só troca a classe, para a animação do círculo rodar */
 $("groups").addEventListener("click",e=>{
   const b=e.target.closest(".chk"); if(!b)return;
+  if(suppressClick||removing){ e.preventDefault(); return }
   const id=b.closest(".swipe").dataset.id;
   const it=items.find(i=>i.id===id); if(!it)return;
   it.d=!it.d; save();
@@ -744,10 +752,10 @@ function removeItem(id){
 }
 
 /* deslizar para a esquerda (vale para as duas listas) */
-let drag=null, suppressClick=false;
+let drag=null, suppressClick=false, suppressT=null, removing=false;
 function attachSwipe(box,onRemove){
   box.addEventListener("pointerdown",e=>{
-    const fg=e.target.closest(".fg"); if(!fg||e.target.closest(".chk,.lnk"))return;
+    const fg=e.target.closest(".fg"); if(!fg||e.target.closest(".chk,.lnk")||removing)return;
     drag={fg,x:e.clientX,y:e.clientY,dx:0,on:false,id:e.pointerId,w:fg.offsetWidth,onRemove};
   });
   box.addEventListener("pointermove",e=>{
@@ -768,7 +776,7 @@ function endDrag(e){
   if(!drag||e.pointerId!==drag.id)return;
   const d=drag; drag=null;
   if(!d.on)return;
-  suppressClick=true; setTimeout(()=>{suppressClick=false},0);
+  suppressClick=true; clearTimeout(suppressT); suppressT=setTimeout(()=>{suppressClick=false},500);
   d.fg.classList.remove("drag");
   const limit=Math.min(110,d.w*0.35);
   if(d.dx<=-limit){
@@ -776,7 +784,8 @@ function endDrag(e){
     d.fg.style.transform=`translateX(-${d.w+20}px)`;
     sw.style.height=sw.offsetHeight+"px";
     setTimeout(()=>{sw.classList.add("gone");},120);
-    setTimeout(()=>d.onRemove(id),340);
+    removing=true;
+    setTimeout(()=>{ try{ d.onRemove(id) } finally { removing=false } },340);
   }else{ d.fg.style.transform=""; setTimeout(()=>d.fg.parentNode.classList.remove("on"),260); }
 }
 attachSwipe($("groups"),removeItem);
@@ -1068,7 +1077,7 @@ $("importFile").addEventListener("change",async e=>{
 $("importCancel").addEventListener("click",()=>{ pendingImport=null; $("importBox").hidden=true; dataMsg("Nada foi alterado.") });
 $("importOk").addEventListener("click",async()=>{
   const d=pendingImport; if(!d)return; pendingImport=null; $("importBox").hidden=true;
-  items=d.items; save();
+  items=d.items; fixIds(items); save();
   places=Array.isArray(d.places)?d.places:[]; savePlaces();
   stores=Array.isArray(d.stores)?d.stores:[]; saveStores();
   if(d.wallet){ wallet={...wallet,...d.wallet}; saveWallet(); $("fx").value=wallet.fx?numBR(wallet.fx):""; $("tax").value=numBR(wallet.tax,wallet.tax%1?1:0) }
