@@ -426,7 +426,7 @@ dialog.sheet::backdrop{background:rgba(22,22,26,.42)}
     <p class="foot" id="dataMsg">Use antes de apagar o ícone do app ou para passar sua lista para outro celular. A cópia inclui fotos e preços.</p>
     <input type="file" id="importFile" accept="application/json,.json" hidden>
   </section>
-  <p class="foot center"><span class="ver">Versão 26</span></p>
+  <p class="foot center"><span class="ver">Versão 27</span></p>
 </main>
 <!-- aba Lugares desativada: os lugares agora ficam no app Lugares para Visitar -->
 <main class="app" id="tabLugares" hidden>
@@ -784,6 +784,7 @@ function renderTrash(){
   const when=t=>{const d=new Date(t); const today=new Date().toDateString()===d.toDateString();
     return today?"hoje, "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString("pt-BR",{day:"numeric",month:"short"})+", "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})};
   box.innerHTML=trash.length?trash.map(t=>`<div class="row"><span class="tx"><b>${esc(t.it.n)}</b><span>${esc(t.it.s||NO_STORE)} \u00B7 apagado ${when(t.at)}</span></span><button type="button" class="rs" data-id="${esc(t.it.id)}">Restaurar</button></div>`).join("")
+      +`<button type="button" class="row act red" id="trashEmpty">Esvaziar lixeira</button>`
     :'<p class="em">Nenhum item apagado. Quando você apagar um item, ele fica guardado aqui.</p>';
 }
 
@@ -1127,7 +1128,18 @@ $("importOk").addEventListener("click",async()=>{
 });
 
 $("trashBtn").addEventListener("click",()=>{ const box=$("trashBox"); box.hidden=!box.hidden; $("trashBtn").setAttribute("aria-expanded",!box.hidden); renderTrash(); if(!box.hidden)box.scrollIntoView({block:"nearest",behavior:"smooth"}) });
-$("trashBox").addEventListener("click",e=>{ const b=e.target.closest(".rs"); if(b)fromTrash(b.dataset.id) });
+$("trashBox").addEventListener("click",e=>{
+  const b=e.target.closest(".rs"); if(b){fromTrash(b.dataset.id);return}
+  if(e.target.closest("#trashEmpty"))emptyTrash();
+});
+/* esvaziar a lixeira: dá para desfazer enquanto o aviso aparece; depois as fotos saem de vez */
+function emptyTrash(){
+  if(!trash.length)return;
+  const old=trash; trash=[]; saveTrash(); renderTrash();
+  showUndo(`Lixeira esvaziada (${old.length} ${old.length===1?"item":"itens"})`,
+    ()=>{ trash=old.concat(trash).slice(0,TRASH_MAX); saveTrash(); renderTrash() },
+    ()=>{ for(const t of old)if(!items.some(i=>i.id===t.it.id))dropPhoto(t.it.id) });
+}
 renderTrash();
 
 /* contorno de foco só com teclado */
