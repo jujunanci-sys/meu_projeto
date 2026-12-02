@@ -364,6 +364,14 @@ dialog.sheet::backdrop{background:rgba(22,22,26,.42)}
 .data-sec{margin-top:34px}
 .data-sec > .card{border-left:10px solid var(--cobalt)}
 .imp{margin-top:14px;padding:16px;scroll-margin-bottom:110px}
+.trash{margin-top:14px;scroll-margin-bottom:110px}
+.trash[hidden]{display:none}
+.trash .row{gap:10px;min-height:56px}
+.trash .tx{flex:1;min-width:0}
+.trash .tx b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trash .tx span{display:block;font-size:13px;color:var(--ink2)}
+.trash .rs{flex:0 0 auto;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:800;cursor:pointer}
+.trash .em{margin:0;padding:14px 16px;color:var(--ink2);font-size:15px}
 .imp[hidden]{display:none}
 .imp p{margin:0 0 4px;font-size:15px;line-height:1.4}
 .w-set .row{min-height:54px}
@@ -408,7 +416,9 @@ dialog.sheet::backdrop{background:rgba(22,22,26,.42)}
     <div class="card">
       <button class="row act" type="button" id="exportBtn">Salvar uma cópia dos dados</button>
       <button class="row act" type="button" id="importBtn">Restaurar de uma cópia</button>
+      <button class="row act" type="button" id="trashBtn" aria-expanded="false" aria-controls="trashBox">Itens apagados recentemente</button>
     </div>
+    <div class="card trash" id="trashBox" hidden></div>
     <div class="card imp" id="importBox" role="region" aria-label="Confirmar restauração" hidden>
       <p id="importInfo"></p>
       <div class="pc-btns"><button type="button" class="btn tinted" id="importCancel">Cancelar</button><button type="button" class="btn primary" id="importOk">Restaurar</button></div>
@@ -416,7 +426,7 @@ dialog.sheet::backdrop{background:rgba(22,22,26,.42)}
     <p class="foot" id="dataMsg">Use antes de apagar o ícone do app ou para passar sua lista para outro celular. A cópia inclui fotos e preços.</p>
     <input type="file" id="importFile" accept="application/json,.json" hidden>
   </section>
-  <p class="foot center"><span class="ver">Versão 25</span></p>
+  <p class="foot center"><span class="ver">Versão 26</span></p>
 </main>
 <!-- aba Lugares desativada: os lugares agora ficam no app Lugares para Visitar -->
 <main class="app" id="tabLugares" hidden>
@@ -745,10 +755,36 @@ $("undo").addEventListener("click",()=>{
   if(!pending)return; const u=pending.undo; pending=null; u();
   $("toast").classList.remove("show");
 });
+/* lixeira: todo item apagado fica guardado aqui (os últimos 40), com foto e preço */
+const TRASH_KEY="lista-lixeira-v1", TRASH_MAX=40;
+let trash=[];
+try{const j=JSON.parse(localStorage.getItem(TRASH_KEY)||"null"); if(Array.isArray(j))trash=j}catch(e){}
+function saveTrash(){try{localStorage.setItem(TRASH_KEY,JSON.stringify(trash))}catch(e){}}
+function toTrash(it){
+  trash=trash.filter(t=>t.it.id!==it.id); trash.unshift({it,at:Date.now()});
+  for(const old of trash.splice(TRASH_MAX))dropPhoto(old.it.id);
+  saveTrash(); renderTrash();
+}
+function fromTrash(id){
+  const k=trash.findIndex(t=>t.it.id===id); if(k<0)return;
+  const {it}=trash[k]; trash.splice(k,1); saveTrash();
+  if(items.some(i=>i.id===it.id))it.id=uid();
+  items.push(it); save(); render(); renderTrash();
+  showUndo(`\u201C${it.n.length>28?it.n.slice(0,27)+"\u2026":it.n}\u201D voltou para a lista`,()=>{ items=items.filter(i=>i!==it); toTrash(it); save(); render() },null);
+}
 function removeItem(id){
   const idx=items.findIndex(i=>i.id===id); if(idx<0)return;
-  const it=items[idx]; items.splice(idx,1); save(); render();
-  showUndo(`\u201C${it.n.length>28?it.n.slice(0,27)+"\u2026":it.n}\u201D apagado`,()=>{items.splice(Math.min(idx,items.length),0,it); save(); render()},()=>dropPhoto(it.id));
+  const it=items[idx]; items.splice(idx,1); save(); toTrash(it); render();
+  showUndo(`\u201C${it.n.length>28?it.n.slice(0,27)+"\u2026":it.n}\u201D apagado`,()=>{ trash=trash.filter(t=>t.it!==it); saveTrash(); renderTrash(); items.splice(Math.min(idx,items.length),0,it); save(); render() },null);
+}
+function renderTrash(){
+  const b=document.getElementById("trashBtn"); if(!b)return;
+  b.textContent=trash.length?`Itens apagados recentemente (${trash.length})`:"Itens apagados recentemente";
+  const box=document.getElementById("trashBox"); if(box.hidden)return;
+  const when=t=>{const d=new Date(t); const today=new Date().toDateString()===d.toDateString();
+    return today?"hoje, "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString("pt-BR",{day:"numeric",month:"short"})+", "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})};
+  box.innerHTML=trash.length?trash.map(t=>`<div class="row"><span class="tx"><b>${esc(t.it.n)}</b><span>${esc(t.it.s||NO_STORE)} \u00B7 apagado ${when(t.at)}</span></span><button type="button" class="rs" data-id="${esc(t.it.id)}">Restaurar</button></div>`).join("")
+    :'<p class="em">Nenhum item apagado. Quando você apagar um item, ele fica guardado aqui.</p>';
 }
 
 /* deslizar para a esquerda (vale para as duas listas) */
@@ -1089,6 +1125,10 @@ $("importOk").addEventListener("click",async()=>{
   shelfSel=""; render(); renderPlaces(); renderWallet();
   dataMsg(`Pronto: ${pl(items.length,"item","itens")}, ${pl(places.length,"lugar","lugares")} e ${pl(nf,"foto","fotos")} restaurados.`);
 });
+
+$("trashBtn").addEventListener("click",()=>{ const box=$("trashBox"); box.hidden=!box.hidden; $("trashBtn").setAttribute("aria-expanded",!box.hidden); renderTrash(); if(!box.hidden)box.scrollIntoView({block:"nearest",behavior:"smooth"}) });
+$("trashBox").addEventListener("click",e=>{ const b=e.target.closest(".rs"); if(b)fromTrash(b.dataset.id) });
+renderTrash();
 
 /* contorno de foco só com teclado */
 addEventListener("keydown",e=>{if(e.key==="Tab")document.documentElement.classList.add("kbd")},true);
