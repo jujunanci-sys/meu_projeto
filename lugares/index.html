@@ -16,7 +16,7 @@
 --bg:light-dark(#e3e3e1,#111112);--card:light-dark(#f3f3f1,#1d1d1f);--field:light-dark(#e9e9e7,#28282b);
 --ink:light-dark(#111111,#f2f2f0);--mut:light-dark(#8b8b8b,#8f8f94);--hair:light-dark(#cfcfcc,#333336);
 --solid:light-dark(#111111,#f2f2f0);--onsolid:light-dark(#f3f3f1,#111111);--red:#e5322d;
---p-parque:#f59bec;--p-rest:#c7b08f;--p-nat:#8fae98;--p-passeio:#aaa6ff;--p-compras:#f1d36e;--p-museu:#f3a57c;--p-outro:#bcbcbc}
+--p-parque:#6B256F;--p-rest:#D0E4AE;--p-nat:#194B32;--p-passeio:#93B4DB;--p-compras:#93B4DB;--p-museu:#35122E;--p-outro:#bcbcbc}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -248,6 +248,21 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 .cardp:has(.lojas),.cardp:has(.confirm){grid-column:1/-1}
 @media(max-width:600px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 @media(max-width:340px){.cards{grid-template-columns:minmax(0,1fr)}}
+
+/* quadradinho simples: fechado mostra ícone, nome e distância; tocar abre o resto */
+.cardp{position:relative;min-height:132px}
+.cardp .abre{all:unset;cursor:pointer;display:inherit;-webkit-line-clamp:inherit;-webkit-box-orient:inherit;overflow:inherit}
+.cardp .abre::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:0}
+.cardp .abre:focus-visible::after{outline:2px solid var(--ink);outline-offset:-2px}
+.cardp .tog,.cardp .cacts,.cardp>.lojas,.cardp>.confirm{position:relative;z-index:1}
+.cardp:not(.aberto) :is(.addr,.prio,.notes,.cacts){display:none}
+.cardp:not(.aberto) .ccat{order:2}
+.cardp:not(.aberto) .cbody{display:flex;flex-direction:column;justify-content:flex-end}
+.cardp:not(.aberto) .cbody h3{order:1;margin:0 0 3px}
+.cardp.aberto{grid-column:1/-1;padding:16px}
+.cardp.aberto h3{font-size:20px;-webkit-line-clamp:unset}
+.cardp.aberto .addr,.cardp.aberto .notes{font-size:13px;-webkit-line-clamp:unset}
+.cardp.aberto .ccat{white-space:normal}
 </style>
 
 <div class="pad"><div class="wrap layout">
@@ -279,7 +294,7 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 18</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 20</p>
     </footer>
   </section>
 </div></div>
@@ -464,7 +479,11 @@ const distOf=p=>{const g=geo(p);return g?kmEntre(ORIG,g):null};
 const fmtKm=d=>d<2?"bem perto":`≈ ${Math.round(d)} km · ${Math.round(d/1.609)} mi`;
 const RAIO=10;
 /* cada região (lugares perto uns dos outros) tem sua cor, da mais perto para a mais longe da partida */
-const PALETA=["#ff5d8f","#3a86ff","#2fc48d","#ff9f1c","#8f5bff","#ffd23f","#22c3e6","#e5322d","#8ac926","#c77dff","#f15bb5","#00a6a6"];
+const PALETA=["#6B256F","#93B4DB","#194B32","#D0E4AE","#35122E"];
+/* traço legível sobre cada cor da paleta: claro nas escuras, preto nas claras */
+const ESCURAS=new Set(["#6b256f","#35122e","#194b32"]);
+const TOM={"parque":"#6b256f","museu":"#35122e","nat":"#194b32"};
+function traco(c){return ESCURAS.has(String(c).toLowerCase())?"#f3efe6":"#111"}
 let coresDe=null,coresMapa=new Map();
 function corDe(p){
   if(coresDe!==places){coresDe=places;coresMapa=new Map();agrupar(places,true).gs.forEach((G,i)=>G.m.forEach(q=>coresMapa.set(q.id,PALETA[i%PALETA.length])))}
@@ -520,7 +539,7 @@ function drawMap(){
 function pinIcon(p,sel){
   const r=sel?15:11;
   return L.divIcon({className:"lpin",iconSize:[r*2+6,r*2+6],iconAnchor:[r+3,r+3],
-    html:`<span style="width:${r*2}px;height:${r*2}px;background:${corDe(p)};border:${sel?3:2}px solid #111;${p.visitado?"opacity:.6;":""}">${p.visitado?'<svg viewBox="0 0 20 20" width="12" height="12"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>':""}</span>${sel?`<b>${esc(p.nome)}</b>`:""}`});
+    html:`<span style="width:${r*2}px;height:${r*2}px;background:${corDe(p)};border:${sel?3:2}px solid #111;${p.visitado?"opacity:.6;":""}">${p.visitado?'<svg viewBox="0 0 20 20" width="12" height="12"><path d="M4 10.5l4 4 8-9" fill="none" stroke="${traco(corDe(p))}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>':""}</span>${sel?`<b>${esc(p.nome)}</b>`:""}`});
 }
 function drawLeaflet(el){
   el.classList.remove("svgmode");
@@ -642,7 +661,7 @@ function drawSvg(el){
     t+=`<g data-pin="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.nome)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
       <circle r="22" fill="transparent"/>
       <circle class="pin" r="${r}" fill="${corDe(p)}" fill-opacity="${p.visitado?.6:1}" stroke="#111" stroke-width="${sel?3:2}"/>
-      ${p.visitado?`<path d="M-4 0l3 3 5-6" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`:""}
+      ${p.visitado?`<path d="M-4 0l3 3 5-6" fill="none" stroke="${traco(corDe(p))}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`:""}
       ${sel||(fg&&fg.m.includes(p))?`<text class="lbl" x="${r+6}" y="4">${esc(p.nome)}</text>`:""}</g>`}
   if(minhaPos){const x=X(minhaPos.lon),y=Y(minhaPos.lat);t+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="#2f7dff" opacity=".22"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#2f7dff" stroke="#fff" stroke-width="3"/>`}
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${t}</svg>`;
@@ -737,7 +756,7 @@ async function buscar(q){
     if(!resultados.length){$("fRes").innerHTML="";resMsg("Nada encontrado. Tente com a cidade, ex.: \u201CEpcot Orlando\u201D.");return}
     resMsg("");
     $("fRes").innerHTML=resultados.map((x,i)=>{const k=keyOf(x.cat||"Outro");const sub=[[x.num,x.rua].filter(Boolean).join(" "),x.cidade,x.estado].filter(Boolean).join(", ");
-      return `<button type="button" role="option" data-r="${i}"><i style="--c:var(--p-${k})"><svg viewBox="0 0 20 20" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg></i><span><b>${esc(x.nome)}</b><small>${esc(sub)}</small></span><em>${esc(fmtKm(x.km).replace(/ · .*/,""))}</em></button>`}).join("");
+      return `<button type="button" role="option" data-r="${i}"><i style="--c:var(--p-${k})"><svg viewBox="0 0 20 20" fill="none" stroke="${traco(TOM[k]||"")}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg></i><span><b>${esc(x.nome)}</b><small>${esc(sub)}</small></span><em>${esc(fmtKm(x.km).replace(/ · .*/,""))}</em></button>`}).join("");
   }catch(e){
     if(e.name==="AbortError"||meu!==bCtrl)return;
     $("fRes").innerHTML="";
@@ -810,7 +829,7 @@ function render(){
   drawDial();
 }
 /* ---------- lojas de cada lugar ---------- */
-const abertas=new Set(),perto={};
+const abertas=new Set(),perto={},exp=new Set();
 const TIPOS={clothes:"Roupas",shoes:"Calçados",mall:"Shopping",department_store:"Loja de departamentos",supermarket:"Mercado",convenience:"Conveniência",electronics:"Eletrônicos",mobile_phone:"Celulares",computer:"Informática",cosmetics:"Cosméticos",beauty:"Beleza",perfumery:"Perfumaria",toys:"Brinquedos",sports:"Esportes",outdoor:"Aventura",jewelry:"Joias",watches:"Relógios",bag:"Bolsas",gift:"Presentes",fashion_accessories:"Acessórios",books:"Livraria",variety_store:"Variedades",chemist:"Farmácia",pharmacy:"Farmácia",optician:"Ótica",furniture:"Móveis",houseware:"Casa",video_games:"Games",baby_goods:"Bebê",candy:"Doces",chocolate:"Chocolates",wine:"Vinhos",alcohol:"Bebidas",art:"Arte",music:"Música",pet:"Pet shop"};
 function painelLojas(p){
   const L=p.lojas||[],id=esc(p.id),P=perto[p.id],nomes=new Set(L.map(l=>l.n.toLowerCase()));
@@ -852,14 +871,14 @@ $("list").addEventListener("submit",async e=>{
 });
 
 function card(p){const c=catOf(p),k=keyOf(c),d=distOf(p);return `
-    <article class="cardp${p.visitado?" done":""}">
+    <article class="cardp${p.visitado?" done":""}${exp.has(p.id)?" aberto":""}">
       <div class="ctop">
-        <div class="cat" style="--c:${geo(p)?corDe(p):`var(--p-${k})`}"><svg viewBox="0 0 20 20" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg></div>
+        <div class="cat" style="--c:${geo(p)?corDe(p):`var(--p-${k})`}"><svg viewBox="0 0 20 20" fill="none" stroke="${traco(geo(p)?corDe(p):(TOM[k]||""))}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg></div>
         ${canWrite?`<button type="button" class="tog" data-a="vis" data-id="${esc(p.id)}" aria-label="${p.visitado?"Desmarcar visita":"Marcar como visitado"}" aria-pressed="${!!p.visitado}">${p.visitado?CHECK:""}</button>`:""}
       </div>
       <div class="cbody">
         <div class="ccat">${esc(c)}${d!=null?` · <span class="km">${fmtKm(d)}</span>`:""}</div>
-        <h3>${esc(p.nome)}</h3>
+        <h3><button type="button" class="abre" data-a="abre" data-id="${esc(p.id)}" aria-expanded="${exp.has(p.id)}">${esc(p.nome)}</button></h3>
         <p class="addr">${esc(addr(p))}</p>
         ${p.prioridade===2?'<span class="prio hot">Quero muito ir</span>':p.prioridade===0?'<span class="prio">Se der tempo</span>':""}
         ${p.notas?`<p class="notes">${esc(p.notas)}</p>`:""}
@@ -883,6 +902,7 @@ $("list").addEventListener("click",async e=>{
   const id=b.dataset.id,p=places.find(x=>x.id===id),a=b.dataset.a;
   try{
     if(a==="vis"&&p)await store.put({...p,visitado:!p.visitado});
+    if(a==="abre"){exp.has(id)?exp.delete(id):exp.add(id);render()}
     if(a==="lojas"){abertas.has(id)?abertas.delete(id):abertas.add(id);render()}
     if(a==="perto"&&p)buscarPerto(p);
     const i=+b.dataset.i,L=p?.lojas||[];
