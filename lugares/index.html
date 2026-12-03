@@ -277,6 +277,23 @@ h1,h2,h3,.cardp h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;
 b,strong{font-weight:500}
 /* mapa claro mais sóbrio */
 .map .leaflet-tile-pane{filter:saturate(.45) contrast(.96) brightness(1.02)}
+
+/* grade sempre alinhada: todos os quadradinhos com a mesma altura; detalhes abrem numa meia aba */
+.cards{grid-auto-rows:146px;align-items:stretch}
+.cards .cardp{height:146px;overflow:hidden}
+.cards .cardp h3{-webkit-line-clamp:2}
+.cards .cardp .cbody{min-height:0}
+.det .panel{padding-top:14px}
+.dhead{display:flex;justify-content:flex-end;margin-bottom:-40px;position:relative;z-index:2;pointer-events:none}.dhead .close{pointer-events:auto}
+.detp .cardp.aberto{background:transparent;padding:0;border-radius:0;min-height:0}
+.detp .cardp.aberto .ctop{padding-right:52px}
+.detp .cardp.aberto h3{font-size:30px;line-height:1.05}
+.detp .cardp.aberto .cbody{margin-top:6px}
+.detp .cacts{margin-top:12px}
+.detp .cacts a,.detp .cacts .lbtn{min-height:44px;font-size:14px;padding:0 16px}
+.detp .cacts button.ic{width:44px;height:44px}
+.mapsel .cardp{height:auto}
+@media(prefers-reduced-motion:no-preference){.det:not([hidden]) .panel{animation:sobe .28s cubic-bezier(.2,.8,.2,1)}@keyframes sobe{from{transform:translateY(40px);opacity:0}}}
 </style>
 
 <div class="pad"><div class="wrap layout">
@@ -307,13 +324,14 @@ b,strong{font-weight:500}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 22</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 23</p>
     </footer>
   </section>
 </div></div>
 
 <div class="dock"><button type="button" id="abrir"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg>Adicionar lugar</button></div>
 
+<div class="sheet det" id="det" hidden></div>
 <div class="sheet" id="sheet" hidden>
   <form class="panel" id="form" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="formTitle">
     <div class="phead"><h2 id="formTitle">Novo lugar</h2><button type="button" class="close" id="fechar" aria-label="Fechar">×</button></div>
@@ -809,7 +827,14 @@ function visible(){
   return v.sort((a,b)=>(a.visitado-b.visitado)||cmp(a,b));
 }
 
-function render(){
+let detId=null,detVolta=null;
+function abrirDet(id){detId=id;detVolta=document.activeElement;drawDet();setTimeout(()=>$("det").querySelector(".close")?.focus(),30)}
+function fecharDet(semFoco){detId=null;$("det").hidden=true;$("det").innerHTML="";if(!semFoco&&detVolta?.isConnected)detVolta.focus()}
+function drawDet(){const el=$("det"),p=detId&&places.find(x=>x.id===detId);if(!p){if(detId)fecharDet(true);return}
+  el.hidden=false;el.innerHTML=`<div class="panel detp" role="dialog" aria-modal="true" aria-label="${esc(p.nome)}"><div class="dhead"><button type="button" class="close" data-a="fechaDet" aria-label="Fechar">✕</button></div>${card(p,true)}</div>`}
+$("det").addEventListener("click",e=>{if(e.target.id==="det")fecharDet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&detId)fecharDet()});
+function render(){queueMicrotask(drawDet);
   const total=places.length;
   const v=visible();
   if(view==="mapa"&&total&&v.length);else if(lmap){lmap.remove();lmap=null}
@@ -883,15 +908,15 @@ $("list").addEventListener("submit",async e=>{
   setTimeout(()=>{const ni=document.querySelector(`.ladd[data-id="${CSS.escape(p.id)}"] input`);if(ni)ni.focus()},30);
 });
 
-function card(p){const c=catOf(p),k=keyOf(c),d=distOf(p);return `
-    <article class="cardp${p.visitado?" done":""}${exp.has(p.id)?" aberto":""}">
+function card(p,cheio){cheio=cheio===true;const c=catOf(p),k=keyOf(c),d=distOf(p);return `
+    <article class="cardp${p.visitado?" done":""}${cheio?" aberto":""}">
       <div class="ctop">
         <div class="cat" style="--c:${geo(p)?corDe(p):`var(--p-${k})`}"><svg viewBox="0 0 20 20" fill="none" stroke="${traco(geo(p)?corDe(p):(TOM[k]||""))}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg></div>
         ${canWrite?`<button type="button" class="tog" data-a="vis" data-id="${esc(p.id)}" aria-label="${p.visitado?"Desmarcar visita":"Marcar como visitado"}" aria-pressed="${!!p.visitado}">${p.visitado?CHECK:""}</button>`:""}
       </div>
       <div class="cbody">
         <div class="ccat">${esc(c)}${d!=null?` · <span class="km">${fmtKm(d)}</span>`:""}</div>
-        <h3><button type="button" class="abre" data-a="abre" data-id="${esc(p.id)}" aria-expanded="${exp.has(p.id)}">${esc(p.nome)}</button></h3>
+        <h3><button type="button" class="abre" data-a="abre" data-id="${esc(p.id)}" aria-haspopup="dialog">${esc(p.nome)}</button></h3>
         <p class="addr">${esc(addr(p))}</p>
         ${p.prioridade===2?'<span class="prio hot">Quero muito ir</span>':p.prioridade===0?'<span class="prio">Se der tempo</span>':""}
         ${p.notas?`<p class="notes">${esc(p.notas)}</p>`:""}
@@ -902,32 +927,34 @@ function card(p){const c=catOf(p),k=keyOf(c),d=distOf(p);return `
         <button type="button" class="lbtn" data-a="lojas" data-id="${esc(p.id)}" aria-expanded="${abertas.has(p.id)}">Lojas${(p.lojas||[]).length?` · ${(p.lojas||[]).filter(l=>l.v).length}/${p.lojas.length}`:""}</button>
         ${canWrite?`<span class="sp"></span><button type="button" class="x ic" data-a="edit" data-id="${esc(p.id)}" aria-label="Editar ${esc(p.nome)}" title="Editar"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16h3l9-9-3-3-9 9z"/><path d="m11.5 5.5 3 3"/></svg></button><button type="button" class="x ic" data-a="del" data-id="${esc(p.id)}" aria-label="Apagar ${esc(p.nome)}" title="Apagar"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11"/></svg></button>`:""}
       </div>
-      ${abertas.has(p.id)?painelLojas(p):""}
-      ${confirmDel===p.id?`<div class="confirm">Apagar este lugar?<button type="button" class="red" data-a="yes" data-id="${esc(p.id)}">Apagar</button><button type="button" data-a="no">Manter</button></div>`:""}
+      ${cheio&&abertas.has(p.id)?painelLojas(p):""}
+      ${cheio&&confirmDel===p.id?`<div class="confirm">Apagar este lugar?<button type="button" class="red" data-a="yes" data-id="${esc(p.id)}">Apagar</button><button type="button" data-a="no">Manter</button></div>`:""}
     </article>`}
 
 $("busca").addEventListener("input",render);
 $("list").addEventListener("click",e=>{const z=e.target.closest("[data-z]");if(z){botaoMapa(z.dataset.z,z);return}const f=e.target.closest("[data-fit]");if(f){mapFit=f.dataset.fit;render();return}const g=e.target.closest("[data-pin]");if(g)pickPin(g.dataset.pin)});
 $("list").addEventListener("keydown",e=>{const g=e.target.closest("[data-pin]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pickPin(g.dataset.pin)}});
 document.querySelector(".seg").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;view=b.dataset.v;try{localStorage.setItem("lugares-vista",view)}catch(er){}render()});
-$("list").addEventListener("click",async e=>{
+const acaoCard=async e=>{
   const b=e.target.closest("[data-a]");if(!b)return;
   const id=b.dataset.id,p=places.find(x=>x.id===id),a=b.dataset.a;
   try{
     if(a==="vis"&&p)await store.put({...p,visitado:!p.visitado});
-    if(a==="abre"){exp.has(id)?exp.delete(id):exp.add(id);render()}
+    if(a==="abre"){abrirDet(id);return}
+    if(a==="fechaDet"){fecharDet();return}
     if(a==="lojas"){abertas.has(id)?abertas.delete(id):abertas.add(id);render()}
     if(a==="perto"&&p)buscarPerto(p);
     const i=+b.dataset.i,L=p?.lojas||[];
     if(a==="lv"&&L[i])await salvarLojas(p,L.map((l,j)=>j===i?{...l,v:!l.v}:l));
     if(a==="ldel"&&L[i])await salvarLojas(p,L.filter((_,j)=>j!==i));
     if(a==="padd"&&perto[id]?.list?.[i]){const x=perto[id].list[i];if(!L.some(l=>l.n.toLowerCase()===x.n.toLowerCase()))await salvarLojas(p,[...L,{n:x.n,t:x.t,v:false}])}
-    if(a==="edit")edit(id);
+    if(a==="edit"){fecharDet(true);edit(id)}
     if(a==="del"){confirmDel=id;render()}
     if(a==="no"){confirmDel=null;render()}
     if(a==="yes"){confirmDel=null;await store.del(id)}
   }catch(er){$("modo").textContent="A alteração não foi salva. Verifique a conexão e tente de novo."}
-});
+};
+$("list").addEventListener("click",acaoCard);$("det").addEventListener("click",acaoCard);
 
 /* ---------- exportar / importar ---------- */
 const ioMsg=t=>{$("ioMsg").hidden=!t;$("ioMsg").textContent=t||""};
