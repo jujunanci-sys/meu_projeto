@@ -382,6 +382,14 @@ h1 .ac .estrela{left:50%;right:auto;top:-.16em;width:.46em;height:.46em;margin-l
 .fnav{position:absolute;top:45%;font-size:26px}.fant{left:10px}.fprox{right:10px}
 /* dois toques seguidos não aproximam a tela */
 html,body,button,a,input,label,select,textarea{touch-action:manipulation}
+/* quadradinho na mesma cor da bolinha do lugar */
+.cardp.cor{background:var(--tile);color:var(--tink)}
+.cardp.cor :is(h3,.abre,.km){color:var(--tink)}
+.cardp.cor .ccat{color:var(--tink);opacity:.78}
+.cardp.cor .cat{background:color-mix(in srgb,var(--tink) 15%,transparent)}
+.cardp.cor .tog{border-color:color-mix(in srgb,var(--tink) 45%,transparent);color:var(--tile)}
+.cardp.cor.done .tog{background:var(--tink);border-color:var(--tink)}
+.cardp.cor .abre:focus-visible::after{outline-color:var(--tink)}
 </style>
 
 <div class="pad"><div class="wrap layout">
@@ -412,7 +420,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 39</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 40</p>
     </footer>
   </section>
 </div></div>
@@ -1137,7 +1145,7 @@ const filtrarLojas=e=>{const el=e.target.closest(".lfiltro");if(!el||!perto[el.d
 $("list").addEventListener("input",filtrarLojas);$("det").addEventListener("input",filtrarLojas);
 
 function card(p,cheio){cheio=cheio===true;const c=catOf(p),k=keyOf(c),d=distOf(p);return `
-    <article class="cardp${p.visitado?" done":""}${cheio?" aberto":""}">
+    <article class="cardp${p.visitado?" done":""}${cheio?" aberto":" cor"}"${cheio?"":` style="--tile:${corDe(p)};--tink:${traco(corDe(p))}"`}>
       <div class="ctop">
         <div class="cat" style="--c:${corDe(p)}"><svg viewBox="0 0 20 20" fill="none" stroke="${traco(corDe(p))}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg></div>
         ${canWrite?`<button type="button" class="tog" data-a="vis" data-id="${esc(p.id)}" aria-label="${p.visitado?"Desmarcar visita":"Marcar como visitado"}" aria-pressed="${!!p.visitado}">${p.visitado?CHECK:""}</button>`:""}
