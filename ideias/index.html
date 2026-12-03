@@ -37,13 +37,12 @@ button{cursor:pointer}
 .doodle .f{fill:currentColor;stroke:none}
 
 /* Faixa do topo */
-.hero{position:relative;background:var(--klein);color:var(--cream);border-radius:28px;padding:32px 20px 28px;margin-bottom:32px;min-height:176px;overflow:hidden}
+.hero{position:relative;background:var(--klein);color:var(--cream);border-radius:28px;padding:32px 20px 28px;margin-bottom:32px;min-height:200px;overflow:hidden}
 .hero h1{margin:0;font:800 72px/.86 var(--disp);font-stretch:78%;letter-spacing:-.02em;text-transform:uppercase}
 .hero .mao{display:block;margin-top:12px;font:400 20px/24px var(--mao);opacity:.92}
 .total{display:block;margin-top:20px;font:400 13px/16px var(--mono);white-space:nowrap;opacity:.8}
 .total b{font-weight:500;opacity:1}
-.cao{position:absolute;right:8px;bottom:0;width:156px;color:var(--cream)}
-.cao .patas{color:var(--k)}
+.cao{position:absolute;right:4px;bottom:0;width:150px}
 
 /* Busca e filtros */
 .busca{position:relative;margin:0 4px 12px}
@@ -108,7 +107,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
 .ponto{width:10px;height:10px;border-radius:50%;background:var(--rec);animation:pisca 1.2s ease-in-out infinite}
 @keyframes pisca{50%{opacity:.25}}
 .ouvindo{display:flex;align-items:center;gap:12px}
-.ouvindo svg{width:56px;color:var(--k)}
+.ouvindo svg{width:60px}
 #ao-vivo{margin:0 0 24px;font:500 24px/32px var(--sans);letter-spacing:-.02em;min-height:96px;overflow-wrap:anywhere}
 #ao-vivo .parcial{color:var(--mut)}
 #ao-vivo:empty::before{content:"Pode falar.";color:var(--faint)}
@@ -155,27 +154,44 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
     <h1>Ideias</h1>
     <span class="mao">fala que eu guardo.</span>
     <span class="total" id="total"></span>
-    <svg class="cao doodle" viewBox="0 0 150 132" aria-hidden="true">
-      <!-- orelhas grandes e franjadas -->
-      <path d="M52 40 27 7c8 1 22 9 33 22"/><path d="M27 7c-6 7-5 12-1 15-6 4-4 10 1 12-3 5 1 9 6 9"/>
-      <path d="M98 40 123 7c-8 1-22 9-33 22"/><path d="M123 7c6 7 5 12 1 15 6 4 4 10-1 12 3 5-1 9-6 9"/>
-      <!-- cabeça redonda e bochechas fofas -->
-      <path d="M50 48C49 24 101 24 100 48"/><path d="M50 48c-5 9-3 18 3 24M100 48c5 9 3 18-3 24"/>
-      <!-- faixa branca da testa -->
-      <path d="M70 27q2 15-3 30M80 27q-2 15 3 30"/>
-      <!-- olhões -->
-      <circle class="f" cx="59" cy="52" r="7"/><circle cx="61.5" cy="49.5" r="2" fill="var(--klein)" stroke="none"/>
-      <circle class="f" cx="91" cy="52" r="7"/><circle cx="93.5" cy="49.5" r="2" fill="var(--klein)" stroke="none"/>
-      <!-- focinho -->
-      <ellipse class="f" cx="75" cy="63" rx="5.5" ry="4.2"/><path d="M68 70q7 4 14 0"/>
-      <!-- juba do peito -->
-      <path d="M53 72c-9 8-4 14 3 14-3 7 5 10 11 7 3 6 13 6 16 0 6 3 14 0 11-7 7 0 12-6 3-14"/>
-      <!-- roupinha -->
-      <path d="M57 92c-4 10-6 22-6 36M93 92c4 10 6 22 6 36"/><path d="M58 95q17 7 34 0"/><path d="M63 98v5M70 99.5v5M77 100v5M84 99v5"/>
-      <!-- baguete nas patinhas -->
-      <g transform="rotate(-8 75 113)"><rect x="22" y="106" width="106" height="15" rx="7.5" fill="var(--klein)"/><path d="M36 109l7 9M52 109l7 9M84 109l7 9M100 109l7 9M114 109l5 7"/></g>
-      <ellipse cx="63" cy="113" rx="8" ry="7" fill="var(--klein)"/><path d="M60 116v3M66 116v3"/>
-      <ellipse cx="88" cy="110" rx="8" ry="7" fill="var(--klein)"/><path d="M85 113v3M91 113v3"/>
+    <svg class="cao" viewBox="0 0 200 244" role="img" aria-label="Chihuahua caramelo de roupinha, sentado pedindo, com uma baguete">
+      <g stroke="#12204f" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+        <!-- baguete apoiada ao lado -->
+        <g transform="rotate(-20 34 178)"><rect x="24" y="112" width="20" height="128" rx="10" fill="#e0a55a"/><path d="M28 132l12 6M28 156l12 6M28 180l12 6M28 204l12 6" stroke="#f6d39b" stroke-width="3"/></g>
+        <!-- rabo felpudo -->
+        <path d="M130 210q9 5 17 0q9 2 13-7q9-2 9-11q9-5 4-13q7-7 0-13q-5-7-12-2q-2-6-8-3q3 14-6 25q-8 9-21 12Z" fill="#dcae74"/><path d="M150 196q6-6 8-14M144 204q8-2 12-8" stroke="#c08a4e" fill="none" stroke-width="1.6"/>
+        <!-- patas de trás, brancas e fofas -->
+        <path d="M66 204q-8 16 2 30h24q4-9 8-9t8 9h24q10-14 2-30Z" fill="#fffaf2"/><path d="M74 234v-5M80 234v-5M120 234v-5M126 234v-5" fill="none"/>
+        <!-- colete chumbo -->
+        <path d="M68 146Q100 158 132 146L140 204Q100 218 60 204Z" fill="#3b3f46"/>
+        <path d="M68 146Q100 158 132 146L133 156Q100 168 67 156Z" fill="#2c2f35"/>
+        <path d="M76 151v8M84 153v9M92 154.5v9M100 155v9M108 154.5v9M116 153v9M124 151v8" stroke="#4a4f57" fill="none"/>
+        <!-- patinhas da frente levantadas e caídas -->
+        <path d="M70 160C62 172 64 184 70 192L82 190C78 180 80 170 86 164Z" fill="#dcae74"/><ellipse cx="76" cy="193" rx="8" ry="5.6" fill="#fffaf2"/>
+        <path d="M130 160C138 172 136 184 130 192L118 190C122 180 120 170 114 164Z" fill="#dcae74"/><ellipse cx="124" cy="193" rx="8" ry="5.6" fill="#fffaf2"/>
+      </g>
+      <g stroke="#12204f" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+        <!-- orelhas grandes, abertas, com franja -->
+        <path d="M42 44q-9 2-7 9q-9 3-4 10q-7 5 0 10q-3 7 6 8q3 6 11 3L76 82Z" fill="#dcae74"/>
+        <path d="M74 82C60 72 45 60 41 42C40 35 46 32 53 36C67 44 81 52 90 60Z" fill="#dcae74"/><path d="M71 74C61 66 51 56 48 45C59 51 71 57 81 63Z" fill="#f2c7b0" stroke="none"/>
+        <path d="M158 44q9 2 7 9q9 3 4 10q7 5 0 10q3 7-6 8q-3 6-11 3L124 82Z" fill="#dcae74"/>
+        <path d="M126 82C140 72 155 60 159 42C160 35 154 32 147 36C133 44 119 52 110 60Z" fill="#dcae74"/><path d="M129 74C139 66 149 56 152 45C141 51 129 57 119 63Z" fill="#f2c7b0" stroke="none"/>
+        <!-- juba das bochechas -->
+        <path d="M64 88q-16 12-9 27q-12 9-2 20q3 12 19 11q9 9 21 5q7 3 14 0q12 4 21-5q16 1 19-11q10-11-2-20q7-15-9-27Z" fill="#dcae74"/>
+        <path d="M82 122q-8 14-2 26q10 8 20 6q10 2 20-6q6-12-2-26q-18 8-36 0Z" fill="#fffaf2"/>
+        <!-- cabeça em cúpula -->
+        <ellipse cx="100" cy="92" rx="35" ry="31" fill="#dcae74"/>
+        <!-- faixa branca e focinho branco -->
+        <path d="M96 62Q100 58 104 62L111 98Q100 104 89 98Z" fill="#fffaf2" stroke="none"/>
+        <ellipse cx="100" cy="107" rx="15" ry="11" fill="#fffaf2"/>
+        <path d="M96 62Q100 58 104 62L111 97M89 97 96 62" fill="none" stroke="#e8d6bd" stroke-width="1.2"/>
+        <!-- olhões -->
+        <circle cx="82" cy="91" r="8.6" fill="#1b1b22"/><circle cx="84.8" cy="88" r="2.7" fill="#fff" stroke="none"/><circle cx="79.5" cy="94.5" r="1.1" fill="#fff" stroke="none"/>
+        <circle cx="118" cy="91" r="8.6" fill="#1b1b22"/><circle cx="120.8" cy="88" r="2.7" fill="#fff" stroke="none"/><circle cx="115.5" cy="94.5" r="1.1" fill="#fff" stroke="none"/>
+        <!-- nariz e boquinha -->
+        <ellipse cx="100" cy="104" rx="6.6" ry="5" fill="#c98d86"/><circle cx="98" cy="102.3" r="1.4" fill="#fff" stroke="none"/>
+        <path d="M100 109v3M94 114q6 3 12 0" fill="none"/>
+      </g>
     </svg>
   </header>
   <div class="busca">
@@ -192,7 +208,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
     </div>
     <div class="fim">
       <svg class="doodle prateleira" viewBox="0 0 340 100" aria-hidden="true"><g transform="translate(0 56) scale(.62)"><path d="M8 52Q2 38 15 31Q20 15 37 14Q50 3 63 14Q80 15 85 31Q98 38 92 52"/><path d="M8 52Q18 42 29 43Q39 35 50 37Q61 35 71 43Q82 42 92 52"/><path d="M15 31Q24 35 29 43M37 14Q44 26 40 38M63 14Q56 26 60 38M85 31Q76 35 71 43"/></g><g transform="translate(70 4)"><path d="M14 44 20 94h20l6-50"/><path d="M10 44h40"/><path d="M12 44c-3-8 5-13 10-9 2-9 14-9 16 0 5-4 13 1 10 9"/><circle cx="34" cy="24" r="4.5"/><path d="M34 19.5q2-8 8-11"/><path d="M24 36 18 6h-6"/><path d="M18 62c4 3 8-3 12 0s8 3 12 0M19.5 76c4 3 7-3 10.5 0s7 3 10.5 0"/></g><g transform="translate(132 58)"><circle cx="20" cy="20" r="17"/><path d="M6 10q12 10 0 20M34 10q-12 10 0 20"/></g><g transform="translate(186 20)"><rect x="3" y="3" width="54" height="74" rx="9"/><rect x="9" y="11" width="42" height="58" rx="3"/><circle class="f" cx="30" cy="7" r="1.4"/><path d="M15 21h24M15 29h17M15 37h21"/><path d="M15 50c4-6 8 6 12 0s8 6 12 0"/></g><g transform="translate(262 72)"><path d="M16 11C10 2 0 8 6 15C0 22 10 28 16 19H52C58 28 68 22 62 15C68 8 58 2 52 11Z"/></g><path d="M0 99h340" stroke-dasharray="2 6"/></svg>
-      <p class="nota"><span class="mao">guarde uma cópia de vez em quando!</span>As ideias ficam só neste aparelho. <code>v6</code></p>
+      <p class="nota"><span class="mao">guarde uma cópia de vez em quando!</span>As ideias ficam só neste aparelho. <code>v7</code></p>
     </div>
   </section>
 </main>
@@ -205,7 +221,28 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
 <div id="sheet" hidden>
   <div class="folha" role="dialog" aria-modal="true">
     <section id="modo-gravar" hidden>
-      <div class="topo"><div class="ouvindo"><svg class="doodle" viewBox="0 0 64 50" aria-hidden="true"><path d="M23 22 11 4c5 1 11 5 15 11M41 22 53 4c-5 1-11 5-15 11"/><path d="M20 30c0-15 24-15 24 0 0 10-5 17-12 17s-12-7-12-17"/><path d="M30 18q1 7-1 13M34 18q-1 7 1 13"/><circle class="f" cx="25.5" cy="31" r="3.2"/><circle class="f" cx="38.5" cy="31" r="3.2"/><ellipse class="f" cx="32" cy="39" rx="2.8" ry="2.1"/><path d="M4 20c-3 5-3 11 0 16M60 20c3 5 3 11 0 16"/></svg><h3><span class="ponto"></span>Ouvindo</h3></div><span class="mono" id="tempo">0:00</span></div>
+      <div class="topo"><div class="ouvindo"><svg viewBox="24 20 152 140" aria-hidden="true"><g stroke="#12204f" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+        <!-- orelhas grandes, abertas, com franja -->
+        <path d="M42 44q-9 2-7 9q-9 3-4 10q-7 5 0 10q-3 7 6 8q3 6 11 3L76 82Z" fill="#dcae74"/>
+        <path d="M74 82C60 72 45 60 41 42C40 35 46 32 53 36C67 44 81 52 90 60Z" fill="#dcae74"/><path d="M71 74C61 66 51 56 48 45C59 51 71 57 81 63Z" fill="#f2c7b0" stroke="none"/>
+        <path d="M158 44q9 2 7 9q9 3 4 10q7 5 0 10q3 7-6 8q-3 6-11 3L124 82Z" fill="#dcae74"/>
+        <path d="M126 82C140 72 155 60 159 42C160 35 154 32 147 36C133 44 119 52 110 60Z" fill="#dcae74"/><path d="M129 74C139 66 149 56 152 45C141 51 129 57 119 63Z" fill="#f2c7b0" stroke="none"/>
+        <!-- juba das bochechas -->
+        <path d="M64 88q-16 12-9 27q-12 9-2 20q3 12 19 11q9 9 21 5q7 3 14 0q12 4 21-5q16 1 19-11q10-11-2-20q7-15-9-27Z" fill="#dcae74"/>
+        <path d="M82 122q-8 14-2 26q10 8 20 6q10 2 20-6q6-12-2-26q-18 8-36 0Z" fill="#fffaf2"/>
+        <!-- cabeça em cúpula -->
+        <ellipse cx="100" cy="92" rx="35" ry="31" fill="#dcae74"/>
+        <!-- faixa branca e focinho branco -->
+        <path d="M96 62Q100 58 104 62L111 98Q100 104 89 98Z" fill="#fffaf2" stroke="none"/>
+        <ellipse cx="100" cy="107" rx="15" ry="11" fill="#fffaf2"/>
+        <path d="M96 62Q100 58 104 62L111 97M89 97 96 62" fill="none" stroke="#e8d6bd" stroke-width="1.2"/>
+        <!-- olhões -->
+        <circle cx="82" cy="91" r="8.6" fill="#1b1b22"/><circle cx="84.8" cy="88" r="2.7" fill="#fff" stroke="none"/><circle cx="79.5" cy="94.5" r="1.1" fill="#fff" stroke="none"/>
+        <circle cx="118" cy="91" r="8.6" fill="#1b1b22"/><circle cx="120.8" cy="88" r="2.7" fill="#fff" stroke="none"/><circle cx="115.5" cy="94.5" r="1.1" fill="#fff" stroke="none"/>
+        <!-- nariz e boquinha -->
+        <ellipse cx="100" cy="104" rx="6.6" ry="5" fill="#c98d86"/><circle cx="98" cy="102.3" r="1.4" fill="#fff" stroke="none"/>
+        <path d="M100 109v3M94 114q6 3 12 0" fill="none"/>
+      </g></svg><h3><span class="ponto"></span>Ouvindo</h3></div><span class="mono" id="tempo">0:00</span></div>
       <p id="ao-vivo" aria-live="polite"></p>
       <div class="regua" id="regua" aria-hidden="true"></div>
       <div class="regua-n" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span></div>
