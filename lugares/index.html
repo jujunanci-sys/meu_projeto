@@ -382,6 +382,9 @@ h1 .ac .estrela{left:50%;right:auto;top:-.16em;width:.46em;height:.46em;margin-l
 .fnav{position:absolute;top:45%;font-size:26px}.fant{left:10px}.fprox{right:10px}
 /* dois toques seguidos não aproximam a tela */
 html,body,button,a,input,label,select,textarea{touch-action:manipulation}
+/* círculo de visitado na mesma cor da bolinha do lugar */
+.cardp.cor .tog{border-color:var(--tile);color:var(--tink)}
+.cardp.cor.done .tog{background:var(--tile);border-color:var(--tile)}
 </style>
 
 <div class="pad"><div class="wrap layout">
@@ -412,7 +415,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 39</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 40</p>
     </footer>
   </section>
 </div></div>
@@ -603,11 +606,11 @@ const PALETA=["#6B256F","#93B4DB","#194B32","#D0E4AE","#35122E"];
 /* traço legível sobre cada cor da paleta: claro nas escuras, preto nas claras */
 const TOM={"parque":"#6b256f","museu":"#35122E","nat":"#194b32"};
 function traco(c){const m=/^#([0-9a-f]{6})$/i.exec(String(c));if(!m)return"#111";const v=[0,2,4].map(i=>{const x=parseInt(m[1].slice(i,i+2),16)/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}),L=.2126*v[0]+.7152*v[1]+.0722*v[2];return L<.18?"#f7f4ee":"#111"}
-/* cada lugar ganha a sua cor, sortida pela paleta: vizinhos da mesma região nunca repetem a cor */
+/* cada região tem uma cor da paleta, e todos os lugares dela usam essa mesma cor */
 let coresDe=null,coresMapa=new Map(),coresRegiao=new Map();
 function prepCores(){if(coresDe===places)return;coresDe=places;coresMapa=new Map();coresRegiao=new Map();const N=PALETA.length;
   const{gs,sem}=agrupar(places,true);
-  gs.forEach((G,i)=>{coresRegiao.set(G.m[0].id,PALETA[i%N]);G.m.forEach((q,j)=>coresMapa.set(q.id,PALETA[(i*2+j)%N]))});
+  gs.forEach((G,i)=>{coresRegiao.set(G.m[0].id,PALETA[i%N]);G.m.forEach(q=>coresMapa.set(q.id,PALETA[i%N]))});
   sem.forEach((q,j)=>coresMapa.set(q.id,PALETA[(j*3+1)%N]))}
 function corDe(p){prepCores();return coresMapa.get(p.id)||PALETA[0]}
 function corRegiao(G){prepCores();return coresRegiao.get(G.m[0].id)||corDe(G.m[0])}
@@ -1137,7 +1140,7 @@ const filtrarLojas=e=>{const el=e.target.closest(".lfiltro");if(!el||!perto[el.d
 $("list").addEventListener("input",filtrarLojas);$("det").addEventListener("input",filtrarLojas);
 
 function card(p,cheio){cheio=cheio===true;const c=catOf(p),k=keyOf(c),d=distOf(p);return `
-    <article class="cardp${p.visitado?" done":""}${cheio?" aberto":""}">
+    <article class="cardp${p.visitado?" done":""}${cheio?" aberto":" cor"}"${cheio?"":` style="--tile:${corDe(p)};--tink:${traco(corDe(p))}"`}>
       <div class="ctop">
         <div class="cat" style="--c:${corDe(p)}"><svg viewBox="0 0 20 20" fill="none" stroke="${traco(corDe(p))}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg></div>
         ${canWrite?`<button type="button" class="tog" data-a="vis" data-id="${esc(p.id)}" aria-label="${p.visitado?"Desmarcar visita":"Marcar como visitado"}" aria-pressed="${!!p.visitado}">${p.visitado?CHECK:""}</button>`:""}
