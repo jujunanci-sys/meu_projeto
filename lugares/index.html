@@ -4,13 +4,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&family=Inter:wght@300..700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday, a personal trip app; quiet, product-like (after the user's reference shots)
    IDEA a phone utility: grey ground, soft rounded cards, black pill actions
    PICTURE the cards themselves; progress is a large figure with a thin bar
    COLOUR grey ground, near-black ink, white-ish cards, small pastel category circles, one red tick
-   TYPE Instrument Serif (títulos finos e desenhados) + Inter leve
+   TYPE Newsreader (serifa de leitura, desenhada, com pesos reais) + Inter
    LAYOUT laptop: title + progress column left (sticky), cards grid right; phone: title, progress, filters, cards, fixed black pill */
 :root{color-scheme:light dark;
 --bg:light-dark(#f5f4f1,#111112);--card:light-dark(#ebe9e4,#1d1d1f);--field:light-dark(#e2e0da,#28282b);
@@ -26,7 +26,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-se
 .wrap{max-width:1180px;margin:0 auto;padding-top:calc(env(safe-area-inset-top,0px) + 32px)}
 .layout{display:grid;gap:28px}
 @media(min-width:920px){.layout{grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:48px;align-items:start}.side{position:sticky;top:24px}}
-h1{font:400 clamp(38px,5vw,52px)/.98 "Instrument Serif",Georgia,serif;letter-spacing:-.045em;margin:0}
+h1{font:400 clamp(38px,5vw,52px)/.98 "Newsreader",Georgia,serif;letter-spacing:-.045em;margin:0}
 h1 span{display:block;color:var(--mut)}
 .origin{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:14px;color:var(--mut)}
 .origin svg{flex:0 0 18px;margin-top:2px}
@@ -36,7 +36,7 @@ h1 span{display:block;color:var(--mut)}
 .dialc{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
 .track{height:6px;border-radius:999px;background:var(--card);margin-top:14px;overflow:hidden}
 .track i{display:block;height:100%;width:0;background:var(--ink);border-radius:999px;transition:width .4s}
-.dialc b{font:400 clamp(56px,7vw,72px)/1 "Instrument Serif",Georgia,serif;letter-spacing:-.05em}
+.dialc b{font:400 clamp(56px,7vw,72px)/1 "Newsreader",Georgia,serif;letter-spacing:-.05em}
 .dialc b sup{font-size:.3em;font-weight:500;letter-spacing:0;vertical-align:1.9em;margin-left:2px}
 .dialc span{font-size:15px;color:var(--mut)}
 .search{position:relative;margin-bottom:12px}
@@ -57,7 +57,7 @@ textarea{min-height:80px;resize:vertical}
 .seg button[aria-pressed=true]{background:var(--solid);color:var(--onsolid)}
 .grp{margin-bottom:32px}
 .ghead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px 16px;flex-wrap:wrap;margin:0 4px 12px}
-.ghead h2{font:400 clamp(24px,3vw,30px)/1.02 "Instrument Serif",Georgia,serif;letter-spacing:-.035em;margin:0}
+.ghead h2{font:400 clamp(24px,3vw,30px)/1.02 "Newsreader",Georgia,serif;letter-spacing:-.035em;margin:0}
 .ghead p{margin:4px 0 0;color:var(--mut);font-size:14px}
 .ghead a{font:500 14px Inter,sans-serif;text-decoration:none;border-radius:999px;padding:10px 16px;background:var(--solid);color:var(--onsolid);white-space:nowrap}
 .gnote{margin:0 4px 12px;color:var(--mut);font-size:14px}
@@ -101,7 +101,7 @@ textarea{min-height:80px;resize:vertical}
 .tog svg{width:18px;height:18px}
 .cbody{margin-top:auto}
 .ccat{font-size:13px;color:var(--mut)}
-.cardp h3{font:400 23px/1.1 "Instrument Serif",Georgia,serif;letter-spacing:-.03em;margin:2px 0 6px}
+.cardp h3{font:400 23px/1.1 "Newsreader",Georgia,serif;letter-spacing:-.03em;margin:2px 0 6px}
 .done h3{text-decoration:line-through;text-decoration-thickness:2px}
 .addr{margin:0;color:var(--mut);font-size:14px;overflow-wrap:anywhere}
 .prio{display:inline-block;margin-top:8px;font-size:12px;font-weight:500;background:var(--field);border-radius:999px;padding:3px 10px}
@@ -115,7 +115,7 @@ textarea{min-height:80px;resize:vertical}
 .cacts .lbtn{font:500 13px Inter,sans-serif;border-radius:999px;padding:8px 13px;min-height:36px;border:2px solid var(--hair);background:transparent;color:var(--ink);cursor:pointer}
 .cacts .lbtn[aria-expanded=true]{background:var(--solid);border-color:var(--solid);color:var(--onsolid)}
 .lojas{background:var(--field);border-radius:20px;padding:14px;display:grid;gap:10px}
-.lojas h4{font:400 15px/1.2 "Instrument Serif",Georgia,serif;margin:0;letter-spacing:-.01em}
+.lojas h4{font:400 15px/1.2 "Newsreader",Georgia,serif;margin:0;letter-spacing:-.01em}
 .lojas ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .lojas li{display:flex;align-items:center;gap:10px;min-height:40px}
 .lojas li span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px}
@@ -136,16 +136,16 @@ textarea{min-height:80px;resize:vertical}
 .confirm button{font:500 13px Inter,sans-serif;border:0;border-radius:999px;padding:8px 14px;cursor:pointer;background:var(--card);color:var(--ink)}
 .confirm button.red{background:var(--red);color:#fff}
 .empty{background:var(--card);border-radius:28px;padding:36px 24px;grid-column:1/-1}
-.empty b{display:block;font:400 26px/1.1 "Instrument Serif",Georgia,serif;letter-spacing:-.03em}
+.empty b{display:block;font:400 26px/1.1 "Newsreader",Georgia,serif;letter-spacing:-.03em}
 .empty p{margin:8px 0 0;color:var(--mut)}
 .dock{position:fixed;left:0;right:0;bottom:0;padding:12px max(16px,env(safe-area-inset-left,0px)) calc(14px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none;background:linear-gradient(transparent,var(--bg) 45%)}
-.dock button{pointer-events:auto;width:min(100%,440px);min-height:62px;border:0;border-radius:999px;background:var(--solid);color:var(--onsolid);font:400 18px "Instrument Serif",Georgia,serif;letter-spacing:-.01em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+.dock button{pointer-events:auto;width:min(100%,440px);min-height:62px;border:0;border-radius:999px;background:var(--solid);color:var(--onsolid);font:400 18px "Newsreader",Georgia,serif;letter-spacing:-.01em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
 button:focus-visible,a:focus-visible,.pill:focus-visible{outline:3px solid var(--p-passeio);outline-offset:2px}
 .sheet{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgb(0 0 0/.35)}
 .panel{width:min(100%,520px);max-height:calc(100svh - 24px);overflow-y:auto;background:var(--card);border-radius:32px 32px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom,0px))}
 @media(min-width:600px){.sheet{align-items:center}.panel{border-radius:32px}}
 .phead{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
-.phead h2{font:400 30px/1 "Instrument Serif",Georgia,serif;letter-spacing:-.04em;margin:0}
+.phead h2{font:400 30px/1 "Newsreader",Georgia,serif;letter-spacing:-.04em;margin:0}
 .close{width:44px;height:44px;border-radius:50%;border:0;background:var(--field);color:var(--ink);cursor:pointer;font-size:20px}
 label{display:block;font-size:13px;font-weight:500;color:var(--mut);margin:14px 0 6px 4px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -168,7 +168,7 @@ label{display:block;font-size:13px;font-weight:500;color:var(--mut);margin:14px 
 .picked b{color:var(--ink);font-weight:500}
 .or{display:flex;align-items:center;gap:10px;margin:16px 0 0;color:var(--mut);font-size:13px}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--hair)}
-.save{width:100%;margin-top:20px;min-height:58px;border:0;border-radius:999px;background:var(--solid);color:var(--onsolid);font:400 17px "Instrument Serif",Georgia,serif;cursor:pointer}
+.save{width:100%;margin-top:20px;min-height:58px;border:0;border-radius:999px;background:var(--solid);color:var(--onsolid);font:400 17px "Newsreader",Georgia,serif;cursor:pointer}
 .err{color:var(--red);font-size:14px;margin-top:10px;font-weight:500}
 .note{font-size:13px;color:var(--mut);margin:14px 0 0;text-align:center}
 .io{display:flex;gap:8px;justify-content:center;margin-top:14px}
@@ -236,7 +236,7 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 .tog{width:40px;height:40px;margin:-3px -3px 0 0}
 .cbody{flex:1;margin:0}
 .ccat{font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cardp h3{font:400 16px/1.18 "Instrument Serif",Georgia,serif;letter-spacing:-.02em;margin:3px 0 3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;hyphens:auto}
+.cardp h3{font:400 16px/1.18 "Newsreader",Georgia,serif;letter-spacing:-.02em;margin:3px 0 3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;hyphens:auto}
 .addr{font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cardp .notes{font-size:12px;line-height:1.35;margin:6px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cardp .prio{font-size:11px;margin-top:6px}
@@ -271,7 +271,7 @@ h1{position:relative;display:inline-block;font-size:clamp(46px,6vw,64px)}
 @media(max-width:380px){h1{font-size:38px}.estrela{width:.95em;height:.95em;top:-.4em}}
 
 /* letras finas e desenhadas: títulos em serifa, sem negrito pesado */
-h1,h2,h3,.cardp h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.01em}
+h1,h2,h3,.cardp h3{font-family:"Newsreader",Georgia,serif;font-weight:400;letter-spacing:-.01em}
 .cardp h3{font-size:19px;line-height:1.1}
 .cardp.aberto h3{font-size:26px}
 b,strong{font-weight:500}
@@ -296,9 +296,6 @@ b,strong{font-weight:500}
 @media(prefers-reduced-motion:no-preference){.det:not([hidden]) .panel{animation:sobe .28s cubic-bezier(.2,.8,.2,1)}@keyframes sobe{from{transform:translateY(40px);opacity:0}}}
 
 /* letras um pouco mais grossas: serifa com contorno fino e texto um degrau acima */
-h1,h2,h3,.cardp h3,.phead h2,.dock button{-webkit-text-stroke:.8px currentColor}
-h1{-webkit-text-stroke-width:1.5px}
-.detp .cardp.aberto h3{-webkit-text-stroke-width:1.1px}
 body{font-weight:500}
 .pill,.cacts a,.cacts button,.cacts .lbtn,.seg button,b,strong,label{font-weight:600}
 .ccat,.addr,.notes,.origin{font-weight:500}
@@ -324,6 +321,43 @@ h1{letter-spacing:.022em}
 body{letter-spacing:.012em}
 .ccat,.addr,.notes,.cacts a,.cacts .lbtn,.pill,.mapnote,.maphint,small,label{letter-spacing:.022em}
 .cardp h3{line-height:1.2}
+
+/* Newsreader: pesos de verdade em vez de contorno; ajuste ótico automático por tamanho */
+h1,h2,h3,.cardp h3,.phead h2,.dock button,.save,.lojas h4,.empty b{font-family:"Newsreader",Georgia,serif;font-optical-sizing:auto}
+h1{font-weight:600;letter-spacing:-.01em}
+.ghead h2,h2{font-weight:550;letter-spacing:0}
+.cardp h3,h3{font-weight:560;letter-spacing:.004em}
+.detp .cardp.aberto h3{font-weight:600;letter-spacing:-.005em}
+.dock button,.save{font-weight:550;letter-spacing:.01em}
+.lojas h4{font-weight:600;font-size:16px}
+
+/* lojas por perto */
+.lraios,.lgrupos{display:flex;gap:6px;flex-wrap:wrap}
+.lraio{font:500 13px Inter,sans-serif;letter-spacing:.015em;border:1.5px solid var(--hair);background:transparent;color:var(--ink);border-radius:999px;padding:0 12px;min-height:36px;cursor:pointer}
+.lraio[aria-pressed=true]{background:var(--solid);border-color:var(--solid);color:var(--onsolid)}
+.lfiltro{min-height:44px;padding:10px 14px;border-radius:14px;background:var(--card);font-size:16px}
+.lperto-lista li{gap:6px;border-top:1px solid var(--hair);padding-top:6px}
+.lperto-lista li:first-child{border-top:0}
+.lperto-lista li span{display:flex;flex-direction:column;gap:1px}
+.lperto-lista li span small{white-space:normal}
+.lmaps{font:500 12px Inter,sans-serif;color:var(--ink);text-decoration:underline;padding:10px 6px;min-height:40px;display:inline-flex;align-items:center}
+.lplus{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;font-size:20px;line-height:1;display:grid;place-items:center}
+.naLista{color:var(--mut)}
+.lmsg .linkbtn{font-size:13px}
+
+/* textos do mapa desenhado */
+.map text.mverde{fill:light-dark(#6c8a5c,#7fa070);font:italic 500 11px "Newsreader",Georgia,serif;stroke:light-dark(#dfe8d3,#1e2a22)}
+.map text.magua{fill:light-dark(#5f7f95,#7d9db2);font:italic 500 11px "Newsreader",Georgia,serif;stroke:light-dark(#cdd8df,#141b20)}
+.map text.mmar{fill:light-dark(#6d8ca1,#6f8ea3);font:italic 500 14px "Newsreader",Georgia,serif;letter-spacing:.14em;stroke:none}
+.map .mescala text,.map .mrosa text{font:600 10px Inter,sans-serif;fill:var(--ink);stroke:light-dark(#f7f4ee,#22272e)}
+
+.map .maero text{font:600 10px Inter,sans-serif;fill:var(--ink);stroke:light-dark(#f7f4ee,#22272e);stroke-width:3px;paint-order:stroke}
+.mrinfo{display:flex;align-items:center;gap:10px;margin-top:12px;max-width:520px;padding:10px 10px 10px 14px;border-radius:16px;background:var(--card);font:400 13.5px/1.35 Inter,sans-serif;letter-spacing:.012em}
+.mrinfo svg{flex:none;color:#6B256F}
+.mrinfo span{flex:1}
+.mrinfo b{font-weight:600}
+.mrinfo button{flex:none;font:500 13px Inter,sans-serif;border:0;border-radius:999px;padding:8px 13px;min-height:36px;background:var(--field);color:var(--ink);cursor:pointer}
+.map>svg{overflow:hidden}
 </style>
 
 <div class="pad"><div class="wrap layout">
@@ -354,7 +388,7 @@ body{letter-spacing:.012em}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 32</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 35</p>
     </footer>
   </section>
 </div></div>
@@ -582,14 +616,30 @@ function rotaGrupo(m){
 }
 /* ---------- mapa (desenhado no próprio app; contorno: US Census via us-atlas) ---------- */
 const FL_SHAPE=[[[-80.75,24.86],[-80.7,24.91],[-80.68,24.88],[-80.73,24.84]],[[-80.85,24.8],[-80.82,24.84],[-80.78,24.84],[-80.8,24.81],[-80.85,24.8]],[[-81.12,24.71],[-80.94,24.78],[-80.92,24.76],[-81.08,24.69],[-81.12,24.71]],[[-81.81,24.57],[-81.74,24.66],[-81.67,24.7],[-81.58,24.74],[-81.44,24.81],[-81.31,24.76],[-81.29,24.71],[-81.24,24.67],[-81.4,24.62],[-81.51,24.64],[-81.68,24.56],[-81.81,24.55]],[[-82.01,24.54],[-81.87,24.56],[-81.91,24.53],[-81.97,24.51],[-82.02,24.52]],[[-82.16,24.56],[-82.14,24.59],[-82.1,24.58],[-82.12,24.55],[-82.16,24.56]],[[-82.27,26.7],[-82.18,26.5],[-82.15,26.48],[-82.09,26.46],[-82.01,26.45],[-82.06,26.43],[-82.1,26.42],[-82.17,26.47],[-82.2,26.49],[-82.24,26.59],[-82.27,26.66],[-82.27,26.7]],[[-82.93,24.63],[-82.88,24.64],[-82.94,24.62]],[[-84.67,29.79],[-84.57,29.84],[-84.62,29.78],[-84.66,29.77]],[[-85,31],[-84.98,30.93],[-84.94,30.89],[-84.94,30.82],[-84.91,30.75],[-84.86,30.71],[-84.38,30.69],[-83.44,30.64],[-82.7,30.6],[-82.21,30.57],[-82.23,30.51],[-82.2,30.49],[-82.21,30.42],[-82.17,30.36],[-82.04,30.37],[-82.04,30.43],[-82.02,30.48],[-82.01,30.58],[-82.05,30.66],[-82.04,30.71],[-82.04,30.75],[-82.01,30.76],[-81.98,30.78],[-81.95,30.83],[-81.9,30.82],[-81.87,30.79],[-81.81,30.79],[-81.74,30.77],[-81.72,30.74],[-81.6,30.73],[-81.54,30.71],[-81.49,30.73],[-81.44,30.71],[-81.44,30.6],[-81.43,30.52],[-81.41,30.48],[-81.4,30.4],[-81.39,30.3],[-81.31,29.97],[-81.26,29.86],[-81.26,29.81],[-81.16,29.56],[-81.05,29.31],[-80.94,29.11],[-80.71,28.76],[-80.57,28.59],[-80.56,28.53],[-80.52,28.46],[-80.59,28.41],[-80.6,28.36],[-80.61,28.29],[-80.59,28.18],[-80.57,28.1],[-80.51,27.97],[-80.38,27.74],[-80.33,27.6],[-80.31,27.53],[-80.29,27.5],[-80.26,27.38],[-80.19,27.25],[-80.16,27.19],[-80.14,27.11],[-80.09,27.02],[-80.03,26.8],[-80.04,26.59],[-80.06,26.44],[-80.08,26.26],[-80.09,26.23],[-80.12,25.99],[-80.12,25.84],[-80.13,25.77],[-80.15,25.7],[-80.15,25.67],[-80.17,25.73],[-80.24,25.72],[-80.28,25.64],[-80.3,25.57],[-80.33,25.53],[-80.34,25.47],[-80.32,25.44],[-80.33,25.4],[-80.33,25.34],[-80.36,25.33],[-80.37,25.29],[-80.29,25.32],[-80.2,25.49],[-80.18,25.52],[-80.18,25.49],[-80.2,25.41],[-80.33,25.22],[-80.36,25.15],[-80.45,25.07],[-80.57,24.95],[-80.66,24.9],[-80.55,25.01],[-80.5,25.05],[-80.47,25.09],[-80.46,25.16],[-80.44,25.19],[-80.5,25.2],[-80.52,25.22],[-80.66,25.19],[-80.71,25.15],[-80.75,25.15],[-80.81,25.19],[-80.88,25.17],[-80.9,25.14],[-81,25.12],[-81.08,25.12],[-81.14,25.16],[-81.17,25.22],[-81.16,25.29],[-81.14,25.34],[-81.13,25.38],[-81.17,25.46],[-81.21,25.5],[-81.2,25.53],[-81.23,25.59],[-81.27,25.61],[-81.29,25.69],[-81.35,25.69],[-81.38,25.78],[-81.47,25.8],[-81.55,25.85],[-81.62,25.9],[-81.66,25.89],[-81.69,25.85],[-81.75,25.96],[-81.8,26.09],[-81.82,26.24],[-81.85,26.33],[-81.87,26.38],[-81.97,26.48],[-82.01,26.48],[-82.01,26.53],[-82.06,26.55],[-82.06,26.49],[-82.11,26.48],[-82.11,26.54],[-82.14,26.64],[-82.18,26.68],[-82.13,26.7],[-82.09,26.67],[-82.05,26.8],[-82.06,26.88],[-82.09,26.89],[-82.09,26.92],[-82.07,26.96],[-82.12,26.95],[-82.14,26.93],[-82.18,26.92],[-82.15,26.79],[-82.18,26.77],[-82.25,26.76],[-82.27,26.72],[-82.27,26.78],[-82.29,26.83],[-82.35,26.91],[-82.44,27.06],[-82.48,27.14],[-82.55,27.26],[-82.64,27.39],[-82.69,27.44],[-82.71,27.49],[-82.74,27.54],[-82.71,27.52],[-82.65,27.52],[-82.61,27.59],[-82.57,27.61],[-82.52,27.69],[-82.48,27.72],[-82.43,27.76],[-82.39,27.84],[-82.41,27.9],[-82.49,27.92],[-82.47,27.82],[-82.55,27.85],[-82.53,27.88],[-82.53,27.93],[-82.55,27.97],[-82.69,28.03],[-82.69,27.97],[-82.72,27.95],[-82.69,27.92],[-82.63,27.91],[-82.59,27.82],[-82.62,27.78],[-82.62,27.73],[-82.71,27.7],[-82.7,27.64],[-82.73,27.61],[-82.75,27.65],[-82.74,27.72],[-82.79,27.79],[-82.82,27.81],[-82.85,27.86],[-82.83,28.02],[-82.85,28.08],[-82.86,28.22],[-82.83,28.22],[-82.83,28.14],[-82.81,28.06],[-82.78,28.06],[-82.8,28.19],[-82.76,28.22],[-82.76,28.25],[-82.73,28.29],[-82.73,28.32],[-82.71,28.37],[-82.71,28.4],[-82.67,28.44],[-82.67,28.52],[-82.65,28.59],[-82.67,28.65],[-82.67,28.7],[-82.71,28.72],[-82.7,28.76],[-82.73,28.85],[-82.69,28.91],[-82.76,29],[-82.78,29.07],[-82.82,29.08],[-82.8,29.1],[-82.8,29.15],[-83,29.18],[-83.03,29.13],[-83.09,29.22],[-83.08,29.26],[-83.13,29.28],[-83.17,29.29],[-83.18,29.34],[-83.2,29.39],[-83.24,29.43],[-83.3,29.44],[-83.31,29.48],[-83.4,29.52],[-83.4,29.61],[-83.41,29.67],[-83.46,29.68],[-83.49,29.71],[-83.54,29.72],[-83.59,29.78],[-83.59,29.81],[-83.62,29.84],[-83.64,29.89],[-83.69,29.92],[-83.79,29.98],[-83.93,30.04],[-84.02,30.1],[-84.06,30.1],[-84.16,30.07],[-84.27,30.1],[-84.27,30.07],[-84.36,30.01],[-84.33,29.92],[-84.38,29.89],[-84.43,29.91],[-84.54,29.91],[-84.65,29.85],[-84.88,29.73],[-84.88,29.77],[-84.91,29.78],[-84.94,29.75],[-84.99,29.71],[-85.12,29.72],[-85.08,29.67],[-85.07,29.64],[-85.01,29.62],[-84.9,29.67],[-84.8,29.7],[-84.7,29.77],[-84.78,29.69],[-84.88,29.66],[-85,29.6],[-85.05,29.59],[-85.08,29.62],[-85.14,29.63],[-85.22,29.68],[-85.29,29.68],[-85.35,29.66],[-85.4,29.74],[-85.42,29.84],[-85.39,29.88],[-85.39,29.79],[-85.37,29.71],[-85.34,29.69],[-85.31,29.73],[-85.3,29.81],[-85.36,29.9],[-85.43,29.95],[-85.49,29.96],[-85.54,30],[-85.6,30.06],[-85.7,30.1],[-85.78,30.16],[-85.92,30.24],[-86.09,30.3],[-86.3,30.36],[-86.41,30.38],[-86.63,30.4],[-86.75,30.39],[-86.92,30.37],[-87.15,30.33],[-87.27,30.32],[-87.52,30.28],[-87.47,30.3],[-87.49,30.32],[-87.46,30.34],[-87.43,30.41],[-87.37,30.44],[-87.44,30.48],[-87.45,30.53],[-87.39,30.62],[-87.4,30.67],[-87.53,30.74],[-87.54,30.78],[-87.63,30.85],[-87.59,30.96],[-87.6,31],[-87,31],[-86.52,30.99],[-85.89,30.99],[-85.5,31],[-85.24,31],[-85,31]]],NB_SHAPE=[[[-88.2,35],[-87.66,35],[-87.44,35],[-86.86,34.99],[-86.53,34.99],[-86.4,34.99],[-85.83,34.99],[-85.61,34.98],[-85.55,34.71],[-85.47,34.33],[-85.41,34],[-85.36,33.75],[-85.31,33.48],[-85.19,32.87],[-85.17,32.81],[-85.12,32.77],[-85.1,32.65],[-85.07,32.58],[-85.01,32.52],[-85,32.45],[-85,32.32],[-84.94,32.3],[-84.93,32.22],[-85.01,32.18],[-85.06,32.14],[-85.05,32.01],[-85.08,31.94],[-85.13,31.88],[-85.12,31.73],[-85.06,31.62],[-85.05,31.52],[-85.06,31.43],[-85.09,31.36],[-85.09,31.29],[-85.1,31.23],[-85.04,31.11],[-85.01,31.05],[-85.24,31],[-85.5,31],[-85.89,30.99],[-86.52,30.99],[-87,31],[-87.6,31],[-87.63,30.87],[-87.54,30.78],[-87.4,30.67],[-87.39,30.62],[-87.45,30.53],[-87.37,30.44],[-87.43,30.41],[-87.46,30.34],[-87.52,30.28],[-87.66,30.25],[-87.8,30.23],[-88,30.23],[-87.94,30.26],[-87.77,30.26],[-87.81,30.33],[-87.91,30.41],[-87.93,30.49],[-87.9,30.55],[-87.91,30.62],[-88.01,30.68],[-88.06,30.65],[-88.09,30.56],[-88.1,30.5],[-88.11,30.38],[-88.14,30.32],[-88.26,30.38],[-88.33,30.39],[-88.4,30.37],[-88.41,30.56],[-88.42,30.87],[-88.44,31.23],[-88.47,31.89],[-88.44,32.14],[-88.37,32.75],[-88.35,32.93],[-88.23,33.89],[-88.21,34.03],[-88.14,34.58],[-88.1,34.89],[-88.16,34.92],[-88.2,35]],[[-85.61,34.98],[-85.47,34.98],[-84.98,34.99],[-84.32,34.99],[-83.62,34.99],[-83.11,35],[-83.12,34.94],[-83.23,34.88],[-83.32,34.79],[-83.34,34.68],[-83.23,34.61],[-83.17,34.61],[-83.09,34.52],[-83,34.47],[-82.9,34.49],[-82.85,34.42],[-82.79,34.34],[-82.74,34.25],[-82.72,34.15],[-82.65,34.07],[-82.6,34.03],[-82.56,33.94],[-82.46,33.88],[-82.35,33.84],[-82.25,33.75],[-82.2,33.66],[-82.15,33.6],[-82.05,33.56],[-81.98,33.48],[-81.91,33.44],[-81.92,33.37],[-81.84,33.27],[-81.81,33.21],[-81.74,33.14],[-81.65,33.09],[-81.56,33.05],[-81.49,33.01],[-81.51,32.95],[-81.46,32.9],[-81.43,32.84],[-81.43,32.77],[-81.43,32.7],[-81.39,32.65],[-81.37,32.58],[-81.28,32.55],[-81.2,32.47],[-81.16,32.35],[-81.12,32.28],[-81.12,32.19],[-81.11,32.11],[-81.04,32.08],[-80.92,32.04],[-80.84,32.02],[-80.91,31.94],[-80.97,31.92],[-80.99,31.86],[-81.07,31.88],[-81.04,31.82],[-81.07,31.77],[-81.13,31.72],[-81.19,31.73],[-81.13,31.7],[-81.13,31.62],[-81.26,31.55],[-81.2,31.54],[-81.26,31.4],[-81.28,31.33],[-81.29,31.21],[-81.37,31.14],[-81.4,31.07],[-81.43,31.01],[-81.49,30.98],[-81.41,30.98],[-81.4,30.91],[-81.46,30.77],[-81.44,30.71],[-81.54,30.71],[-81.6,30.73],[-81.72,30.74],[-81.81,30.79],[-81.87,30.79],[-81.95,30.83],[-81.98,30.78],[-82.04,30.75],[-82.05,30.66],[-82.01,30.58],[-82.02,30.48],[-82.04,30.37],[-82.17,30.36],[-82.21,30.42],[-82.2,30.49],[-82.23,30.56],[-82.7,30.6],[-83.44,30.64],[-84.38,30.69],[-84.86,30.71],[-84.91,30.75],[-84.94,30.82],[-84.94,30.89],[-85,31],[-85.04,31.11],[-85.11,31.19],[-85.12,31.28],[-85.09,31.36],[-85.06,31.43],[-85.05,31.52],[-85.06,31.62],[-85.13,31.69],[-85.14,31.84],[-85.08,31.94],[-85.05,32.01],[-85.05,32.09],[-85.01,32.18],[-84.93,32.22],[-84.94,32.3],[-85,32.32],[-84.96,32.42],[-85.01,32.52],[-85.07,32.58],[-85.1,32.65],[-85.12,32.77],[-85.17,32.81],[-85.19,32.87],[-85.31,33.48],[-85.36,33.75],[-85.41,34],[-85.47,34.33],[-85.55,34.71],[-85.61,34.98]]];
+
+const MARES=[["Golfo do México",-84.3,27.3],["Oceano Atlântico",-79.45,28.9],["Estreito da Flórida",-81.0,24.25],["Baía de Tampa",-82.58,27.72]];
 const CIDADES=[["Orlando","32801"],["Tampa","33602"],["Miami","33130"],["Jacksonville","32202"],["Tallahassee","32301"],["Kissimmee","34741"],["Cocoa Beach","32931"],["Fort Myers","33901"],["Daytona Beach","32114"],["St. Petersburg","33701"],["Gainesville","32601"],["Sarasota","34236"],["West Palm Beach","33401"],["Key West","33040"],["Pensacola","32502"],["Ocala","34471"],["Naples","34102"],["Clearwater","33755"]];
 let mapFit="lugares",mapSel=null,lmap=null,lfitKey="",tilesOk=false;
+/* rota de carro da partida até um lugar (OSRM, gratuito); sem internet, linha reta tracejada */
+let rota=null;const rotasCache={};
+async function tracarRota(id){const p=places.find(x=>x.id===id),g=p&&geo(p);if(!g)return;
+  if(rotasCache[id]){rota=rotasCache[id];render();return}
+  rota={id,st:"load",pts:[[ORIG.lon,ORIG.lat],[g.lon,g.lat]]};render();
+  try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),12000);
+    const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${ORIG.lon.toFixed(5)},${ORIG.lat.toFixed(5)};${g.lon.toFixed(5)},${g.lat.toFixed(5)}?overview=full&geometries=geojson`,{signal:ac.signal});clearTimeout(t);
+    const j=JSON.parse(await r.text()),R=j.routes&&j.routes[0];if(!R)throw 0;
+    rotasCache[id]={id,st:"ok",pts:R.geometry.coordinates,km:R.distance/1000,min:R.duration/60}}
+  catch(e){rotasCache[id]=null;if(rota?.id!==id)return;rota={id,st:"reta",pts:[[ORIG.lon,ORIG.lat],[g.lon,g.lat]],km:kmEntre(ORIG,g)}}
+  if(rota?.id===id){if(rotasCache[id])rota=rotasCache[id];render()}}
+const limitesRota=()=>{const P=rota.pts;let b=[Math.min(...P.map(q=>q[0])),Math.min(...P.map(q=>q[1])),Math.max(...P.map(q=>q[0])),Math.max(...P.map(q=>q[1]))];
+  const cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2,hw=Math.max((b[2]-b[0])/2*1.12,.02),hh=Math.max((b[3]-b[1])/2*1.12,.02);return[cx-hw,cy-hh,cx+hw,cy+hh]};
+const fmtMin=m=>m<60?`${Math.round(m)} min`:`${Math.floor(m/60)} h ${String(Math.round(m%60)).padStart(2,"0")}`;
 const CONDADOS=[[[-86.8,30.39],[-86.78,31]],[[-82.64,27.39],[-82.25,27.39],[-82.25,27.21],[-82.06,27.21],[-82.06,27.34],[-81.57,27.34],[-81.56,27.03],[-81.27,27.03],[-81.27,27.12],[-81.17,27.12],[-81.17,27.21],[-80.94,27.21],[-80.91,27.17],[-80.87,27.15],[-80.89,26.96],[-80.94,26.77],[-81.57,26.77],[-81.56,27.03],[-81.98,27.04],[-82.06,27.03],[-82.06,27.21]],[[-83.41,29.67],[-83.37,29.67],[-83.34,29.76],[-83.32,29.82],[-82.92,29.82],[-82.95,29.75],[-82.94,29.7],[-82.97,29.62],[-82.95,29.59],[-82.98,29.54],[-82.98,29.47],[-83.03,29.42],[-83.07,29.37],[-83.12,29.32],[-83.17,29.29]],[[-80.08,26.97],[-80.14,26.97],[-80.89,26.96],[-80.68,27.12],[-80.68,27.21],[-80.28,27.21],[-80.28,27.26],[-80.2,27.26]],[[-82.06,27.34],[-82.05,27.65],[-81.56,27.65],[-81.57,27.34]],[[-85.99,30.27],[-85.99,30.39],[-85.88,30.41],[-85.85,30.44],[-85.49,30.44],[-85.48,30.57],[-85.43,30.57],[-85.38,30.57],[-85.39,30.2],[-85.39,29.92]],[[-81.1,29.43],[-81.16,29.41],[-81.15,29.27],[-81.42,29.26],[-81.42,29.4],[-81.48,29.4],[-81.49,29.45],[-81.52,29.5],[-81.52,29.62],[-81.32,29.63],[-81.27,29.66],[-81.21,29.67]],[[-81.95,28.96],[-81.66,28.96],[-81.66,29.05],[-81.64,29.28],[-81.62,29.21],[-81.56,29.2],[-81.5,29.1],[-81.46,29.06],[-81.35,28.98],[-81.35,28.9],[-81.42,28.82],[-81.42,28.74],[-81.46,28.71],[-81.46,28.64],[-81.33,28.64],[-80.99,28.61],[-80.93,28.54],[-80.88,28.5],[-80.9,28.43],[-80.86,28.35],[-81.66,28.35],[-81.66,28.77],[-81.41,28.79]],[[-86.03,30.99],[-86.04,30.7],[-85.84,30.7],[-85.87,30.66],[-85.92,30.64],[-85.88,30.56],[-85.86,30.49],[-85.9,30.44],[-85.96,30.44],[-85.99,30.39]],[[-82.68,28.43],[-82.25,28.43],[-82.25,28.48],[-82.05,28.48],[-82.06,28.31],[-82.06,28.26],[-82.11,28.26],[-82.11,28.17],[-82.41,28.17],[-82.65,28.17],[-82.8,28.17]],[[-82.83,28.17],[-82.86,28.17]],[[-80.68,27.21],[-80.68,27.56],[-80.32,27.56]],[[-85.84,30.7],[-85.82,30.74],[-85.82,30.79],[-85.75,30.79],[-85.74,30.75],[-85.62,30.74],[-85.6,30.83],[-85.48,30.83],[-85.48,30.79],[-85.43,30.79],[-85.43,30.57]],[[-82.05,28.48],[-82.05,28.52],[-82.1,28.52],[-82.14,28.57],[-82.21,28.57],[-82.28,28.66],[-82.25,28.72],[-82.19,28.76],[-82.17,28.79],[-82.27,28.9],[-82.31,28.96],[-81.95,28.96],[-81.95,28.55],[-81.96,28.35],[-82.02,28.32],[-82.06,28.31]],[[-80.08,26.32],[-80.2,26.33],[-80.3,26.36],[-80.88,26.33],[-80.89,26.74],[-80.89,26.96]],[[-83.32,29.82],[-83.35,29.89],[-83.37,30.26],[-83.25,30.26],[-83.25,30.18],[-83.23,30.11],[-83.18,30.09],[-83.07,30.08],[-83.01,30.03],[-82.96,29.99],[-82.93,29.96],[-82.88,29.89],[-82.89,29.83],[-82.92,29.82]],[[-80.94,27.21],[-80.99,27.25],[-81,27.29],[-81.05,27.34],[-81.08,27.39],[-81.14,27.41],[-81.21,27.49],[-81.14,27.6],[-81.14,27.64],[-80.87,27.64],[-80.78,27.64],[-80.78,27.56],[-80.68,27.56]],[[-82.67,28.69],[-82.42,28.7],[-82.26,28.67]],[[-82.38,26.95],[-82.25,26.95],[-82.25,27.03],[-82.06,27.03]],[[-81.57,26.77],[-82.06,26.77]],[[-82.22,26.77],[-82.27,26.79]],[[-81.57,26.77],[-81.57,26.51],[-81.56,26.42],[-81.66,26.42],[-81.66,26.32],[-81.82,26.32],[-81.85,26.33]],[[-81.56,27.65],[-81.14,27.64],[-81.15,27.71],[-81.21,27.82],[-81.3,27.86],[-81.31,27.92],[-81.37,27.98],[-81.41,28],[-81.46,28.05],[-81.39,28.03],[-81.37,28.06],[-81.46,28.09],[-81.46,28.14],[-81.53,28.14],[-81.53,28.2],[-81.56,28.26],[-81.66,28.26],[-81.66,28.35],[-81.79,28.35],[-81.86,28.36],[-81.96,28.35]],[[-83.25,30.26],[-83.21,30.31],[-83.17,30.38],[-83.08,30.44],[-83,30.43],[-82.88,30.37],[-82.8,30.34],[-82.79,29.99],[-82.8,29.93],[-82.86,29.91],[-82.88,29.89]],[[-82.94,29.59],[-82.77,29.59],[-82.66,29.56]],[[-82.41,29.49],[-82.4,29.22],[-82.53,29.21],[-82.53,29.04],[-82.6,29.03],[-82.69,29.03],[-82.76,28.99]],[[-81.44,30.51],[-81.51,30.57],[-81.53,30.53],[-81.58,30.54],[-81.6,30.59],[-81.67,30.56],[-81.72,30.57],[-81.74,30.53],[-81.83,30.47],[-82.05,30.27],[-82.05,30.36]],[[-83.27,30.63],[-83.24,30.52],[-83.24,30.47],[-83.22,30.42],[-83.18,30.41],[-83.17,30.38]],[[-83.37,30.26],[-83.47,30.26],[-83.47,30.3],[-83.82,30.3],[-83.79,30.33],[-83.79,30.39],[-83.72,30.43],[-83.74,30.51],[-83.67,30.55],[-83.6,30.58],[-83.61,30.65]],[[-82.8,30.34],[-82.75,30.32],[-82.69,30.33],[-82.65,30.4],[-82.66,30.45],[-82.7,30.48],[-82.73,30.56],[-82.69,30.6]],[[-82.46,30.58],[-82.46,30.14],[-82.52,30.08],[-82.55,30.02],[-82.58,29.99],[-82.53,29.94]],[[-82.66,29.83],[-82.59,29.87],[-82.58,29.91],[-82.53,29.94],[-82.42,29.92],[-82.4,29.89],[-82.34,29.88],[-82.27,29.84],[-82.19,29.85],[-82.13,29.84],[-82.11,29.78],[-82.06,29.72],[-82.05,29.67],[-82.06,29.47],[-82.14,29.43],[-82.19,29.42],[-82.21,29.48],[-82.41,29.49],[-82.56,29.48],[-82.56,29.54],[-82.66,29.54],[-82.66,29.82],[-82.74,29.86],[-82.77,29.9],[-82.8,29.93]],[[-85.38,30.57],[-85.17,30.56],[-85.17,30.61],[-84.93,30.61],[-84.99,30.52],[-85,30.46],[-85.03,30.42],[-85.08,30.23],[-85.12,30.2],[-85.39,30.2]],[[-82.53,29.04],[-82.46,29.05],[-82.42,29.01],[-82.34,28.99],[-82.31,28.96]],[[-85.23,29.68],[-85.11,29.78],[-85.04,29.78],[-85.05,29.91],[-85.02,29.95],[-85.01,30.01],[-84.54,30.01],[-84.47,30],[-84.44,29.98],[-84.34,29.96]],[[-86.39,30.99],[-86.4,30.38]],[[-84.28,30.69],[-84.34,30.6],[-84.39,30.53],[-84.4,30.48],[-84.52,30.45],[-84.64,30.39],[-84.68,30.42],[-84.71,30.46],[-84.78,30.46],[-84.78,30.52],[-84.88,30.53],[-84.88,30.61],[-84.93,30.61],[-84.86,30.71]],[[-85.12,30.2],[-85.15,30.09],[-85.14,30.04],[-85.03,29.99],[-85.03,29.97]],[[-84.08,30.1],[-84.07,30.27],[-84.07,30.43],[-84.04,30.47],[-84.04,30.52],[-83.98,30.52],[-84.01,30.61],[-84.01,30.67]],[[-83.82,30.3],[-83.92,30.25],[-83.93,30.19],[-83.99,30.08]],[[-82.65,28.17],[-82.65,28.02]],[[-86.92,30.37],[-87.07,30.36],[-87.18,30.33],[-87.23,30.35],[-87.15,30.41],[-87.13,30.5],[-87.16,30.54],[-87.21,30.55],[-87.26,30.61],[-87.27,30.72],[-87.31,30.79],[-87.32,30.85],[-87.28,30.89],[-87.25,30.93],[-87.16,31]],[[-80.73,28.79],[-80.97,28.79],[-80.97,28.61],[-80.99,28.61]],[[-81.64,29.28],[-81.68,29.32],[-81.45,29.38],[-81.43,29.4]],[[-80.5,25.2],[-80.42,25.24],[-80.38,25.31]],[[-80.27,25.35],[-80.25,25.34]],[[-81.47,25.8],[-80.87,25.81],[-80.87,25.36],[-80.86,25.18]],[[-81.68,30.12],[-81.62,30.13],[-81.54,30.12],[-81.43,30.11],[-81.44,30.25],[-81.38,30.25]],[[-81.52,29.62],[-81.53,29.76],[-81.57,29.8],[-81.58,29.84]],[[-80.86,28.35],[-80.86,28.09],[-80.87,27.82],[-80.87,27.64]],[[-80.88,26.33],[-80.88,26.26],[-81.27,26.25],[-81.27,26.52],[-81.57,26.51]],[[-80.87,27.82],[-80.51,27.82],[-80.45,27.86]],[[-82.46,30.14],[-82.14,30.14],[-82.23,30.03],[-82.31,29.96],[-82.42,29.92]],[[-82.05,30.19],[-81.68,30.19],[-81.68,30.12],[-81.69,30.04],[-81.6,29.96],[-81.61,29.92],[-81.58,29.84],[-81.81,29.84],[-81.86,29.8],[-81.91,29.79],[-81.94,29.75],[-82.01,29.74],[-82.05,29.72],[-82.05,30.14],[-82.05,30.19],[-82.05,30.27]],[[-84.54,30.01],[-84.59,30.03],[-84.63,30.06],[-84.67,30.13],[-84.67,30.18],[-84.7,30.24],[-84.74,30.27],[-84.71,30.3],[-84.25,30.3],[-84.07,30.27]],[[-85.6,30.83],[-85.53,30.97],[-85.5,31]],[[-84.71,30.3],[-84.64,30.39]],[[-80.87,25.81],[-80.87,25.98],[-80.68,25.98],[-80.31,25.96],[-80.12,25.98]],[[-82.14,30.14],[-82.05,30.14]],[[-82.05,29.72],[-82.06,29.72]],[[-80.87,25.98],[-80.88,26.26]],[[-82.56,27.65],[-82.05,27.65],[-82.05,27.91],[-82.06,28.17],[-82.11,28.17]],[[-81.68,29.32],[-81.67,29.37],[-81.74,29.37],[-81.74,29.43],[-81.78,29.49],[-81.84,29.49],[-81.93,29.52],[-82,29.5],[-82.06,29.47]],[[-81.37,28.88],[-81.32,28.83],[-81.22,28.83],[-81.18,28.78],[-81.14,28.79],[-81.11,28.83],[-81.07,28.81],[-81.05,28.77],[-81.02,28.69],[-80.99,28.61]]];
-const RODOVIAS=[["I-4",["33602","33801","34747","32801","32771","32114"]],["I-95",["32202","32084","32114","32780","32922","32901","34950","33401","33062","33301","33130"]],["I-75",["32055","32601","34471","34785","33610","34236","33901","34102","33301"]],["TPK",["34785","34761","34741","34769","34972","34950","33401","33130"]],["528",["32827","32922","32931"]],["I-10",["32502","32301","32340","32055","32202"]]];
 function mapaDados(){
   const v=visible().filter(geo),{gs}=agrupar(v),fg=mapFit.startsWith("g:")?gs.find(G=>G.nome===mapFit.slice(2)):null;
   let pts=fg?fg.m.map(geo):[ORIG,...v.map(geo)],b;
   if(mapFit==="fl")b=[-87.7,24.4,-79.9,31.1];
+  else if(mapFit==="rota"&&rota)b=limitesRota();
   else{b=[Math.min(...pts.map(p=>p.lon)),Math.min(...pts.map(p=>p.lat)),Math.max(...pts.map(p=>p.lon)),Math.max(...pts.map(p=>p.lat))];
     const mn=fg?.01:.03,cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2,hw=Math.max((b[2]-b[0])/2,mn),hh=Math.max((b[3]-b[1])/2,mn);b=[cx-hw,cy-hh,cx+hw,cy+hh]}
   return{v,gs,fg,b};
@@ -625,7 +675,10 @@ function drawLeaflet(el){
     g=n>1?{lat:g0.lat+Math.sin(n*2.1)*.0035*Math.ceil(n/6),lon:g0.lon+Math.cos(n*2.1)*.0035*Math.ceil(n/6)}:g0;
     L.marker([g.lat,g.lon],{icon:pinIcon(p,sel),title:p.nome,alt:p.nome,zIndexOffset:sel?1000:0,riseOnHover:true}).on("click",()=>pickPin(p.id)).addTo(cam)}
   if(minhaPos)L.marker([minhaPos.lat,minhaPos.lon],{icon:L.divIcon({className:"lme",iconSize:[24,24],iconAnchor:[12,12],html:"<span></span>"}),title:"Você está aqui",keyboard:false}).addTo(cam);
-  const key=mapFit+"|"+v.map(p=>p.id).join(",");
+  if(rota){const ll=rota.pts.map(q=>[q[1],q[0]]),tr=rota.st!=="ok";
+    L.polyline(ll,{color:"#fff",weight:9,opacity:.95,interactive:false,dashArray:tr?"1 12":null,lineCap:"round"}).addTo(cam);
+    L.polyline(ll,{color:"#6B256F",weight:5,opacity:.95,interactive:false,dashArray:tr?"8 9":null,lineCap:"round",lineJoin:"round"}).addTo(cam)}
+  const key=mapFit+"|"+(mapFit==="rota"&&rota?rota.id+rota.st:"")+"|"+v.map(p=>p.id).join(",");
   if(key!==lfitKey){lfitKey=key;lmap.fitBounds([[b[1],b[0]],[b[3],b[2]]],{padding:[36,36],maxZoom:16,animate:false})}
 }
 /* provedores de mapa gratuitos e sem chave; troca sozinho se um falhar */
@@ -667,15 +720,24 @@ function carregarMapaReal(){
 }
 addEventListener("online",()=>{if(!tilesOk)carregarMapaReal()});
 /* mapa desenhado no próprio app (offline e dentro do Claude); contorno e condados: US Census via us-atlas */
+/* dados reais do mapa desenhado: carregados uma vez, guardados pelo service worker */
+let mflCarregando=false;
+function carregarMapaFL(){if(mflCarregando)return;mflCarregando=true;const sc=document.createElement("script");sc.src="mapa-fl.js";sc.async=true;
+  sc.onload=()=>{try{const dec=e=>{const p=[];let x=0,y=0,a=1e9,b=1e9,c=-1e9,d=-1e9;for(let i=0;i<e.length;i+=2){x+=e[i];y+=e[i+1];const lo=x/1000,la=y/1000;p.push([lo,la]);if(lo<a)a=lo;if(lo>c)c=lo;if(la<b)b=la;if(la>d)d=la}return{p,bb:[a,b,c,d]}};
+    const tg=[[],[],[],[]];for(const[c,n,e]of TG){const f=dec(e);f.n=n;tg[c].push(f)}
+    window.__mfl={tg,urb:NE.URB.map(dec),parques:NE.PARQUES.map(([n,e])=>({n,f:dec(e),tipo:"p"})),lagos:NE.LAGOS.map(([n,e])=>({n,f:dec(e)})),agua:AGUA.map(([n,e])=>({n,f:dec(e)})),
+      rios:NE.RIOS.map(([n,e])=>({n,f:dec(e)})),trem:NE.TREM.map(dec),aero:NE.AERO,cidades:NE.CIDADES};redesenhar()}catch(e){}};
+  sc.onerror=()=>{mflCarregando=false};document.head.appendChild(sc)}
 function drawSvg(el){
   el.classList.add("svgmode");
   const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
   const v=visible().filter(geo);
   const{gs}=agrupar(v),fg=mapFit.startsWith("g:")?gs.find(G=>G.nome===mapFit.slice(2)):null;
-  const chave=mapFit+"|"+v.map(p=>p.id).join(",");
+  const chave=mapFit+"|"+(mapFit==="rota"&&rota?rota.id+rota.st:"")+"|"+v.map(p=>p.id).join(",");
   if(!svgB||chave!==svgKey){svgKey=chave;
     let pts=fg?fg.m.map(geo):[ORIG,...v.map(geo)],b;
     if(mapFit==="fl")b=[-87.7,24.4,-79.9,31.1];
+    else if(mapFit==="rota"&&rota)b=limitesRota();
     else{b=[Math.min(...pts.map(p=>p.lon)),Math.min(...pts.map(p=>p.lat)),Math.max(...pts.map(p=>p.lon)),Math.max(...pts.map(p=>p.lat))];
       const mn=fg?.07:.12,cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2,hw=Math.max((b[2]-b[0])/2,mn),hh=Math.max((b[3]-b[1])/2,mn);b=[cx-hw,cy-hh,cx+hw,cy+hh]}
     svgB=b}
@@ -686,20 +748,45 @@ function drawSvg(el){
   const X=lon=>ox+lon*k*sc,Y=lat=>oy-lat*sc;
   svgProj={k,sc,ox,oy};
   const path=rs=>rs.map(r=>"M"+r.map(([x,y])=>X(x).toFixed(1)+" "+Y(y).toFixed(1)).join("L")+"Z").join("");
-  let t=`<path d="${path(NB_SHAPE)}" fill="light-dark(#ebe6dc,#1c2026)" stroke="light-dark(#fff,#2a3038)" stroke-width="2"/><path d="${path(FL_SHAPE)}" fill="light-dark(#f7f4ee,#22272e)" stroke="light-dark(#fff,#2f353d)" stroke-width="2.5"/>`;
+  let t=`<path d="${path(FL_SHAPE)}" fill="none" stroke="light-dark(#b8ccd8,#1b2a35)" stroke-width="9" stroke-linejoin="round" opacity=".7"/><path d="${path(NB_SHAPE)}" fill="light-dark(#ebe6dc,#1c2026)" stroke="light-dark(#fff,#2a3038)" stroke-width="2"/><path d="${path(FL_SHAPE)}" fill="light-dark(#f7f4ee,#22272e)" stroke="light-dark(#fff,#2f353d)" stroke-width="2.5"/>`;
   const linha=ls=>ls.map(r=>"M"+r.map(([x,y])=>X(x).toFixed(1)+" "+Y(y).toFixed(1)).join("L")).join("");
   t+=`<path d="${linha(CONDADOS)}" fill="none" stroke="light-dark(#e4ded2,#2c323a)" stroke-width="1"/>`;
-  for(const[nome,zs]of RODOVIAS){const pts=zs.map(geoZip).filter(Boolean);if(pts.length<2)continue;const d="M"+pts.map(g=>X(g.lon).toFixed(1)+" "+Y(g.lat).toFixed(1)).join("L");
-    t+=`<path d="${d}" fill="none" stroke="light-dark(#ddd3c2,#4a4438)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="light-dark(#fbf8f2,#8d8574)" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/>`;
-    let bi=-1,bd=1e9;pts.forEach((g,i)=>{if(i===0||i===pts.length-1)return;const x=X(g.lon),y=Y(g.lat);if(x<30||x>W-30||y<20||y>H-20)return;const dd=Math.hypot(x-W/2,y-H/2);if(dd<bd){bd=dd;bi=i}});
-    if(bi<0){for(let i=0;i<pts.length-1;i++){const x=(X(pts[i].lon)+X(pts[i+1].lon))/2,y=(Y(pts[i].lat)+Y(pts[i+1].lat))/2;if(x>30&&x<W-30&&y>20&&y<H-20){bi=i+.5;break}}}
-    if(bi>=0){const i0=Math.floor(bi),i1=Math.ceil(bi),x=(X(pts[i0].lon)+X(pts[i1].lon))/2,y=(Y(pts[i0].lat)+Y(pts[i1].lat))/2;
-      t+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="${-nome.length*3.6-6}" y="-9" width="${nome.length*7.2+12}" height="18" rx="5" fill="${nome.startsWith("I-")?"#6f7f94":"#6f8a78"}" stroke="#fff" stroke-width="1.5"/><text x="0" y="4" text-anchor="middle" style="fill:#fff;stroke:none;font-weight:500;font-size:11px">${nome}</text></g>`}}
+  /* detalhes com dados reais (mapa-fl.js): áreas urbanas, parques, lagos, rios, trilhos, rodovias */
+  const dentro=(lo,la,m=0)=>{const x=X(lo),y=Y(la);return x>-m&&x<W+m&&y>-m&&y<H+m};
+  if(window.__mfl){const F=window.__mfl,span=b[3]-b[1],vis=f=>f.bb[2]>=b[0]-.05&&f.bb[0]<=b[2]+.05&&f.bb[3]>=b[1]-.05&&f.bb[1]<=b[3]+.05;
+    const dl=(pts,fechar)=>{let d="",lx=1e9,ly=1e9;for(let i=0;i<pts.length;i++){const x=X(pts[i][0]),y=Y(pts[i][1]);if(i&&i<pts.length-1&&Math.abs(x-lx)<.8&&Math.abs(y-ly)<.8)continue;d+=(d?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);lx=x;ly=y}return d+(fechar?"Z":"")};
+    const junta=(arr,fechar)=>arr.filter(vis).map(f=>dl(f.p,fechar)).join("");
+    t+=`<path d="${junta(F.urb,1)}" fill="light-dark(#ece7df,#262a30)"/>`;
+    t+=`<path d="${junta(F.parques.map(x=>x.f),1)}" fill="light-dark(#dde8d1,#1e2a22)" stroke="light-dark(#cbdbbb,#26352b)" stroke-width="1"/>`;
+    t+=`<path d="${junta([...F.lagos.map(x=>x.f),...F.agua.map(x=>x.f)],1)}" fill="light-dark(#c7d6df,#141b20)" stroke="light-dark(#b3c6d1,#1d2830)" stroke-width=".8"/>`;
+    t+=`<path d="${junta(F.rios.map(x=>x.f),0)}" fill="none" stroke="light-dark(#b3c6d1,#1d2830)" stroke-width="1.3"/>`;
+    if(span<4)t+=`<path d="${junta(F.trem,0)}" fill="none" stroke="light-dark(#c9c3b8,#3a3a3a)" stroke-width="1" stroke-dasharray="3 2"/>`;
+    const est=[[3,.9,1.4,"#ffffff","#e2dccf"],[2,2.2,2.4,"#fffdf7","#ddd4c3"],[1,3,2.8,"#fff8e6","#e0cfa6"],[0,8,4.2,"#ffeec2","#d9b96a"]];
+    for(const[c,maxSpan,w,cor,cas]of est){if(span>maxSpan)continue;const d=junta(F.tg[c],0);if(!d)continue;
+      t+=`<path d="${d}" fill="none" stroke="light-dark(${cas},#4a4438)" stroke-width="${(w+1.8).toFixed(1)}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="light-dark(${cor},#8d8574)" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`}
+    // placas das rodovias, perto do centro e sem se amontoar
+    const placas=[],cx0=W/2,cy0=H/2;
+    for(const c of [0,1])for(const f of F.tg[c]){if(!f.n||!vis(f))continue;const m=f.p[Math.floor(f.p.length/2)],x=X(m[0]),y=Y(m[1]);if(x<40||x>W-40||y<24||y>H-24)continue;placas.push({n:f.n,x,y,d:Math.hypot(x-cx0,y-cy0)})}
+    placas.sort((a,b)=>a.d-b.d);const usadas=F.cidades.filter(c=>c[3]<=(span>5?4:span>2?7:10)).map(c=>({x:X(c[1])+30,y:Y(c[2]),cid:1})),nomes={};
+    for(const q of placas){if((nomes[q.n]||0)>=(span<.6?2:1)||usadas.some(u=>u.cid?Math.abs(u.x-q.x)<62&&Math.abs(u.y-q.y)<20:Math.hypot(u.x-q.x,u.y-q.y)<70))continue;nomes[q.n]=(nomes[q.n]||0)+1;usadas.push(q);if(usadas.filter(u=>!u.cid).length>=(span<.6?10:span<3?7:4))break;
+      const azul=q.n.startsWith("I-"),tpk=q.n==="TPK";t+=`<g transform="translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})"><rect x="${-q.n.length*3.5-6}" y="-9" width="${q.n.length*7+12}" height="18" rx="${azul?5:9}" fill="${azul?"#4a6fa5":tpk?"#3f7d5a":q.n.startsWith("US-")?"#fff":"#fff"}" stroke="${azul||tpk?"#fff":"#6b6457"}" stroke-width="1.5"/><text x="0" y="4" text-anchor="middle" style="fill:${azul||tpk?"#fff":"#2b2925"};stroke:none;font-weight:600;font-size:10.5px">${q.n}</text></g>`}
+    // nomes de lagos e parques grandes
+    for(const x of [...F.lagos,...F.agua,...F.parques])if(x.n&&vis(x.f)){const bb=x.f.bb,larg=(bb[2]-bb[0])*k*sc;if(larg<x.n.length*6)continue;const lo=(bb[0]+bb[2])/2,la=(bb[1]+bb[3])/2;if(dentro(lo,la,-20))t+=`<text class="${x.tipo==="p"?"mverde":"magua"}" x="${X(lo).toFixed(1)}" y="${(Y(la)+3).toFixed(1)}" text-anchor="middle">${esc(x.n)}</text>`}
+    // aeroportos
+    if(span<3.5)for(const[cod,nm,lo,la]of F.aero)if(dentro(lo,la,-20)){const x=X(lo),y=Y(la);t+=`<g class="maero" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="8" fill="light-dark(#fff,#2a2e34)" stroke="light-dark(#c9c1b2,#4a4438)"/><path d="M0-5 1.2-1.2 5 .6V1.8L1.2.9.9 3.6 2.2 4.6V5.4L0 4.7-2.2 5.4V4.6L-.9 3.6-1.2.9-5 1.8V.6L-1.2-1.2Z" fill="var(--ink)"/>${span<1.5?`<text x="11" y="4">${esc(cod)}</text>`:""}</g>`}
+  }else carregarMapaFL();
+  for(const[nome,lo,la]of MARES)if(dentro(lo,la,-40))t+=`<text class="mmar" x="${X(lo).toFixed(1)}" y="${Y(la).toFixed(1)}" text-anchor="middle">${nome}</text>`;
   // regiões
   for(const G of gs){if(G.m.length<2)continue;const cs=G.m.map(geo),cx=cs.reduce((a,c)=>a+X(c.lon),0)/cs.length,cy=cs.reduce((a,c)=>a+Y(c.lat),0)/cs.length;
     const r=Math.max(...cs.map(c=>Math.hypot(X(c.lon)-cx,Y(c.lat)-cy)))+24;
     t+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${G.cor}" fill-opacity=".14" stroke="${G.cor}" stroke-opacity=".8" stroke-width="1.5" stroke-dasharray="4 5"/>`}
   const cidadesAt=t.length;
+  { const kmPx=sc/111,alvo=W*.22/kmPx,op=[1,2,5,10,20,50,100,200],km=op.reduce((a,c)=>c<=alvo?c:a,1),w=km*kmPx;
+    t+=`<g class="mescala" transform="translate(16 ${H-22})"><path d="M0 0H${w.toFixed(1)}M0 -5V0M${w.toFixed(1)} -5V0" fill="none" stroke="var(--ink)" stroke-width="1.5"/><text x="${(w/2).toFixed(1)}" y="-8" text-anchor="middle">${km} km</text></g>`;
+    t+=`<g class="mrosa" transform="translate(28 30)"><circle r="15" fill="light-dark(#fff,#22272e)" fill-opacity=".85"/><path d="M0 -11 3.5 0H-3.5Z" fill="var(--ink)"/><path d="M0 11 3.5 0H-3.5Z" fill="none" stroke="var(--ink)" stroke-width="1"/><text y="-17" text-anchor="middle">N</text></g>`; }
+  // rota até o lugar escolhido
+  if(rota){let d="",lx=1e9,ly=1e9;rota.pts.forEach((q,i)=>{const x=X(q[0]),y=Y(q[1]);if(i&&i<rota.pts.length-1&&Math.hypot(x-lx,y-ly)<1.2)return;d+=(d?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);lx=x;ly=y});
+    const tr=rota.st!=="ok";t+=`<path class="mrota" d="${d}" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"${tr?' stroke-dasharray="1 10"':""}/><path d="${d}" fill="none" stroke="#6B256F" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"${tr?' stroke-dasharray="7 8"':""}/>`}
   // partida
   const hx=X(ORIG.lon),hy=Y(ORIG.lat);
   t+=`<g transform="translate(${hx.toFixed(1)} ${hy.toFixed(1)})"><rect x="-14" y="-14" width="28" height="28" rx="9" fill="var(--solid)"/><path d="M-7 1 0-6 7 1V8H2.5V3.5h-5V8H-7z" fill="var(--onsolid)"/></g>`;
@@ -717,7 +804,8 @@ function drawSvg(el){
   }
   // cidades de referência (somem quando ficariam embaixo de um alfinete)
   let cid="";
-  for(const[n,z]of CIDADES){const g=geoZip(z);if(!g)continue;const x=X(g.lon),y=Y(g.lat);if(x<8||x>W-60||y<14||y>H-8)continue;
+  const spanC=svgB[3]-svgB[1],listaC=window.__mfl?window.__mfl.cidades.filter(c=>c[3]<=(spanC>5?4:spanC>2?7:10)).map(c=>[c[0],{lon:c[1],lat:c[2]}]):CIDADES.map(([n,z])=>[n,geoZip(z)]);
+  for(const[n,g]of listaC){if(!g)continue;const x=X(g.lon),y=Y(g.lat);if(x<8||x>W-60||y<14||y>H-8)continue;
     const w=n.length*6.6+8;if(pins.some(q=>q.x>x-16&&q.x<x+w+14&&Math.abs(q.y-y)<20)||Math.hypot(x-hx,y-hy)<24)continue;
     cid+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.2" fill="var(--mut)"/><text x="${(x+6).toFixed(1)}" y="${(y+4).toFixed(1)}">${esc(n)}</text>`}
   t=t.slice(0,cidadesAt)+cid+t.slice(cidadesAt);
@@ -772,7 +860,7 @@ function botaoMapa(z,btn){
   }
 }
 const mapRO=new ResizeObserver(()=>{if(lmap)lmap.invalidateSize();else drawMap()});
-function pickPin(id){mapSel=mapSel===id?null:id;render()}
+function pickPin(id){mapSel=mapSel===id?null:id;if(mapSel)tracarRota(mapSel);else render()}
 let view="grupos";try{{const v=localStorage.getItem("lugares-vista");view=v==="lista"||v==="mapa"?v:"grupos"}}catch(e){}
 
 /* ---------- busca de endereços (como no app de compras): Photon enquanto digita, Nominatim de reserva ---------- */
@@ -886,13 +974,16 @@ function render(){queueMicrotask(drawDet);
     const sem=v.filter(p=>!geo(p)).length;
     const gsM=agrupar(v).gs,gnames=gsM.map(G=>G.nome),gcor=Object.fromEntries(gsM.map(G=>[G.nome,G.cor]));
     if(mapFit.startsWith("g:")&&!gnames.includes(mapFit.slice(2)))mapFit="lugares";
-    const fits=[["lugares","Todos os lugares"],...gnames.map(n=>["g:"+n,n]),["fl","Flórida inteira"]];
+    if(rota&&!v.some(p=>p.id===rota.id))rota=null;if(mapFit==="rota"&&!rota)mapFit="lugares";
+    const fits=[...(rota?[["rota","Rota"]]:[]),["lugares","Todos os lugares"],...gnames.map(n=>["g:"+n,n]),["fl","Flórida inteira"]];
     if(!$("map")){$("list").innerHTML=`<div id="mapTop"></div><div class="mapwrap"><div class="map" id="map" aria-label="Mapa com a partida e os lugares. Arraste para mover e use os botões para aproximar ou afastar."></div>
       <div class="mapctl"><button type="button" data-z="in" aria-label="Aproximar">+</button><button type="button" data-z="out" aria-label="Afastar">−</button><button type="button" data-z="fit" aria-label="Ajustar aos lugares" title="Ajustar aos lugares"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>${window.claude?"":`<button type="button" data-z="prov" aria-label="Trocar o mapa de fundo" title="Trocar mapa"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10 2 2 6l8 4 8-4zM2 10l8 4 8-4M2 14l8 4 8-4"/></svg></button>`}${window.claude||!("geolocation"in navigator)?"":`<button type="button" data-z="eu" aria-label="Mostrar onde estou" title="Onde estou"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="4"/><path d="M10 1v3M10 16v3M1 10h3M16 10h3"/></svg></button>`}</div></div><div id="mapBottom"></div>`;mapRO.disconnect();mapRO.observe($("map"));ligarGestos($("map"))}
     $("mapTop").innerHTML=`<div class="mapbar">${fits.map(([k,l])=>`<button type="button" class="pill" data-fit="${esc(k)}" aria-pressed="${mapFit===k}"${gcor[l]&&k.startsWith("g:")?` style="--c:${gcor[l]}"`:""}>${gcor[l]&&k.startsWith("g:")?"<i></i>":""}${esc(l)}</button>`).join("")}</div>
       ${sem?`<p class="mapnote">${sem} ${sem===1?"lugar sem ZIP não aparece":"lugares sem ZIP não aparecem"} no mapa.</p>`:""}`;
     queueMicrotask(mostrarProvedor);
-    $("mapBottom").innerHTML=mapSel&&v.some(p=>p.id===mapSel)?`<div class="mapsel">${card(v.find(p=>p.id===mapSel))}</div>`:`<p class="maphint">Toque num alfinete para ver o lugar.${tilesOk?"":" Com internet, no app do GitHub, o mapa mostra ruas e bairros."}</p>`;
+    const rp=rota&&places.find(x=>x.id===rota.id);
+    const infoRota=rp?`<div class="mrinfo" role="status"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="15" r="2"/><circle cx="15" cy="5" r="2"/><path d="M7 15h5a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h5"/></svg><span>${rota.st==="load"?`Traçando rota até <b>${esc(rp.nome)}</b>…`:rota.st==="ok"?`<b>${fmtKm(rota.km).replace("≈ ","")} · ${fmtMin(rota.min)}</b> de carro até ${esc(rp.nome)}`:`Sem internet: ${fmtKm(rota.km)} em linha reta até ${esc(rp.nome)}`}</span><button type="button" data-a="limpaRota">Limpar</button></div>`:"";
+    $("mapBottom").innerHTML=infoRota+(mapSel&&v.some(p=>p.id===mapSel)?`<div class="mapsel">${card(v.find(p=>p.id===mapSel))}</div>`:`<p class="maphint">Toque num alfinete para ver o lugar.${tilesOk?"":" Com internet, no app do GitHub, o mapa mostra ruas e bairros."}</p>`);
     drawMap();
   }
   else $("list").innerHTML=`<div class="cards">${v.map(card).join("")}</div>`;
@@ -903,44 +994,86 @@ function render(){queueMicrotask(drawDet);
 /* ---------- lojas de cada lugar ---------- */
 const abertas=new Set(),perto={},exp=new Set();
 const TIPOS={clothes:"Roupas",shoes:"Calçados",mall:"Shopping",department_store:"Loja de departamentos",supermarket:"Mercado",convenience:"Conveniência",electronics:"Eletrônicos",mobile_phone:"Celulares",computer:"Informática",cosmetics:"Cosméticos",beauty:"Beleza",perfumery:"Perfumaria",toys:"Brinquedos",sports:"Esportes",outdoor:"Aventura",jewelry:"Joias",watches:"Relógios",bag:"Bolsas",gift:"Presentes",fashion_accessories:"Acessórios",books:"Livraria",variety_store:"Variedades",chemist:"Farmácia",pharmacy:"Farmácia",optician:"Ótica",furniture:"Móveis",houseware:"Casa",video_games:"Games",baby_goods:"Bebê",candy:"Doces",chocolate:"Chocolates",wine:"Vinhos",alcohol:"Bebidas",art:"Arte",music:"Música",pet:"Pet shop"};
+/* grupos para filtrar as lojas encontradas */
+const GRUPO={clothes:"Roupas",fashion:"Roupas",boutique:"Roupas",shoes:"Calçados",jewelry:"Acessórios",watches:"Acessórios",bag:"Acessórios",fashion_accessories:"Acessórios",
+  cosmetics:"Beleza",beauty:"Beleza",perfumery:"Beleza",chemist:"Beleza",electronics:"Eletrônicos",mobile_phone:"Eletrônicos",computer:"Eletrônicos",video_games:"Eletrônicos",
+  toys:"Crianças",baby_goods:"Crianças",sports:"Esportes",outdoor:"Esportes",supermarket:"Mercado",convenience:"Mercado",department_store:"Departamento",mall:"Departamento",
+  cafe:"Comer",restaurant:"Comer",fast_food:"Comer",ice_cream:"Comer",candy:"Comer",chocolate:"Comer",confectionery:"Comer",bakery:"Comer"};
+const TIPOS2={cafe:"Café",restaurant:"Restaurante",fast_food:"Lanchonete",ice_cream:"Sorvete",confectionery:"Doces",bakery:"Padaria",boutique:"Roupas",fashion:"Roupas"};
+const RAIOS=[[500,"500 m"],[1500,"1,5 km"],[4000,"4 km"]];
+const OVERPASS=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
+const PCACHE="lugares-lojas-perto-v1";
+const pcLer=()=>{try{return JSON.parse(localStorage.getItem(PCACHE)||"{}")}catch(e){return{}}};
+function pcSalvar(id,v){try{const c=pcLer();c[id]=v;const ks=Object.keys(c).sort((x,y)=>c[y].em-c[x].em);ks.slice(30).forEach(k=>delete c[k]);localStorage.setItem(PCACHE,JSON.stringify(c))}catch(e){}}
+function haQuanto(t){const m=Math.round((Date.now()-t)/60000);return m<2?"agora":m<60?`há ${m} min`:m<1440?`há ${Math.round(m/60)} h`:`há ${Math.round(m/1440)} dia${m>=2880?"s":""}`}
+const fmtM=m=>m<1000?Math.max(10,Math.round(m/10)*10)+" m":(m/1000).toFixed(1).replace(".",",")+" km";
+function mapsLoja(x){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(x.n+" "+x.la.toFixed(5)+","+x.lo.toFixed(5))}
 function painelLojas(p){
-  const L=p.lojas||[],id=esc(p.id),P=perto[p.id],nomes=new Set(L.map(l=>l.n.toLowerCase()));
+  const L=p.lojas||[],id=esc(p.id),nomes=new Set(L.map(l=>l.n.toLowerCase()));
+  if(!perto[p.id]){const c=pcLer()[p.id];if(c)perto[p.id]={st:"ok",...c,f:"",g:""}}
+  const P=perto[p.id];
   const lista=L.length?`<ul>${L.map((l,i)=>`<li class="${l.v?"ok":""}">${canWrite?`<button type="button" class="lchk" data-a="lv" data-id="${id}" data-i="${i}" aria-pressed="${!!l.v}" aria-label="${l.v?"Desmarcar":"Marcar como visitada"}: ${esc(l.n)}">${l.v?CHECK:""}</button>`:""}<span>${esc(l.n)}</span>${l.t?`<small>${esc(l.t)}</small>`:""}${canWrite?`<button type="button" class="lx" data-a="ldel" data-id="${id}" data-i="${i}" aria-label="Tirar ${esc(l.n)}">×</button>`:""}</li>`).join("")}</ul>`:`<p class="lmsg">Nenhuma loja na lista ainda.</p>`;
+  const raioSel=P?.raio||500;
+  const raios=`<div class="lraios" role="group" aria-label="Distância da busca">${RAIOS.map(([r,t])=>`<button type="button" class="lraio" data-a="praio" data-id="${id}" data-r="${r}" aria-pressed="${raioSel===r}">${t}</button>`).join("")}</div>`;
   let pertoHtml="";
-  if(!P)pertoHtml=`<button type="button" class="lperto" data-a="perto" data-id="${id}">Ver lojas por perto</button>`;
-  else if(P.st==="load")pertoHtml=`<p class="lmsg">Procurando lojas num raio de 600 m…</p>`;
-  else if(P.st==="err")pertoHtml=`<p class="lmsg">${esc(P.msg)}</p>${P.retry?`<button type="button" class="lperto" data-a="perto" data-id="${id}">Tentar de novo</button>`:""}`;
-  else pertoHtml=P.list.length?`<ul>${P.list.map((x,i)=>`<li><span>${esc(x.n)}</span><small>${esc([x.t,x.m<1000?Math.round(x.m/10)*10+" m":(x.m/1000).toFixed(1)+" km"].filter(Boolean).join(" · "))}</small>${nomes.has(x.n.toLowerCase())?`<small>✓ na lista</small>`:canWrite?`<button type="button" class="lplus" data-a="padd" data-id="${id}" data-i="${i}">+ Adicionar</button>`:""}</li>`).join("")}</ul>`:`<p class="lmsg">Nenhuma loja encontrada num raio de 600 m.</p>`;
+  if(!P)pertoHtml=`${raios}<button type="button" class="lperto" data-a="perto" data-id="${id}">Procurar lojas por perto</button>`;
+  else if(P.st==="load")pertoHtml=`${raios}<p class="lmsg" role="status">Procurando lojas${P.shop?" no shopping e":""} num raio de ${fmtM(P.raio||500)}…</p>`;
+  else if(P.st==="err")pertoHtml=`${raios}<p class="lmsg">${esc(P.msg)}</p>${P.retry?`<button type="button" class="lperto" data-a="perto" data-id="${id}">Tentar de novo</button>`:""}`;
+  else{
+    const gs=[...new Set(P.list.map(x=>x.g).filter(Boolean))].sort((x,y)=>P.list.filter(z=>z.g===y).length-P.list.filter(z=>z.g===x).length);
+    const f=(P.f||"").toLowerCase(),v=P.list.filter(x=>(!P.g||x.g===P.g)&&(!f||(x.n+" "+x.t).toLowerCase().includes(f)));
+    pertoHtml=`${raios}
+      <p class="lmsg">${P.list.length} ${P.list.length===1?"lugar encontrado":"lugares encontrados"}${P.shop?` em <b>${esc(P.shop)}</b> e arredores`:` num raio de ${fmtM(P.raio)}`} · atualizado ${haQuanto(P.em)} · <button type="button" class="linkbtn" data-a="perto" data-id="${id}">Atualizar</button></p>
+      ${P.list.length>6?`<input class="lfiltro" data-id="${id}" value="${esc(P.f||"")}" placeholder="Filtrar por nome ou tipo" aria-label="Filtrar lojas encontradas">`:""}
+      ${gs.length>1?`<div class="lgrupos">${["",...gs].map(g=>`<button type="button" class="lraio" data-a="pgrupo" data-id="${id}" data-g="${esc(g)}" aria-pressed="${(P.g||"")===g}">${g?esc(g):"Todas"}</button>`).join("")}</div>`:""}
+      ${v.length?`<ul class="lperto-lista">${v.slice(0,60).map(x=>{const i=P.list.indexOf(x);return `<li><span>${esc(x.n)}<small>${esc([x.t,fmtM(x.m),x.dentro?"no shopping":""].filter(Boolean).join(" · "))}</small></span><a class="lmaps" href="${mapsLoja(x)}" target="_blank" rel="noopener" aria-label="Abrir ${esc(x.n)} no mapa">Mapa</a>${nomes.has(x.n.toLowerCase())?`<small class="naLista">✓ na lista</small>`:canWrite?`<button type="button" class="lplus" data-a="padd" data-id="${id}" data-i="${i}" aria-label="Adicionar ${esc(x.n)} à lista">+</button>`:""}</li>`}).join("")}</ul>`:`<p class="lmsg">Nenhuma loja com esse filtro.</p>`}`;
+  }
   return `<div class="lojas">
     <h4>Lojas a visitar</h4>${lista}
     ${canWrite?`<form class="ladd" data-id="${id}"><input maxlength="80" placeholder="Nome da loja" aria-label="Nome da loja para ${esc(p.nome)}"><button type="submit">Adicionar</button></form>`:""}
     <h4>Lojas por perto</h4>${pertoHtml}
   </div>`;
 }
-async function buscarPerto(p){
-  if(!(Number.isFinite(p.lat)&&Number.isFinite(p.lon))){perto[p.id]={st:"err",msg:"Para ver lojas por perto, toque em Editar e escolha o endereço pela busca. Assim o app salva a localização exata."};render();return}
-  if(!navigator.onLine){perto[p.id]={st:"err",msg:"Sem internet. Tente de novo quando se conectar.",retry:true};render();return}
-  perto[p.id]={st:"load"};render();
-  const q=`[out:json][timeout:20];nwr(around:600,${p.lat},${p.lon})[shop][name];out center 80;`;
-  let els=null;
-  for(const u of["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"]){
-    try{const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q)});if(!r.ok)continue;els=(await r.json()).elements;break}catch(e){}
+async function consultaOverpass(q){
+  for(const u of OVERPASS){
+    const ac=new AbortController(),t=setTimeout(()=>ac.abort(),15000);
+    try{const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q),signal:ac.signal});
+      if(!r.ok)continue;const j=JSON.parse(await r.text());if(Array.isArray(j.elements))return j.elements}catch(e){}finally{clearTimeout(t)}
   }
-  if(!els){perto[p.id]={st:"err",msg:window.claude?"A busca de lojas não funciona dentro do Claude. Use o app pelo link do GitHub.":"A busca de lojas não respondeu. Tente de novo em instantes.",retry:true};render();return}
+  return null;
+}
+async function buscarPerto(p,raio){
+  raio=raio||perto[p.id]?.raio||500;
+  if(!(Number.isFinite(p.lat)&&Number.isFinite(p.lon))){perto[p.id]={st:"err",raio,msg:"Para ver lojas por perto, toque em Editar e escolha o endereço pela busca. Assim o app salva a localização exata."};render();return}
+  if(!navigator.onLine){perto[p.id]={st:"err",raio,msg:"Sem internet. Tente de novo quando se conectar.",retry:true};render();return}
+  perto[p.id]={st:"load",raio};render();
+  const ll=`${p.lat},${p.lon}`,ar=`(around:${raio},${ll})`;
+  /* lojas do shopping/outlet onde o lugar fica + lojas e lugares para comer no raio escolhido */
+  const q=`[out:json][timeout:25];is_in(${ll})->.a;(area.a[shop=mall];area.a[landuse=retail][name];)->.m;.m out tags;
+(nwr(area.m)[shop][name];nwr${ar}[shop][name];nwr${ar}[shop][brand];nwr${ar}[amenity~"^(cafe|restaurant|fast_food|ice_cream)$"][name];)->.r;.r out center tags 400;`;
+  const els=await consultaOverpass(q);
+  if(!els){perto[p.id]={st:"err",raio,msg:window.claude?"A busca de lojas não funciona dentro do Claude. Use o app pelo link do GitHub.":"Os servidores de mapa não responderam. Tente de novo em instantes.",retry:true};render();return}
+  const areas=els.filter(e=>e.type==="area"),shop=(areas.find(e=>e.tags?.shop==="mall")||areas[0])?.tags?.name||"";
   const vistos=new Set(),list=[];
-  for(const e of els){const n=(e.tags?.name||"").trim(),la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;if(!n||!Number.isFinite(la)||vistos.has(n.toLowerCase()))continue;vistos.add(n.toLowerCase());
-    list.push({n:n.slice(0,80),t:TIPOS[e.tags.shop]||"",m:kmEntre(p,{lat:la,lon:lo})*1000})}
+  for(const e of els){if(e.type==="area")continue;const tg=e.tags||{},n=(tg.name||tg.brand||"").trim(),la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;
+    if(!n||!Number.isFinite(la)||!Number.isFinite(lo))continue;const k=n.toLowerCase();if(vistos.has(k))continue;vistos.add(k);
+    const tipo=tg.shop||tg.amenity||"",m=kmEntre(p,{lat:la,lon:lo})*1000;
+    list.push({n:n.slice(0,80),t:TIPOS[tipo]||TIPOS2[tipo]||"",g:GRUPO[tipo]||"Outras",m,la,lo,dentro:!!shop&&m>raio})}
   list.sort((a,b)=>a.m-b.m);
-  perto[p.id]={st:"ok",list:list.slice(0,40)};render();
+  const r={list:list.slice(0,150),raio,shop,em:Date.now()};
+  perto[p.id]={st:"ok",...r,f:"",g:""};pcSalvar(p.id,r);render();
 }
 async function salvarLojas(p,lojas){await store.put({...p,lojas})}
-$("list").addEventListener("submit",async e=>{
+const enviarLoja=async e=>{
   const fm=e.target.closest(".ladd");if(!fm)return;e.preventDefault();
   const p=places.find(x=>x.id===fm.dataset.id),inp=fm.querySelector("input"),n=inp.value.trim().slice(0,80);if(!p||!n)return;
   if((p.lojas||[]).some(l=>l.n.toLowerCase()===n.toLowerCase())){inp.value="";return}
   await salvarLojas(p,[...(p.lojas||[]),{n,v:false}]);
   setTimeout(()=>{const ni=document.querySelector(`.ladd[data-id="${CSS.escape(p.id)}"] input`);if(ni)ni.focus()},30);
-});
+};
+$("list").addEventListener("submit",enviarLoja);$("det").addEventListener("submit",enviarLoja);
+const filtrarLojas=e=>{const el=e.target.closest(".lfiltro");if(!el||!perto[el.dataset.id])return;perto[el.dataset.id].f=el.value;const pos=el.selectionStart;render();queueMicrotask(()=>{const n=document.querySelector(`.lfiltro[data-id="${CSS.escape(el.dataset.id)}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}})};
+$("list").addEventListener("input",filtrarLojas);$("det").addEventListener("input",filtrarLojas);
 
 function card(p,cheio){cheio=cheio===true;const c=catOf(p),k=keyOf(c),d=distOf(p);return `
     <article class="cardp${p.visitado?" done":""}${cheio?" aberto":""}">
@@ -958,6 +1091,7 @@ function card(p,cheio){cheio=cheio===true;const c=catOf(p),k=keyOf(c),d=distOf(p
       <div class="cacts">
         <a class="go" href="${mapsUrl(p)}" target="_blank" rel="noopener">Rota</a>
         <a href="${wazeUrl(p)}" target="_blank" rel="noopener">Waze</a>
+        ${geo(p)&&!(view==="mapa"&&mapSel===p.id&&!cheio)?`<button type="button" data-a="verRota" data-id="${esc(p.id)}">Ver no mapa</button>`:""}
         <button type="button" class="lbtn" data-a="lojas" data-id="${esc(p.id)}" aria-expanded="${abertas.has(p.id)}">Lojas${(p.lojas||[]).length?` · ${(p.lojas||[]).filter(l=>l.v).length}/${p.lojas.length}`:""}</button>
         ${canWrite?`<span class="sp"></span><button type="button" class="x ic" data-a="edit" data-id="${esc(p.id)}" aria-label="Editar ${esc(p.nome)}" title="Editar"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16h3l9-9-3-3-9 9z"/><path d="m11.5 5.5 3 3"/></svg></button><button type="button" class="x ic" data-a="del" data-id="${esc(p.id)}" aria-label="Apagar ${esc(p.nome)}" title="Apagar"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11"/></svg></button>`:""}
       </div>
@@ -976,12 +1110,16 @@ const acaoCard=async e=>{
     if(a==="vis"&&p)await store.put({...p,visitado:!p.visitado});
     if(a==="abre"){abrirDet(id);return}
     if(a==="fechaDet"){fecharDet();return}
+    if(a==="verRota"&&p){fecharDet(true);view="mapa";try{localStorage.setItem("lugares-vista","mapa")}catch(_){}mapSel=id;mapFit="rota";tracarRota(id);setTimeout(()=>$("map")?.scrollIntoView({block:"start",behavior:"smooth"}),60);return}
+    if(a==="limpaRota"){rota=null;if(mapFit==="rota")mapFit="lugares";render();return}
     if(a==="lojas"){abertas.has(id)?abertas.delete(id):abertas.add(id);render()}
     if(a==="perto"&&p)buscarPerto(p);
+    if(a==="praio"&&p)buscarPerto(p,+b.dataset.r);
+    if(a==="pgrupo"&&perto[id]){perto[id].g=b.dataset.g;render()}
     const i=+b.dataset.i,L=p?.lojas||[];
     if(a==="lv"&&L[i])await salvarLojas(p,L.map((l,j)=>j===i?{...l,v:!l.v}:l));
     if(a==="ldel"&&L[i])await salvarLojas(p,L.filter((_,j)=>j!==i));
-    if(a==="padd"&&perto[id]?.list?.[i]){const x=perto[id].list[i];if(!L.some(l=>l.n.toLowerCase()===x.n.toLowerCase()))await salvarLojas(p,[...L,{n:x.n,t:x.t,v:false}])}
+    if(a==="padd"&&perto[id]?.list?.[i]){const x=perto[id].list[i];if(!L.some(l=>l.n.toLowerCase()===x.n.toLowerCase()))await salvarLojas(p,[...L,{n:x.n,t:x.t||x.g||"",v:false}])}
     if(a==="edit"){fecharDet(true);edit(id)}
     if(a==="del"){confirmDel=id;render()}
     if(a==="no"){confirmDel=null;render()}
