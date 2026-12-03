@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<title>Ideias</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#f6efe3">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ideias">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,800&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Gochi+Hand&display=swap" rel="stylesheet">
+<style>
+/* Ideias — caderno de ideias por voz, em Klein Blue.
+   Creme + Klein Blue, ilustrações em traço à mão: cachorro, croissant, milkshake.
+   Grade de 4px. Pílulas contornadas. Horas em mono, sempre na mesma coluna.
+   Assinatura: o cachorro espiando por cima da faixa azul do topo. */
+:root{color-scheme:light;
+--klein:#002fa7;
+--bg:light-dark(#f6efe3,#081236);--panel:light-dark(#fffdf8,#0f1d52);--field:light-dark(#efe5d3,#182a6b);
+--ink:light-dark(#0d1b4c,#f6efe3);--mut:light-dark(#5d6688,#a9b3d6);--faint:light-dark(#b9b5c8,#3c4b85);
+--k:light-dark(#002fa7,#a8b9ff);--sombra:0 1px 1px rgb(13 27 76/.04),0 8px 24px -12px rgb(13 27 76/.22);--line:light-dark(#002fa7,#5f78d8);--rule:light-dark(#e7dcc8,#223574);
+--cream:#f6efe3;--rec:#e5484d;--mark:light-dark(#ffe28a,#4a3f00);
+--disp:"Bricolage Grotesque",system-ui,sans-serif;--sans:Geist,system-ui,-apple-system,sans-serif;
+--mono:"Geist Mono",ui-monospace,monospace;--mao:"Gochi Hand",cursive;
+--x:16px;--col:48px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:400 16px/24px var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--k);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 12px) max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px))}
+.doodle{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.doodle .f{fill:currentColor;stroke:none}
+
+/* Faixa do topo */
+.hero{--cao:clamp(92px,30vw,124px);position:relative;background:var(--klein);color:var(--cream);border-radius:28px;padding:24px calc(var(--cao) + 12px) 20px 20px;margin-bottom:20px;overflow:hidden;min-height:calc(var(--cao) * 1.22 + 8px)}
+.hero h1{margin:0;font:800 clamp(46px,15vw,64px)/.86 var(--disp);font-stretch:78%;letter-spacing:-.02em;text-transform:uppercase}
+.hero .mao{display:block;margin-top:8px;font:400 19px/24px var(--mao);opacity:.92}
+.total{display:inline-flex;max-width:100%;align-items:baseline;gap:6px;margin-top:16px;padding:6px 12px 5px;border-radius:999px;background:var(--cream);color:var(--klein);font:500 13px/16px var(--sans);white-space:nowrap;transform:rotate(-4deg);box-shadow:0 2px 0 rgb(0 0 0/.15)}
+.total b{font:800 18px/16px var(--disp);font-stretch:80%}
+.cao{position:absolute;right:6px;bottom:0;width:var(--cao);color:var(--cream);--fundo:var(--klein)}
+
+/* Busca e filtros */
+.busca{position:relative;margin:0 0 12px}
+.busca svg{position:absolute;left:16px;top:12px;color:var(--k);pointer-events:none}
+#busca{display:block;width:100%;height:44px;border:0;border-radius:999px;background:var(--panel);padding:0 16px 0 44px;font-size:16px;-webkit-appearance:none;appearance:none;box-shadow:var(--sombra)}
+#busca::placeholder{color:var(--mut)}
+#busca:focus{outline:none;box-shadow:inset 0 0 0 2.5px var(--k)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -12px 20px;padding:4px 12px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}
+.chips::after{content:"";flex:0 0 24px}
+.chip::before{content:"";position:absolute;inset:-4px 0}
+.chips::-webkit-scrollbar{display:none}
+.chip{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--field);color:var(--k);font:500 14px/1 var(--sans);white-space:nowrap}
+.chip .n{font:400 12px/1 var(--mono);opacity:.6}
+.chip[aria-pressed=true]{background:var(--klein);color:#fff;box-shadow:none}
+.sq{width:8px;height:8px;border-radius:50%;background:var(--c,var(--faint));flex:0 0 8px}
+.chip[aria-pressed=true] .sq{box-shadow:0 0 0 1.5px #fff}
+
+/* Lista */
+.dia{margin-bottom:24px}
+.dia h2{display:flex;justify-content:space-between;margin:0 20px 10px;font:500 12px/16px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--k)}
+.painel{list-style:none;margin:0;padding:0;background:var(--panel);border-radius:24px;box-shadow:var(--sombra);overflow:hidden}
+.ideia{display:grid;grid-template-columns:var(--col) 1fr;align-items:baseline;column-gap:12px;padding:14px 20px;border:0;width:100%;text-align:left;background:none;position:relative}
+.painel li+li .ideia::before{content:"";position:absolute;top:0;left:calc(20px + var(--col) + 12px);right:20px;border-top:1.5px dashed var(--rule)}
+.ideia:active{background:var(--field)}
+.ideia time{font:400 13px/24px var(--mono);color:var(--mut);font-variant-numeric:tabular-nums}
+.texto{margin:0;font:400 17px/24px var(--sans);letter-spacing:-.005em;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;line-clamp:5;overflow:hidden}
+.meta{grid-column:2;justify-self:start;display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:3px 10px 3px 8px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);font:500 12px/16px var(--sans);color:var(--ink)}
+.meta .sq{width:6px;height:6px;flex-basis:6px}
+.meta em{font:400 11px/16px var(--mono);font-style:normal;color:#4a5272}
+.ideia.nova time{color:var(--k);font-weight:500}
+.ideia.nova::after{content:"";position:absolute;left:8px;top:23px;width:6px;height:6px;border-radius:50%;background:var(--k)}
+mark{background:var(--mark);color:inherit;border-radius:3px}
+.vazio{background:var(--panel);border-radius:24px;box-shadow:var(--sombra);padding:24px 20px}
+.vazio b{display:block;font:800 26px/1 var(--disp);font-stretch:80%;text-transform:uppercase;color:var(--k)}
+.vazio p{margin:8px 0 0;color:var(--mut);font-size:15px;line-height:20px}
+.vazio .prateleira{display:block;width:100%;max-width:340px;margin:0 auto 24px;color:var(--k)}
+
+/* Ajustes */
+.ajustes{margin-top:40px}
+.ajustes .painel button,.ajustes .painel label{display:flex;justify-content:space-between;align-items:center;width:100%;height:52px;padding:0 20px;border:0;background:none;font:500 16px/1 var(--sans);color:var(--k);position:relative;cursor:pointer}
+.ajustes .painel>*+*::before{content:"";position:absolute;top:0;left:20px;right:20px;border-top:1.5px dashed var(--rule)}
+.ajustes .painel span{font:400 13px/1 var(--mono);color:var(--mut)}
+.fim{margin:32px 20px 0}
+.nota{margin:0;font-size:13px;line-height:20px;color:var(--mut)}
+.nota .mao{display:block;font:400 18px/22px var(--mao);color:var(--k);margin-bottom:4px}
+.nota code{font:400 12px var(--mono)}
+.fim .prateleira{display:block;width:100%;max-width:340px;margin:0 auto 20px;color:var(--k)}
+
+/* Botões fixos */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:16px max(12px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));background:linear-gradient(to bottom,transparent,var(--bg) 32px);pointer-events:none}
+.dock div{max-width:616px;margin:0 auto;display:grid;grid-template-columns:56px 1fr;gap:8px}
+.dock button{pointer-events:auto;height:56px;border:0;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px}
+#escrever{background:var(--panel);color:var(--k);box-shadow:inset 0 0 0 1.5px var(--line)}
+#gravar{background:var(--klein);color:#fff;font:700 17px/1 var(--sans);box-shadow:0 8px 20px rgb(0 47 167/.28)}
+.dock button:active{transform:scale(.98)}
+
+/* Folha */
+#sheet{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgb(8 18 54/.4);animation:fundo .2s}
+@keyframes fundo{from{background:transparent}}
+.folha{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:var(--panel);border-radius:28px 28px 0 0;padding:24px max(20px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));animation:sobe .26s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:700px){#sheet{align-items:center}.folha{border-radius:28px}}
+@keyframes sobe{from{transform:translateY(32px);opacity:0}}
+.topo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.topo h3{margin:0;font:800 30px/1 var(--disp);font-stretch:80%;text-transform:uppercase;color:var(--k);display:flex;align-items:center;gap:10px}
+.topo .mono{font:400 13px/28px var(--mono);color:var(--mut);font-variant-numeric:tabular-nums}
+.ponto{width:10px;height:10px;border-radius:50%;background:var(--rec);animation:pisca 1.2s ease-in-out infinite}
+@keyframes pisca{50%{opacity:.25}}
+.ouvindo{display:flex;align-items:center;gap:12px}
+.ouvindo svg{width:60px;color:var(--k);--fundo:var(--panel)}
+#ao-vivo{margin:0 0 24px;font:500 24px/32px var(--sans);letter-spacing:-.02em;min-height:96px;overflow-wrap:anywhere}
+#ao-vivo .parcial{color:var(--mut)}
+#ao-vivo:empty::before{content:"Pode falar.";color:var(--faint)}
+/* Régua: 60 marcas = 1 minuto */
+.regua{display:flex;justify-content:space-between;align-items:flex-end;height:24px;margin-bottom:4px}
+.regua i{width:1.5px;height:8px;border-radius:1px;background:var(--rule);transition:background .2s}
+.regua i:nth-child(5n+1){height:14px}
+.regua i:nth-child(10n+1){height:24px}
+.regua i.on{background:var(--k)}
+.regua-n{display:flex;justify-content:space-between;font:400 10px/16px var(--mono);color:var(--mut);margin-bottom:24px}
+.rotulo{display:block;margin:20px 0 8px;font:500 12px/16px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--k)}
+#editor{display:block;width:100%;min-height:128px;border:0;border-radius:20px;background:var(--field);padding:14px 16px;font:400 17px/24px var(--sans);resize:vertical}
+#editor:focus{outline:none;box-shadow:inset 0 0 0 2px var(--k)}
+.dica{margin:8px 4px 0;font:400 17px/22px var(--mao);color:var(--k)}
+.escolha{display:flex;flex-wrap:wrap;gap:8px;max-height:min(30vh,200px);overflow:auto;padding:2px}
+.escolha .mais{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--k)}
+.escolha input{height:36px;width:144px;border:0;border-radius:999px;background:var(--field);padding:0 14px;font-size:16px;box-shadow:inset 0 0 0 2px var(--k)}
+.escolha input:focus{outline:none}
+.botoes{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:24px;position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));padding:12px 0 calc(20px + env(safe-area-inset-bottom,0px));margin-bottom:calc(-20px - env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,transparent,var(--panel) 12px)}
+.botoes button{height:52px;border:0;border-radius:999px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--k);font:600 16px/1 var(--sans)}
+.botoes .principal{background:var(--klein);color:#fff;box-shadow:none}
+.botoes .perigo{background:var(--rec);color:#fff;box-shadow:none}
+.pergunta{grid-column:1/-1;margin:0;font-size:15px;line-height:20px}
+/* Gerenciar categorias */
+.lista-cats{list-style:none;margin:0;padding:0;border-radius:20px;background:var(--field);overflow:hidden}
+.lista-cats li{display:flex;align-items:center;gap:12px;height:48px;padding:0 4px 0 16px;position:relative}
+.lista-cats li+li::before{content:"";position:absolute;top:0;left:36px;right:12px;border-top:1.5px dashed var(--rule)}
+.lista-cats input{flex:1;height:40px;border:0;background:none;font-size:16px;padding:0}
+.lista-cats input:focus{outline:none}
+.lista-cats .n{font:400 12px var(--mono);color:var(--mut)}
+.lista-cats button{width:40px;height:40px;border:0;border-radius:999px;background:none;color:var(--mut);font-size:20px;line-height:1}
+.nova-cat{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
+.nova-cat input{height:44px;border:0;border-radius:999px;background:var(--field);padding:0 16px;font-size:16px}
+.nova-cat input:focus{outline:none;box-shadow:inset 0 0 0 2px var(--k)}
+.nova-cat button{height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--klein);color:#fff;font:600 15px/1 var(--sans)}
+
+#msg{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;background:var(--klein);color:#fff;font:500 14px/20px var(--sans);padding:10px 18px;border-radius:999px;width:max-content;max-width:calc(100vw - 32px);text-align:center}
+#msg:empty{display:none}
+@media (max-height:520px){
+  .hero{--cao:72px;padding-top:16px;padding-bottom:14px;margin-bottom:14px}
+  .hero h1{font-size:40px}.hero .mao{display:none}.total{margin-top:10px}
+  .dock button{height:48px}.dock div{grid-template-columns:48px 1fr}
+  body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<main class="wrap">
+  <header class="hero">
+    <h1>Ideias</h1>
+    <span class="mao">fala que eu guardo.</span>
+    <span class="total" id="total"></span>
+    <svg class="cao" viewBox="0 0 200 244" role="img" aria-label="Chihuahua de roupinha, sentado pedindo, com uma baguete">
+      <g stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+        <!-- baguete apoiada ao lado -->
+        <g transform="rotate(-20 34 178)"><rect x="24" y="112" width="20" height="128" rx="10" fill="var(--fundo)"/><path d="M28 132l12 6M28 156l12 6M28 180l12 6M28 204l12 6" stroke="currentColor" stroke-width="2"/></g>
+        <!-- rabo felpudo -->
+        <path d="M130 210q9 5 17 0q9 2 13-7q9-2 9-11q9-5 4-13q7-7 0-13q-5-7-12-2q-2-6-8-3q3 14-6 25q-8 9-21 12Z" fill="var(--fundo)"/><path d="M150 196q6-6 8-14M144 204q8-2 12-8" stroke="currentColor" fill="none" stroke-width="1.6"/>
+        <!-- patas de trás, brancas e fofas -->
+        <path d="M66 204q-8 16 2 30h24q4-9 8-9t8 9h24q10-14 2-30Z" fill="var(--fundo)"/><path d="M74 234v-5M80 234v-5M120 234v-5M126 234v-5" fill="none"/>
+        <!-- colete chumbo -->
+        <path d="M68 146Q100 158 132 146L140 204Q100 218 60 204Z" fill="var(--fundo)"/>
+        <path d="M68 146Q100 158 132 146L133 156Q100 168 67 156Z" fill="var(--fundo)"/>
+        <path d="M76 151v8M84 153v9M92 154.5v9M100 155v9M108 154.5v9M116 153v9M124 151v8" stroke="currentColor" fill="none"/>
+        <!-- patinhas da frente levantadas e caídas -->
+        <path d="M70 160C62 172 64 184 70 192L82 190C78 180 80 170 86 164Z" fill="var(--fundo)"/><ellipse cx="76" cy="193" rx="8" ry="5.6" fill="var(--fundo)"/>
+        <path d="M130 160C138 172 136 184 130 192L118 190C122 180 120 170 114 164Z" fill="var(--fundo)"/><ellipse cx="124" cy="193" rx="8" ry="5.6" fill="var(--fundo)"/>
+      </g>
+      <g stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+        <!-- orelhas grandes, abertas, com franja -->
+        <path d="M42 44q-9 2-7 9q-9 3-4 10q-7 5 0 10q-3 7 6 8q3 6 11 3L76 82Z" fill="var(--fundo)"/>
+        <path d="M74 82C60 72 45 60 41 42C40 35 46 32 53 36C67 44 81 52 90 60Z" fill="var(--fundo)"/><path d="M71 74C61 66 51 56 48 45C59 51 71 57 81 63Z" fill="none" stroke-width="1.6"/>
+        <path d="M158 44q9 2 7 9q9 3 4 10q7 5 0 10q3 7-6 8q-3 6-11 3L124 82Z" fill="var(--fundo)"/>
+        <path d="M126 82C140 72 155 60 159 42C160 35 154 32 147 36C133 44 119 52 110 60Z" fill="var(--fundo)"/><path d="M129 74C139 66 149 56 152 45C141 51 129 57 119 63Z" fill="none" stroke-width="1.6"/>
+        <!-- juba das bochechas -->
+        <path d="M64 88q-16 12-9 27q-12 9-2 20q3 12 19 11q9 9 21 5q7 3 14 0q12 4 21-5q16 1 19-11q10-11-2-20q7-15-9-27Z" fill="var(--fundo)"/>
+        <path d="M82 122q-8 14-2 26q10 8 20 6q10 2 20-6q6-12-2-26q-18 8-36 0Z" fill="var(--fundo)"/>
+        <!-- cabeça em cúpula -->
+        <ellipse cx="100" cy="92" rx="35" ry="31" fill="var(--fundo)"/>
+        <!-- faixa branca e focinho branco -->
+        <path d="M96 62Q100 58 104 62L111 98Q100 104 89 98Z" fill="var(--fundo)" stroke="none"/>
+        <ellipse cx="100" cy="107" rx="15" ry="11" fill="var(--fundo)"/>
+        <path d="M96 62Q100 58 104 62L111 97M89 97 96 62" fill="none" stroke="currentColor" stroke-width="1.2"/>
+        <!-- olhões -->
+        <circle cx="82" cy="91" r="8.6" fill="var(--fundo)"/><circle cx="82" cy="91.5" r="5.4" fill="currentColor" stroke="none"/><circle cx="84.0" cy="89.3" r="1.9" fill="var(--fundo)" stroke="none"/>
+        <circle cx="118" cy="91" r="8.6" fill="var(--fundo)"/><circle cx="118" cy="91.5" r="5.4" fill="currentColor" stroke="none"/><circle cx="120.0" cy="89.3" r="1.9" fill="var(--fundo)" stroke="none"/>
+        <!-- nariz e boquinha -->
+        <ellipse cx="100" cy="104" rx="6.6" ry="5" fill="currentColor"/><circle cx="98" cy="102.3" r="1.4" fill="var(--fundo)" stroke="none"/>
+        <path d="M100 109v3M94 114q6 3 12 0" fill="none"/>
+      </g>
+    </svg>
+  </header>
+  <div class="busca">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+    <input type="search" id="busca" placeholder="Buscar" aria-label="Buscar nas ideias" autocomplete="off">
+  </div>
+  <nav class="chips" id="filtros" aria-label="Filtrar por categoria"></nav>
+  <div id="ideias"></div>
+  <section class="ajustes">
+    <div class="painel">
+      <button id="abrir-cats" type="button">Categorias <span id="n-cats"></span></button>
+      <button id="exportar" type="button">Exportar cópia <span>.json</span></button>
+      <label for="arquivo">Importar cópia <span>.json</span><input type="file" id="arquivo" accept=".json,application/json" hidden></label>
+    </div>
+    <div class="fim">
+      <svg class="doodle prateleira" viewBox="0 0 340 100" aria-hidden="true"><g transform="translate(0 56) scale(.62)"><path d="M8 52Q2 38 15 31Q20 15 37 14Q50 3 63 14Q80 15 85 31Q98 38 92 52"/><path d="M8 52Q18 42 29 43Q39 35 50 37Q61 35 71 43Q82 42 92 52"/><path d="M15 31Q24 35 29 43M37 14Q44 26 40 38M63 14Q56 26 60 38M85 31Q76 35 71 43"/></g><g transform="translate(70 4)"><path d="M14 44 20 94h20l6-50"/><path d="M10 44h40"/><path d="M12 44c-3-8 5-13 10-9 2-9 14-9 16 0 5-4 13 1 10 9"/><circle cx="34" cy="24" r="4.5"/><path d="M34 19.5q2-8 8-11"/><path d="M24 36 18 6h-6"/><path d="M18 62c4 3 8-3 12 0s8 3 12 0M19.5 76c4 3 7-3 10.5 0s7 3 10.5 0"/></g><g transform="translate(132 58)"><circle cx="20" cy="20" r="17"/><path d="M6 10q12 10 0 20M34 10q-12 10 0 20"/></g><g transform="translate(186 20)"><rect x="3" y="3" width="54" height="74" rx="9"/><rect x="9" y="11" width="42" height="58" rx="3"/><circle class="f" cx="30" cy="7" r="1.4"/><path d="M15 21h24M15 29h17M15 37h21"/><path d="M15 50c4-6 8 6 12 0s8 6 12 0"/></g><g transform="translate(262 72)"><path d="M16 11C10 2 0 8 6 15C0 22 10 28 16 19H52C58 28 68 22 62 15C68 8 58 2 52 11Z"/></g><path d="M0 99h340" stroke-dasharray="2 6"/></svg>
+      <p class="nota"><span class="mao">guarde uma cópia de vez em quando!</span>As ideias ficam só neste aparelho. <code>v10</code></p>
+    </div>
+  </section>
+</main>
+
+<div class="dock"><div>
+  <button id="escrever" type="button" aria-label="Escrever uma ideia"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button>
+  <button id="gravar" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Gravar ideia</button>
+</div></div>
+
+<div id="sheet" hidden>
+  <div class="folha" role="dialog" aria-modal="true">
+    <section id="modo-gravar" hidden>
+      <div class="topo"><div class="ouvindo"><svg viewBox="24 20 152 140" aria-hidden="true"><g stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+        <!-- orelhas grandes, abertas, com franja -->
+        <path d="M42 44q-9 2-7 9q-9 3-4 10q-7 5 0 10q-3 7 6 8q3 6 11 3L76 82Z" fill="var(--fundo)"/>
+        <path d="M74 82C60 72 45 60 41 42C40 35 46 32 53 36C67 44 81 52 90 60Z" fill="var(--fundo)"/><path d="M71 74C61 66 51 56 48 45C59 51 71 57 81 63Z" fill="none" stroke-width="1.6"/>
+        <path d="M158 44q9 2 7 9q9 3 4 10q7 5 0 10q3 7-6 8q-3 6-11 3L124 82Z" fill="var(--fundo)"/>
+        <path d="M126 82C140 72 155 60 159 42C160 35 154 32 147 36C133 44 119 52 110 60Z" fill="var(--fundo)"/><path d="M129 74C139 66 149 56 152 45C141 51 129 57 119 63Z" fill="none" stroke-width="1.6"/>
+        <!-- juba das bochechas -->
+        <path d="M64 88q-16 12-9 27q-12 9-2 20q3 12 19 11q9 9 21 5q7 3 14 0q12 4 21-5q16 1 19-11q10-11-2-20q7-15-9-27Z" fill="var(--fundo)"/>
+        <path d="M82 122q-8 14-2 26q10 8 20 6q10 2 20-6q6-12-2-26q-18 8-36 0Z" fill="var(--fundo)"/>
+        <!-- cabeça em cúpula -->
+        <ellipse cx="100" cy="92" rx="35" ry="31" fill="var(--fundo)"/>
+        <!-- faixa branca e focinho branco -->
+        <path d="M96 62Q100 58 104 62L111 98Q100 104 89 98Z" fill="var(--fundo)" stroke="none"/>
+        <ellipse cx="100" cy="107" rx="15" ry="11" fill="var(--fundo)"/>
+        <path d="M96 62Q100 58 104 62L111 97M89 97 96 62" fill="none" stroke="currentColor" stroke-width="1.2"/>
+        <!-- olhões -->
+        <circle cx="82" cy="91" r="8.6" fill="var(--fundo)"/><circle cx="82" cy="91.5" r="5.4" fill="currentColor" stroke="none"/><circle cx="84.0" cy="89.3" r="1.9" fill="var(--fundo)" stroke="none"/>
+        <circle cx="118" cy="91" r="8.6" fill="var(--fundo)"/><circle cx="118" cy="91.5" r="5.4" fill="currentColor" stroke="none"/><circle cx="120.0" cy="89.3" r="1.9" fill="var(--fundo)" stroke="none"/>
+        <!-- nariz e boquinha -->
+        <ellipse cx="100" cy="104" rx="6.6" ry="5" fill="currentColor"/><circle cx="98" cy="102.3" r="1.4" fill="var(--fundo)" stroke="none"/>
+        <path d="M100 109v3M94 114q6 3 12 0" fill="none"/>
+      </g></svg><h3><span class="ponto"></span>Ouvindo</h3></div><span class="mono" id="tempo">0:00</span></div>
+      <p id="ao-vivo" aria-live="polite"></p>
+      <div class="regua" id="regua" aria-hidden="true"></div>
+      <div class="regua-n" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span></div>
+      <div class="botoes">
+        <button id="cancelar" type="button">Cancelar</button>
+        <button id="parar" class="principal" type="button">Parar e salvar</button>
+      </div>
+    </section>
+
+    <section id="modo-editar" hidden>
+      <div class="topo"><h3 id="titulo-editar">Ideia salva</h3><span class="mono" id="hora-editar"></span></div>
+      <textarea id="editor" aria-labelledby="titulo-editar"></textarea>
+      <p class="dica" id="dica-editar"></p>
+      <span class="rotulo" id="rot-cat">Categoria</span>
+      <div class="escolha" id="escolha" role="group" aria-labelledby="rot-cat"></div>
+      <div class="botoes" id="botoes-editar">
+        <button id="descartar" type="button">Cancelar</button>
+        <button id="pronto" class="principal" type="button">Pronto</button>
+      </div>
+    </section>
+
+    <section id="modo-cats" hidden>
+      <div class="topo"><h3>Categorias</h3><span class="mono" id="cats-total"></span></div>
+      <ul class="lista-cats" id="lista-cats"></ul>
+      <p class="dica">Toque no nome para mudar. Ao apagar uma categoria, as ideias dela ficam sem categoria.</p>
+      <form class="nova-cat" id="form-cat"><input id="nova-cat" placeholder="Nova categoria" aria-label="Nova categoria" maxlength="24" autocomplete="off"><button type="submit">Adicionar</button></form>
+      <div class="botoes" style="grid-template-columns:1fr"><button id="fechar-cats" class="principal" type="button">Pronto</button></div>
+    </section>
+  </div>
+</div>
+
+<div id="msg" role="status" aria-live="polite"></div>
+
+<script>
+const CHAVE = "ideias.v1", CHAVE_CATS = "ideias.categorias";
+const CORES = ["#0e9fb3", "#2f9e6e", "#d9467a", "#e08a1e", "#8b5cf6", "#a16207", "#64748b", "#c2410c"];
+const PADRAO = [["trabalho", "Trabalho"], ["casa", "Casa"], ["pessoal", "Pessoal"], ["compras", "Compras"]].map(([id, nome], k) => ({ id, nome, cor: CORES[k] }));
+const $ = s => document.querySelector(s);
+const DESENHO = document.querySelector(".prateleira").outerHTML;
+const ler = (k, padrao) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : padrao; } catch { return padrao; } };
+let ideias = ler(CHAVE, []);
+let cats = ler(CHAVE_CATS, PADRAO);
+let filtro = "", destaque = null;
+function salvar(){ localStorage.setItem(CHAVE, JSON.stringify(ideias)); localStorage.setItem(CHAVE_CATS, JSON.stringify(cats)); }
+const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const catDe = id => cats.find(c => c.id === id);
+const corLivre = () => CORES.find(c => !cats.some(x => x.cor === c)) || CORES[cats.length % CORES.length];
+function criarCat(nome){
+  nome = nome.trim().slice(0, 24); if (!nome) return null;
+  const existe = cats.find(c => c.nome.toLowerCase() === nome.toLowerCase()); if (existe) return existe;
+  const c = { id: novoId(), nome, cor: corLivre() }; cats.push(c); salvar(); return c;
+}
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+let msgTimer;
+function aviso(t){ $("#msg").textContent = t; clearTimeout(msgTimer); msgTimer = setTimeout(() => $("#msg").textContent = "", 4000); }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const semAcento = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+/* ---------- Datas ---------- */
+const diaDe = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+function grupo(iso){
+  const d = new Date(iso), hoje = diaDe(new Date()), dias = Math.round((hoje - diaDe(d)) / 864e5);
+  if (dias <= 0) return "Hoje";
+  if (dias === 1) return "Ontem";
+  return d.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short", ...(d.getFullYear() !== hoje.getFullYear() ? { year: "numeric" } : {}) }).replace(/\./g, "").replace(/,/g, " ·");
+}
+const hhmm = iso => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+
+/* ---------- Lista ---------- */
+function marcar(texto, q){
+  if (!q) return esc(texto);
+  const base = semAcento(texto), alvo = semAcento(q);
+  let out = "", i = 0, j;
+  while ((j = base.indexOf(alvo, i)) !== -1) { out += esc(texto.slice(i, j)) + "<mark>" + esc(texto.slice(j, j + alvo.length)) + "</mark>"; i = j + alvo.length; }
+  return out + esc(texto.slice(i));
+}
+const passaFiltro = i => !filtro || (filtro === "_sem" ? !catDe(i.cat) : i.cat === filtro);
+
+function mostrarFiltros(){
+  const conta = id => ideias.filter(i => id === "_sem" ? !catDe(i.cat) : i.cat === id).length;
+  const sem = conta("_sem");
+  if (filtro && filtro !== "_sem" && !catDe(filtro)) filtro = "";
+  if (filtro === "_sem" && !sem) filtro = "";
+  const chip = (id, nome, n, cor) => `<button class="chip filtro" type="button" data-cat="${esc(id)}" aria-pressed="${filtro === id}">${cor !== undefined ? `<i class="sq" style="--c:${cor || "var(--faint)"}"></i>` : ""}${esc(nome)}<span class="n">${n}</span></button>`;
+  $("#filtros").innerHTML = chip("", "Todas", ideias.length)
+    + cats.map(c => chip(c.id, c.nome, conta(c.id), c.cor)).join("")
+    + (sem && sem !== ideias.length ? chip("_sem", "Sem categoria", sem, "") : "");
+}
+
+function mostrar(){
+  mostrarFiltros();
+  const q = $("#busca").value.trim();
+  const lista = [...ideias].sort((a, b) => b.criada.localeCompare(a.criada)).filter(i => passaFiltro(i) && (!q || semAcento(i.texto).includes(semAcento(q))));
+  const n = ideias.length;
+  $("#total").innerHTML = `<b>${String(n).padStart(2, "0")}</b> ${n === 1 ? "ideia" : "ideias"}`;
+  $("#n-cats").textContent = cats.length;
+  const alvo = $("#ideias");
+  if (!n) { alvo.innerHTML = `<div class="vazio">${DESENHO}<b>Nenhuma ideia ainda</b><p>Toque em Gravar ideia e fale. O texto é salvo aqui, com a hora.</p></div>`; return; }
+  if (!lista.length) { alvo.innerHTML = `<div class="vazio"><b>Nada encontrado.</b><p>${q ? `Nenhuma ideia com “${esc(q)}”${filtro ? " nesta categoria" : ""}.` : "Nenhuma ideia nesta categoria."}</p></div>`; return; }
+  let html = "", atual = null, bloco = [];
+  const fecha = () => { if (atual) html += `<section class="dia"><h2><span>${atual}</span><span>${String(bloco.length).padStart(2, "0")}</span></h2><ul class="painel">${bloco.join("")}</ul></section>`; };
+  for (const i of lista) {
+    const g = grupo(i.criada);
+    if (g !== atual) { fecha(); atual = g; bloco = []; }
+    const c = catDe(i.cat);
+    bloco.push(`<li><button class="ideia${i.id === destaque ? " nova" : ""}" type="button" data-id="${esc(i.id)}">
+      <time datetime="${i.criada}">${hhmm(i.criada)}</time>
+      <p class="texto">${marcar(i.texto, q)}</p>
+      <span class="meta" style="--c:${c ? c.cor : "#9aa0b8"}"><i class="sq"></i>${c ? esc(c.nome) : "Sem categoria"}${i.editada ? "<em>· editada</em>" : ""}</span>
+    </button></li>`);
+  }
+  fecha();
+  alvo.innerHTML = html;
+}
+$("#busca").addEventListener("input", mostrar);
+$("#filtros").addEventListener("click", e => { const b = e.target.closest(".filtro"); if (!b) return; filtro = b.dataset.cat; mostrar(); });
+$("#ideias").addEventListener("click", e => { const b = e.target.closest(".ideia"); if (b) abrirEditor({ id: b.dataset.id }); });
+
+/* ---------- Folha ---------- */
+let editando = null, catEscolhida = null, recemSalva = false;
+function abrirFolha(modo){
+  $("#sheet").hidden = false;
+  for (const m of ["gravar", "editar", "cats"]) $("#modo-" + m).hidden = m !== modo;
+}
+function fecharFolha(){ $("#sheet").hidden = true; editando = null; }
+
+function mostrarEscolha(){
+  $("#escolha").innerHTML = cats.map(c => `<button class="chip cat-opcao" type="button" data-cat="${esc(c.id)}" aria-pressed="${catEscolhida === c.id}"><i class="sq" style="--c:${c.cor}"></i>${esc(c.nome)}</button>`).join("")
+    + `<button class="chip mais" type="button" id="mais-cat">+ Nova</button>`;
+}
+$("#escolha").addEventListener("click", e => {
+  const b = e.target.closest(".cat-opcao");
+  if (b) { catEscolhida = catEscolhida === b.dataset.cat ? null : b.dataset.cat; mostrarEscolha(); return; }
+  if (e.target.id === "mais-cat") {
+    e.target.outerHTML = `<input id="cat-rapida" placeholder="Nome" maxlength="24" enterkeyhint="done" aria-label="Nome da nova categoria">`;
+    const inp = $("#cat-rapida"); inp.focus();
+    let feito = false;
+    const ok = () => { if (feito) return; feito = true; const c = criarCat(inp.value); if (c) catEscolhida = c.id; mostrarEscolha(); };
+    inp.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); ok(); } if (ev.key === "Escape") { ev.stopPropagation(); feito = true; mostrarEscolha(); } });
+    inp.addEventListener("blur", ok, { once: true });
+  }
+});
+
+function botoesNormais(){
+  $("#botoes-editar").innerHTML = `<button id="descartar" type="button">${editando && editando.id ? "Apagar" : "Cancelar"}</button><button id="pronto" class="principal" type="button">Pronto</button>`;
+}
+function abrirEditor({ id, recem, motivo }){
+  editando = id ? { id } : { nova: true };
+  recemSalva = !!recem;
+  const ideia = id && ideias.find(i => i.id === id);
+  catEscolhida = ideia ? (catDe(ideia.cat) ? ideia.cat : null) : (filtro && filtro !== "_sem" ? filtro : null);
+  $("#editor").value = ideia ? ideia.texto : "";
+  $("#titulo-editar").textContent = recem ? "Ideia salva" : ideia ? "Editar ideia" : "Nova ideia";
+  $("#hora-editar").textContent = ideia ? `${grupo(ideia.criada)} · ${hhmm(ideia.criada)}` : "";
+  $("#dica-editar").textContent = recem ? "Corrija alguma palavra se precisar." : ideia ? "" : (motivo || "Escreva, ou toque no microfone do teclado para ditar.");
+  $("#dica-editar").hidden = !$("#dica-editar").textContent;
+  botoesNormais(); mostrarEscolha(); abrirFolha("editar");
+  if (!ideia) setTimeout(() => $("#editor").focus(), 50);
+}
+$("#escrever").addEventListener("click", () => abrirEditor({}));
+
+function concluir(){
+  const texto = $("#editor").value.trim();
+  if (editando && editando.id) {
+    const i = ideias.find(x => x.id === editando.id);
+    if (i && !texto) { ideias = ideias.filter(x => x !== i); aviso("Ideia vazia apagada."); }
+    else if (i) {
+      if (i.texto !== texto) { i.texto = texto; if (!recemSalva) i.editada = new Date().toISOString(); }
+      i.cat = catEscolhida || undefined;
+    }
+  } else if (texto) {
+    const nova = { id: novoId(), texto, criada: new Date().toISOString(), ...(catEscolhida ? { cat: catEscolhida } : {}) };
+    ideias.push(nova); destaque = nova.id;
+  }
+  salvar(); fecharFolha(); mostrar();
+}
+$("#botoes-editar").addEventListener("click", e => {
+  const id = e.target.id;
+  if (id === "pronto") concluir();
+  else if (id === "descartar") {
+    if (editando && editando.id) $("#botoes-editar").innerHTML = `<p class="pergunta">Apagar esta ideia?</p><button id="nao-apagar" type="button">Não</button><button id="confirmar-apagar" class="perigo" type="button">Apagar</button>`;
+    else { fecharFolha(); mostrar(); }
+  }
+  else if (id === "nao-apagar") botoesNormais();
+  else if (id === "confirmar-apagar") { ideias = ideias.filter(x => x.id !== editando.id); salvar(); fecharFolha(); mostrar(); aviso("Ideia apagada."); }
+});
+$("#sheet").addEventListener("click", e => {
+  if (e.target.id !== "sheet") return;
+  if (!$("#modo-editar").hidden) concluir();
+  else if (!$("#modo-cats").hidden) fecharCats();
+});
+
+/* ---------- Categorias ---------- */
+function mostrarCats(){
+  const conta = id => ideias.filter(i => i.cat === id).length;
+  $("#cats-total").textContent = String(cats.length).padStart(2, "0");
+  $("#lista-cats").innerHTML = cats.map(c => `<li data-cat="${esc(c.id)}"><i class="sq" style="--c:${c.cor}"></i><input class="cat-nome" value="${esc(c.nome)}" maxlength="24" aria-label="Nome da categoria"><span class="n">${conta(c.id)}</span><button class="cat-remover" type="button" aria-label="Apagar categoria ${esc(c.nome)}">×</button></li>`).join("")
+    || `<li><span class="n">Nenhuma categoria.</span></li>`;
+}
+function fecharCats(){ fecharFolha(); mostrar(); }
+$("#abrir-cats").addEventListener("click", () => { mostrarCats(); abrirFolha("cats"); });
+$("#fechar-cats").addEventListener("click", fecharCats);
+$("#lista-cats").addEventListener("change", e => {
+  if (!e.target.matches(".cat-nome")) return;
+  const c = catDe(e.target.closest("li").dataset.cat), nome = e.target.value.trim().slice(0, 24);
+  if (c && nome) { c.nome = nome; salvar(); } else if (c) e.target.value = c.nome;
+});
+$("#lista-cats").addEventListener("click", e => {
+  if (!e.target.matches(".cat-remover")) return;
+  const id = e.target.closest("li").dataset.cat, c = catDe(id);
+  cats = cats.filter(x => x.id !== id);
+  ideias.forEach(i => { if (i.cat === id) delete i.cat; });
+  salvar(); mostrarCats(); aviso(`Categoria “${c.nome}” apagada.`);
+});
+$("#form-cat").addEventListener("submit", e => { e.preventDefault(); if (criarCat($("#nova-cat").value)) { $("#nova-cat").value = ""; mostrarCats(); } });
+
+/* ---------- Gravação (reconhecimento de voz do Safari) ---------- */
+const Reconhecedor = window.SpeechRecognition || window.webkitSpeechRecognition;
+$("#regua").innerHTML = "<i></i>".repeat(61);
+const marcas = [...$("#regua").children];
+let rec = null, finalTxt = "", parcialTxt = "", cancelado = false, erroMic = "", relogio, inicio;
+const juntar = (...p) => p.join(" ").replace(/\s+/g, " ").trim();
+
+function tique(){
+  const s = Math.floor((Date.now() - inicio) / 1000);
+  $("#tempo").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  const k = s % 60 || (s ? 60 : 0);
+  marcas.forEach((m, j) => m.classList.toggle("on", j <= k));
+}
+function gravar(){
+  if (!Reconhecedor) return abrirEditor({ motivo: "Este navegador não transcreve a voz. Toque no microfone do teclado para ditar." });
+  finalTxt = parcialTxt = erroMic = ""; cancelado = false;
+  $("#ao-vivo").innerHTML = "";
+  abrirFolha("gravar");
+  rec = new Reconhecedor();
+  rec.lang = "pt-BR"; rec.continuous = true; rec.interimResults = true;
+  rec.onresult = e => {
+    let f = "", p = "";
+    for (let k = 0; k < e.results.length; k++) { const r = e.results[k]; if (r.isFinal) f += " " + r[0].transcript; else p += " " + r[0].transcript; }
+    finalTxt = juntar(f); parcialTxt = juntar(p);
+    $("#ao-vivo").innerHTML = esc(finalTxt) + (parcialTxt ? ` <span class="parcial">${esc(parcialTxt)}</span>` : "");
+  };
+  rec.onerror = e => { erroMic = e.error || "erro"; };
+  rec.onend = terminou;
+  inicio = Date.now(); tique();
+  clearInterval(relogio); relogio = setInterval(tique, 250);
+  try { rec.start(); } catch { erroMic = "not-allowed"; terminou(); }
+}
+function terminou(){
+  if (!rec) return;
+  rec = null; clearInterval(relogio);
+  if (cancelado) return fecharFolha();
+  const texto = juntar(finalTxt, parcialTxt);
+  if (texto) {
+    const nova = { id: novoId(), texto, criada: new Date().toISOString(), ...(filtro && filtro !== "_sem" ? { cat: filtro } : {}) };
+    ideias.push(nova); salvar(); destaque = nova.id; mostrar();
+    return abrirEditor({ id: nova.id, recem: true });
+  }
+  if (["not-allowed", "service-not-allowed", "audio-capture"].includes(erroMic))
+    return abrirEditor({ motivo: "O Safari não deixou usar o microfone aqui. Toque no microfone do teclado para ditar." });
+  fecharFolha();
+  aviso(erroMic === "network" ? "A transcrição precisa de internet. Tente de novo ou escreva." : "Não ouvi nada. Nada foi salvo.");
+}
+$("#gravar").addEventListener("click", gravar);
+$("#parar").addEventListener("click", () => { if (rec) rec.stop(); });
+$("#cancelar").addEventListener("click", () => { cancelado = true; if (rec) rec.abort(); else fecharFolha(); });
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || $("#sheet").hidden) return;
+  if (!$("#modo-gravar").hidden) $("#cancelar").click(); else if (!$("#modo-cats").hidden) fecharCats(); else { fecharFolha(); mostrar(); }
+});
+
+/* ---------- Exportar / importar ---------- */
+$("#exportar").addEventListener("click", async () => {
+  const nome = `ideias-${new Date().toISOString().slice(0, 10)}.json`;
+  const json = JSON.stringify({ app: "ideias", versao: 2, exportado: new Date().toISOString(), categorias: cats, ideias }, null, 2);
+  const arq = new File([json], nome, { type: "application/json" });
+  if (navigator.canShare && navigator.canShare({ files: [arq] })) {
+    try { await navigator.share({ files: [arq], title: "Cópia das ideias" }); return; } catch (e) { if (e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(arq); a.download = nome; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$("#arquivo").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    const lista = Array.isArray(d) ? d : d.ideias;
+    if (!Array.isArray(lista)) throw 0;
+    const validas = lista.filter(i => i && typeof i.texto === "string" && i.texto.trim() && !isNaN(Date.parse(i.criada)));
+    if (lista.length && !validas.length) throw 0;
+    // Categorias: junta pelo id; se o nome já existe com outro id, usa a existente
+    const mapa = {};
+    for (const c of (Array.isArray(d.categorias) ? d.categorias : [])) {
+      if (!c || !c.id || typeof c.nome !== "string" || !c.nome.trim()) continue;
+      const mesma = catDe(c.id) || cats.find(x => x.nome.toLowerCase() === c.nome.trim().toLowerCase());
+      if (mesma) mapa[c.id] = mesma.id;
+      else { cats.push({ id: String(c.id), nome: c.nome.trim().slice(0, 24), cor: CORES.includes(c.cor) ? c.cor : corLivre() }); mapa[c.id] = String(c.id); }
+    }
+    const ids = new Set(ideias.map(i => i.id));
+    let n = 0;
+    for (const i of validas) {
+      const id = String(i.id || novoId()); if (ids.has(id)) continue; ids.add(id);
+      const cat = mapa[i.cat] || (catDe(i.cat) ? i.cat : undefined);
+      ideias.push({ id, texto: i.texto.trim(), criada: new Date(i.criada).toISOString(), ...(cat ? { cat } : {}), ...(i.editada ? { editada: i.editada } : {}) });
+      n++;
+    }
+    salvar(); mostrar();
+    aviso(n ? `${n} ${n === 1 ? "ideia importada" : "ideias importadas"}.` : "Essas ideias já estavam aqui.");
+  } catch { aviso("Esse arquivo não é uma cópia das ideias. Nada foi mudado."); }
+});
+
+mostrar();
+
+/* ---------- App instalado: abre sem internet e se atualiza sozinho ---------- */
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  const tinha = !!navigator.serviceWorker.controller; let recarregou = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (tinha && !recarregou && $("#sheet").hidden) { recarregou = true; location.reload(); } });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update().catch(() => {})).catch(() => {});
+}
+</script>
+</html>
