@@ -1,6 +1,6 @@
 // Service worker do app "Lugares para Visitar": guarda o app no aparelho para abrir sem internet.
-const VERSAO = "lugares-v34";
-const APP = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const VERSAO = "lugares-v35";
+const APP = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "mapa-fl.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSAO).then(c => c.addAll(APP)).then(() => self.skipWaiting()));
