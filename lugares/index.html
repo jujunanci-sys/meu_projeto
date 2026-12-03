@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>Lugares</title>
+<title>Aí</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -264,7 +264,7 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 .cardp.aberto .addr,.cardp.aberto .notes{font-size:13px;-webkit-line-clamp:unset}
 .cardp.aberto .ccat{white-space:normal}
 
-/* título só "Lugares", com a estrela encostada no fim da palavra */
+/* título "Aí": a estrela faz o papel do pingo e do acento do i */
 h1{position:relative;display:inline-block;font-size:clamp(46px,6vw,64px)}
 .estrela{left:calc(100% - .08em);right:auto;top:-.42em;width:.95em;height:.95em}
 @media(max-width:919px){h1{font-size:44px}.estrela{width:.95em;height:.95em;right:auto;top:-.4em}}
@@ -358,12 +358,17 @@ h1{font-weight:600;letter-spacing:-.01em}
 .mrinfo b{font-weight:600}
 .mrinfo button{flex:none;font:500 13px Inter,sans-serif;border:0;border-radius:999px;padding:8px 13px;min-height:36px;background:var(--field);color:var(--ink);cursor:pointer}
 .map>svg{overflow:hidden}
+h1{font-size:clamp(60px,8vw,84px)}
+h1 .ac{position:relative;display:inline-block;font-weight:inherit}
+h1 .ac .estrela{left:50%;right:auto;top:-.16em;width:.46em;height:.46em;margin-left:-.2em}
+@media(max-width:919px){h1{font-size:60px}h1 .ac .estrela{width:.46em;height:.46em;top:-.16em}}
+@media(max-width:380px){h1{font-size:52px}h1 .ac .estrela{width:.46em;height:.46em;top:-.16em}}
 </style>
 
 <div class="pad"><div class="wrap layout">
   <aside class="side">
     <svg class="estrela-eco" viewBox="0 0 100 100" aria-hidden="true"><path d="M60.4 1.1Q51.5 48.2 90.8 33.5Q52.4 50.1 91.5 72.1Q51.1 52.1 43.6 95.6Q48.5 51.9 3.6 68.7Q47.6 49.8 16.1 28.8Q49.1 47.8 60.4 1.1Z"/></svg>
-    <h1>Lugares<svg class="estrela" viewBox="0 0 100 100" aria-hidden="true"><path d="M60.4 1.1Q51.5 48.2 90.8 33.5Q52.4 50.1 91.5 72.1Q51.1 52.1 43.6 95.6Q48.5 51.9 3.6 68.7Q47.6 49.8 16.1 28.8Q49.1 47.8 60.4 1.1Z"/></svg></h1>
+    <h1 aria-label="Aí">a<b class="ac" aria-hidden="true">ı<svg class="estrela" viewBox="0 0 100 100" aria-hidden="true"><path d="M60.4 1.1Q51.5 48.2 90.8 33.5Q52.4 50.1 91.5 72.1Q51.1 52.1 43.6 95.6Q48.5 51.9 3.6 68.7Q47.6 49.8 16.1 28.8Q49.1 47.8 60.4 1.1Z"/></svg></b></h1>
     <div class="origin">
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 18s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z"/><circle cx="10" cy="8" r="2.2"/></svg>
       <div>Partida<b id="origem"></b><a id="origemLink" target="_blank" rel="noopener">Ver no mapa</a></div>
@@ -388,7 +393,7 @@ h1{font-weight:600;letter-spacing:-.01em}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 35</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 36</p>
     </footer>
   </section>
 </div></div>
@@ -521,6 +526,7 @@ function registerOffline(){
   add("link",{rel:"apple-touch-icon",href:"icon-192.png"});
   add("meta",{name:"theme-color",content:"#e3e3e1"});
   add("meta",{name:"apple-mobile-web-app-capable",content:"yes"});
+  add("meta",{name:"apple-mobile-web-app-title",content:"Aí"});
   if("serviceWorker"in navigator){
     const tinha=!!navigator.serviceWorker.controller;let recarregou=false;
     navigator.serviceWorker.addEventListener("controllerchange",()=>{if(tinha&&!recarregou){recarregou=true;location.reload()}});
