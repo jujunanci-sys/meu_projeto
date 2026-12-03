@@ -316,6 +316,14 @@ body{letter-spacing:.005em}
 .dock{z-index:5}
 
 .panel{background:var(--bg)}
+
+/* espaçamento harmônico: um pouco mais de ar entre as letras, proporcional ao tamanho */
+h1,h2,h3,.cardp h3,.phead h2,.dock button{letter-spacing:.028em;word-spacing:.08em}
+h1{letter-spacing:.022em}
+.detp .cardp.aberto h3{letter-spacing:.022em}
+body{letter-spacing:.012em}
+.ccat,.addr,.notes,.cacts a,.cacts .lbtn,.pill,.mapnote,.maphint,small,label{letter-spacing:.022em}
+.cardp h3{line-height:1.2}
 </style>
 
 <div class="pad"><div class="wrap layout">
@@ -346,7 +354,7 @@ body{letter-spacing:.005em}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 31</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 32</p>
     </footer>
   </section>
 </div></div>
