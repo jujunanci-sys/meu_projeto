@@ -18,9 +18,9 @@
    Assinatura: o cachorro espiando por cima da faixa azul do topo. */
 :root{color-scheme:light;
 --klein:#002fa7;
---bg:light-dark(#f6efe3,#081236);--panel:light-dark(#fffaf2,#0f1d52);--field:light-dark(#f1e8d8,#182a6b);
+--bg:light-dark(#f6efe3,#081236);--panel:light-dark(#fffdf8,#0f1d52);--field:light-dark(#efe5d3,#182a6b);
 --ink:light-dark(#0d1b4c,#f6efe3);--mut:light-dark(#5d6688,#a9b3d6);--faint:light-dark(#b9b5c8,#3c4b85);
---k:light-dark(#002fa7,#a8b9ff);--line:light-dark(#002fa7,#5f78d8);--rule:light-dark(#e7dcc8,#223574);
+--k:light-dark(#002fa7,#a8b9ff);--sombra:0 1px 1px rgb(13 27 76/.04),0 8px 24px -12px rgb(13 27 76/.22);--line:light-dark(#002fa7,#5f78d8);--rule:light-dark(#e7dcc8,#223574);
 --cream:#f6efe3;--rec:#e5484d;--mark:light-dark(#ffe28a,#4a3f00);
 --disp:"Bricolage Grotesque",system-ui,sans-serif;--sans:Geist,system-ui,-apple-system,sans-serif;
 --mono:"Geist Mono",ui-monospace,monospace;--mao:"Gochi Hand",cursive;
@@ -37,22 +37,23 @@ button{cursor:pointer}
 .doodle .f{fill:currentColor;stroke:none}
 
 /* Faixa do topo */
-.hero{position:relative;background:var(--klein);color:var(--cream);border-radius:28px;padding:32px 20px 28px;margin-bottom:32px;min-height:200px;overflow:hidden}
-.hero h1{margin:0;font:800 72px/.86 var(--disp);font-stretch:78%;letter-spacing:-.02em;text-transform:uppercase}
-.hero .mao{display:block;margin-top:12px;font:400 20px/24px var(--mao);opacity:.92}
-.total{display:block;margin-top:20px;font:400 13px/16px var(--mono);white-space:nowrap;opacity:.8}
-.total b{font-weight:500;opacity:1}
-.cao{position:absolute;right:4px;bottom:0;width:150px;color:var(--cream);--fundo:var(--klein)}
+.hero{position:relative;background:var(--klein);color:var(--cream);border-radius:28px;padding:24px 20px 20px;margin-bottom:20px;overflow:hidden}
+.hero h1{margin:0;font:800 64px/.86 var(--disp);font-stretch:78%;letter-spacing:-.02em;text-transform:uppercase}
+.hero .mao{display:block;margin-top:8px;font:400 19px/24px var(--mao);opacity:.92}
+.total{display:inline-flex;align-items:baseline;gap:6px;margin-top:16px;padding:6px 12px 5px;border-radius:999px;background:var(--cream);color:var(--klein);font:500 13px/16px var(--sans);white-space:nowrap;transform:rotate(-4deg);box-shadow:0 2px 0 rgb(0 0 0/.15)}
+.total b{font:800 18px/16px var(--disp);font-stretch:80%}
+.cao{position:absolute;right:6px;bottom:0;width:124px;color:var(--cream);--fundo:var(--klein)}
 
 /* Busca e filtros */
-.busca{position:relative;margin:0 4px 12px}
+.busca{position:relative;margin:0 0 12px}
 .busca svg{position:absolute;left:16px;top:12px;color:var(--k);pointer-events:none}
-#busca{display:block;width:100%;height:44px;border:0;border-radius:999px;background:var(--panel);padding:0 16px 0 44px;font-size:16px;-webkit-appearance:none;appearance:none;box-shadow:inset 0 0 0 1.5px var(--line)}
+#busca{display:block;width:100%;height:44px;border:0;border-radius:999px;background:var(--panel);padding:0 16px 0 44px;font-size:16px;-webkit-appearance:none;appearance:none;box-shadow:var(--sombra)}
 #busca::placeholder{color:var(--mut)}
 #busca:focus{outline:none;box-shadow:inset 0 0 0 2.5px var(--k)}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -12px 28px;padding:0 16px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -12px 24px;padding:0 12px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}
+.chips::after{content:"";flex:0 0 24px}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border:0;border-radius:999px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--k);font:500 14px/1 var(--sans);white-space:nowrap}
+.chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border:0;border-radius:999px;background:var(--field);color:var(--k);font:500 14px/1 var(--sans);white-space:nowrap}
 .chip .n{font:400 12px/1 var(--mono);opacity:.6}
 .chip[aria-pressed=true]{background:var(--klein);color:#fff;box-shadow:none}
 .sq{width:8px;height:8px;border-radius:50%;background:var(--c,var(--faint));flex:0 0 8px}
@@ -60,18 +61,20 @@ button{cursor:pointer}
 
 /* Lista */
 .dia{margin-bottom:24px}
-.dia h2{display:flex;justify-content:space-between;margin:0 20px 8px;font:500 12px/16px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--k)}
-.painel{list-style:none;margin:0;padding:0;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 1.5px var(--line);overflow:hidden}
+.dia h2{display:flex;justify-content:space-between;margin:0 20px 10px;font:500 12px/16px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--k)}
+.painel{list-style:none;margin:0;padding:0;background:var(--panel);border-radius:24px;box-shadow:var(--sombra);overflow:hidden}
 .ideia{display:grid;grid-template-columns:var(--col) 1fr;align-items:baseline;column-gap:12px;padding:14px 20px;border:0;width:100%;text-align:left;background:none;position:relative}
 .painel li+li .ideia::before{content:"";position:absolute;top:0;left:calc(20px + var(--col) + 12px);right:20px;border-top:1.5px dashed var(--rule)}
 .ideia:active{background:var(--field)}
 .ideia time{font:400 13px/24px var(--mono);color:var(--mut);font-variant-numeric:tabular-nums}
 .texto{margin:0;font:400 17px/24px var(--sans);letter-spacing:-.005em;white-space:pre-wrap;overflow-wrap:anywhere}
-.meta{grid-column:2;display:flex;align-items:center;gap:8px;margin-top:4px;font:400 12px/16px var(--mono);color:var(--mut)}
+.meta{grid-column:2;justify-self:start;display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:3px 10px 3px 8px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);font:500 12px/16px var(--sans);color:var(--ink)}
+.meta .sq{width:6px;height:6px;flex-basis:6px}
+.meta em{font:400 11px/16px var(--mono);font-style:normal;color:var(--mut)}
 .ideia.nova time{color:var(--k);font-weight:500}
 .ideia.nova::after{content:"";position:absolute;left:8px;top:23px;width:6px;height:6px;border-radius:50%;background:var(--k)}
 mark{background:var(--mark);color:inherit;border-radius:3px}
-.vazio{background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 1.5px var(--line);padding:24px 20px}
+.vazio{background:var(--panel);border-radius:24px;box-shadow:var(--sombra);padding:24px 20px}
 .vazio b{display:block;font:800 26px/1 var(--disp);font-stretch:80%;text-transform:uppercase;color:var(--k)}
 .vazio p{margin:8px 0 0;color:var(--mut);font-size:15px;line-height:20px}
 .vazio .prateleira{display:block;width:100%;max-width:340px;margin:0 auto 24px;color:var(--k)}
@@ -123,7 +126,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
 #editor:focus{outline:none;box-shadow:inset 0 0 0 2px var(--k)}
 .dica{margin:8px 4px 0;font:400 17px/22px var(--mao);color:var(--k)}
 .escolha{display:flex;flex-wrap:wrap;gap:8px}
-.escolha .mais{box-shadow:inset 0 0 0 1.5px var(--line);border-style:dashed;color:var(--mut)}
+.escolha .mais{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--k)}
 .escolha input{height:32px;width:144px;border:0;border-radius:999px;background:var(--field);padding:0 14px;font-size:16px;box-shadow:inset 0 0 0 2px var(--k)}
 .escolha input:focus{outline:none}
 .botoes{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:24px}
@@ -208,7 +211,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
     </div>
     <div class="fim">
       <svg class="doodle prateleira" viewBox="0 0 340 100" aria-hidden="true"><g transform="translate(0 56) scale(.62)"><path d="M8 52Q2 38 15 31Q20 15 37 14Q50 3 63 14Q80 15 85 31Q98 38 92 52"/><path d="M8 52Q18 42 29 43Q39 35 50 37Q61 35 71 43Q82 42 92 52"/><path d="M15 31Q24 35 29 43M37 14Q44 26 40 38M63 14Q56 26 60 38M85 31Q76 35 71 43"/></g><g transform="translate(70 4)"><path d="M14 44 20 94h20l6-50"/><path d="M10 44h40"/><path d="M12 44c-3-8 5-13 10-9 2-9 14-9 16 0 5-4 13 1 10 9"/><circle cx="34" cy="24" r="4.5"/><path d="M34 19.5q2-8 8-11"/><path d="M24 36 18 6h-6"/><path d="M18 62c4 3 8-3 12 0s8 3 12 0M19.5 76c4 3 7-3 10.5 0s7 3 10.5 0"/></g><g transform="translate(132 58)"><circle cx="20" cy="20" r="17"/><path d="M6 10q12 10 0 20M34 10q-12 10 0 20"/></g><g transform="translate(186 20)"><rect x="3" y="3" width="54" height="74" rx="9"/><rect x="9" y="11" width="42" height="58" rx="3"/><circle class="f" cx="30" cy="7" r="1.4"/><path d="M15 21h24M15 29h17M15 37h21"/><path d="M15 50c4-6 8 6 12 0s8 6 12 0"/></g><g transform="translate(262 72)"><path d="M16 11C10 2 0 8 6 15C0 22 10 28 16 19H52C58 28 68 22 62 15C68 8 58 2 52 11Z"/></g><path d="M0 99h340" stroke-dasharray="2 6"/></svg>
-      <p class="nota"><span class="mao">guarde uma cópia de vez em quando!</span>As ideias ficam só neste aparelho. <code>v8</code></p>
+      <p class="nota"><span class="mao">guarde uma cópia de vez em quando!</span>As ideias ficam só neste aparelho. <code>v9</code></p>
     </div>
   </section>
 </main>
@@ -338,7 +341,7 @@ function mostrar(){
   const q = $("#busca").value.trim();
   const lista = [...ideias].sort((a, b) => b.criada.localeCompare(a.criada)).filter(i => passaFiltro(i) && (!q || semAcento(i.texto).includes(semAcento(q))));
   const n = ideias.length;
-  $("#total").innerHTML = `<b>${String(n).padStart(2, "0")}</b> ${n === 1 ? "ideia" : "ideias"}`;
+  $("#total").innerHTML = `<b>${String(n).padStart(2, "0")}</b> ${n === 1 ? "ideia guardada" : "ideias guardadas"}`;
   $("#n-cats").textContent = cats.length;
   const alvo = $("#ideias");
   if (!n) { alvo.innerHTML = `<div class="vazio">${DESENHO}<b>Nenhuma ideia ainda</b><p>Toque em Gravar ideia e fale. O texto é salvo aqui, com a hora.</p></div>`; return; }
@@ -352,7 +355,7 @@ function mostrar(){
     bloco.push(`<li><button class="ideia${i.id === destaque ? " nova" : ""}" type="button" data-id="${esc(i.id)}">
       <time datetime="${i.criada}">${hhmm(i.criada)}</time>
       <p class="texto">${marcar(i.texto, q)}</p>
-      <span class="meta"><i class="sq" style="--c:${c ? c.cor : "var(--faint)"}"></i>${c ? esc(c.nome) : "Sem categoria"}${i.editada ? " · editada" : ""}</span>
+      <span class="meta" style="--c:${c ? c.cor : "#9aa0b8"}"><i class="sq"></i>${c ? esc(c.nome) : "Sem categoria"}${i.editada ? "<em>· editada</em>" : ""}</span>
     </button></li>`);
   }
   fecha();
