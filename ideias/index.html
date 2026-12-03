@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<title>Ideias</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#e3e3e1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ideias">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Mesmo visual do app Lugares: fundo cinza, cartões arredondados, pílula preta. */
+:root{color-scheme:light dark;
+--bg:light-dark(#e3e3e1,#111112);--card:light-dark(#f3f3f1,#1d1d1f);--field:light-dark(#e9e9e7,#28282b);
+--ink:light-dark(#111111,#f2f2f0);--mut:light-dark(#8b8b8b,#8f8f94);--hair:light-dark(#cfcfcc,#333336);
+--solid:light-dark(#111111,#f2f2f0);--onsolid:light-dark(#f3f3f1,#111111);--red:#e5322d;--lilas:#aaa6ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+.wrap{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 32px) max(5vw,16px,env(safe-area-inset-right,0px)) 0 max(5vw,16px,env(safe-area-inset-left,0px))}
+h1{font:800 clamp(44px,9vw,60px)/.95 "Inter Tight",sans-serif;letter-spacing:-.045em;margin:0}
+h1 span{display:block;color:var(--mut)}
+.conta{margin:14px 0 24px;color:var(--mut);font-size:15px}
+.conta b{color:var(--ink);font-weight:600}
+.search{position:relative;margin-bottom:24px}
+.search svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:var(--mut);pointer-events:none}
+input[type=search]{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:2px solid transparent;border-radius:999px;padding:13px 16px 13px 48px;-webkit-appearance:none;appearance:none}
+input[type=search]:focus{outline:none;border-color:var(--ink)}
+.grp{margin-bottom:28px}
+.grp h2{font:700 14px/1 Inter,sans-serif;color:var(--mut);margin:0 6px 10px;letter-spacing:.01em}
+.lista{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ideia{background:var(--card);border-radius:24px;padding:16px 18px 12px;animation:entra .35s ease-out}
+.ideia.nova{box-shadow:0 0 0 2px var(--lilas)}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}}
+.hora{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px}
+.hora i{width:8px;height:8px;border-radius:50%;background:var(--lilas)}
+.texto{margin:6px 0 8px;font:600 19px/1.32 "Inter Tight",sans-serif;letter-spacing:-.012em;white-space:pre-wrap;overflow-wrap:anywhere}
+mark{background:light-dark(#fff1a8,#5a4d00);color:inherit;border-radius:4px;padding:0 2px}
+.acoes{display:flex;gap:4px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+.acoes button{font:500 13px Inter,sans-serif;border:0;border-radius:999px;padding:8px 12px;min-height:36px;background:transparent;color:var(--mut);cursor:pointer}
+.acoes button:hover{color:var(--ink);background:var(--field)}
+.acoes .confirmar-apagar{background:var(--red);color:#fff}
+.acoes .confirmar-apagar:hover{background:var(--red);color:#fff}
+.acoes .pergunta{font-size:13px;color:var(--ink);margin-right:auto;padding-left:2px}
+.vazio{background:var(--card);border-radius:28px;padding:36px 24px;text-align:left}
+.vazio b{display:block;font:700 26px/1.1 "Inter Tight",sans-serif;letter-spacing:-.03em}
+.vazio p{margin:8px 0 0;color:var(--mut)}
+.rodape{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:36px;color:var(--mut);font-size:13px}
+.rodape button,.rodape label{font:500 14px Inter,sans-serif;border:0;border-radius:999px;padding:9px 15px;min-height:40px;background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
+.rodape small{margin-left:auto}
+.rodape p{flex-basis:100%;margin:4px 2px 0}
+/* Botões fixos embaixo */
+.dock{position:fixed;left:0;right:0;bottom:0;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;justify-content:center;gap:10px;background:linear-gradient(transparent,var(--bg) 40%);pointer-events:none}
+.dock button{pointer-events:auto;border:0;cursor:pointer;background:var(--solid);color:var(--onsolid);box-shadow:0 6px 20px rgb(0 0 0/.18)}
+#gravar{font:700 18px "Inter Tight",sans-serif;letter-spacing:-.01em;border-radius:999px;padding:0 30px 0 24px;height:64px;display:inline-flex;align-items:center;gap:12px;min-width:min(260px,70vw);justify-content:center}
+#gravar:active,#escrever:active{transform:scale(.97)}
+#gravar svg{width:24px;height:24px}
+#escrever{width:64px;height:64px;border-radius:50%;background:var(--card);color:var(--ink);display:grid;place-items:center}
+#escrever svg{width:22px;height:22px}
+/* Folha de gravação / edição */
+#sheet{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgb(0 0 0/.35);animation:fundo .2s}
+@keyframes fundo{from{background:transparent}}
+.folha{width:100%;max-width:720px;background:var(--card);border-radius:32px 32px 0 0;padding:24px max(20px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));animation:sobe .28s cubic-bezier(.2,.8,.2,1);max-height:92vh;overflow:auto}
+@media(min-width:760px){#sheet{align-items:center}.folha{border-radius:32px}}
+@keyframes sobe{from{transform:translateY(40px);opacity:0}}
+.status{display:flex;align-items:center;gap:10px;font:600 15px Inter,sans-serif;color:var(--mut)}
+.status .ponto{width:12px;height:12px;border-radius:50%;background:var(--red);animation:pulsa 1.2s infinite}
+@keyframes pulsa{50%{box-shadow:0 0 0 8px rgb(229 50 45/.18)}}
+.status .tempo{margin-left:auto;font-variant-numeric:tabular-nums}
+#ao-vivo{font:700 clamp(26px,6vw,34px)/1.15 "Inter Tight",sans-serif;letter-spacing:-.03em;margin:18px 0 26px;min-height:3.45em;overflow-wrap:anywhere}
+#ao-vivo .parcial{color:var(--mut)}
+#ao-vivo:empty::before{content:"Pode falar…";color:var(--hair)}
+.ondas{display:flex;gap:4px;align-items:center;height:28px;margin-bottom:22px}
+.ondas i{flex:1;max-width:6px;border-radius:3px;background:var(--ink);opacity:.8;animation:onda 1s ease-in-out infinite}
+@keyframes onda{0%,100%{height:6px}50%{height:28px}}
+.folha h3{font:800 28px/1 "Inter Tight",sans-serif;letter-spacing:-.035em;margin:0 0 6px}
+.folha .dica{margin:0 0 14px;color:var(--mut);font-size:14px}
+#editor{width:100%;font:600 20px/1.35 "Inter Tight",sans-serif;letter-spacing:-.012em;color:var(--ink);background:var(--field);border:2px solid transparent;border-radius:20px;padding:16px;min-height:150px;resize:vertical}
+#editor:focus{outline:none;border-color:var(--ink)}
+.botoes{display:flex;gap:8px;margin-top:16px}
+.botoes button{flex:1;font:700 17px "Inter Tight",sans-serif;border:0;border-radius:999px;height:56px;cursor:pointer;background:var(--field);color:var(--ink)}
+.botoes .principal{flex:2;background:var(--solid);color:var(--onsolid)}
+#msg{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;background:var(--solid);color:var(--onsolid);font:500 14px Inter,sans-serif;padding:10px 16px;border-radius:16px;max-width:min(90vw,440px);text-align:center;box-shadow:0 6px 20px rgb(0 0 0/.2)}
+#msg:empty{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+
+<main class="wrap">
+  <h1>Ideias<span>guardadas</span></h1>
+  <p class="conta" id="conta"></p>
+  <div class="search">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="search" id="busca" placeholder="Buscar nas ideias" aria-label="Buscar nas ideias" autocomplete="off">
+  </div>
+  <div id="ideias"></div>
+  <div class="rodape">
+    <button id="exportar" type="button">Exportar cópia</button>
+    <label for="arquivo">Importar<input type="file" id="arquivo" accept=".json,application/json" hidden></label>
+    <small>Ideias v1</small>
+    <p>As ideias ficam só neste aparelho. Exporte uma cópia de vez em quando.</p>
+  </div>
+</main>
+
+<div class="dock">
+  <button id="escrever" type="button" aria-label="Escrever uma ideia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button>
+  <button id="gravar" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Gravar ideia</button>
+</div>
+
+<div id="sheet" hidden>
+  <div class="folha" role="dialog" aria-modal="true" aria-labelledby="titulo-folha">
+    <section id="modo-gravar" hidden>
+      <div class="status"><span class="ponto"></span><span id="titulo-folha">Ouvindo</span><span class="tempo" id="tempo">0:00</span></div>
+      <p id="ao-vivo" aria-live="polite"></p>
+      <div class="ondas" aria-hidden="true"></div>
+      <div class="botoes">
+        <button id="cancelar" type="button">Cancelar</button>
+        <button id="parar" class="principal" type="button">Parar e salvar</button>
+      </div>
+    </section>
+    <section id="modo-editar" hidden>
+      <h3 id="titulo-editar">Ideia salva</h3>
+      <p class="dica" id="dica-editar">Corrija alguma palavra se precisar.</p>
+      <textarea id="editor" aria-labelledby="titulo-editar"></textarea>
+      <div class="botoes">
+        <button id="descartar" type="button">Cancelar</button>
+        <button id="pronto" class="principal" type="button">Pronto</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="msg" role="status" aria-live="polite"></div>
+
+<script>
+const CHAVE = "ideias.v1";
+const $ = s => document.querySelector(s);
+let ideias = carregar();
+let destaque = null;
+
+function carregar(){ try { const v = JSON.parse(localStorage.getItem(CHAVE)); return Array.isArray(v) ? v : []; } catch { return []; } }
+function salvar(){ localStorage.setItem(CHAVE, JSON.stringify(ideias)); }
+const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+let msgTimer;
+function aviso(t){ $("#msg").textContent = t; clearTimeout(msgTimer); msgTimer = setTimeout(() => $("#msg").textContent = "", 4500); }
+
+/* ---------- Lista ---------- */
+const diaDe = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+function grupo(iso){
+  const d = new Date(iso), hoje = diaDe(new Date()), dias = Math.round((hoje - diaDe(d)) / 864e5);
+  if (dias <= 0) return "Hoje";
+  if (dias === 1) return "Ontem";
+  if (dias < 7) return "Esta semana";
+  if (d.getFullYear() === hoje.getFullYear() && d.getMonth() === hoje.getMonth()) return "Este mês";
+  const m = d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  return m[0].toUpperCase() + m.slice(1);
+}
+function hora(iso){
+  const d = new Date(iso), g = grupo(iso), h = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  if (g === "Hoje" || g === "Ontem") return `${g}, ${h}`;
+  return `${d.toLocaleDateString("pt-BR", { weekday: "short", day: "numeric", month: "short" }).replace(/\./g, "")}, ${h}`;
+}
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const semAcento = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+function marcar(texto, q){
+  if (!q) return esc(texto);
+  const base = semAcento(texto), alvo = semAcento(q);
+  let out = "", i = 0, j;
+  while ((j = base.indexOf(alvo, i)) !== -1) { out += esc(texto.slice(i, j)) + "<mark>" + esc(texto.slice(j, j + alvo.length)) + "</mark>"; i = j + alvo.length; }
+  return out + esc(texto.slice(i));
+}
+
+function mostrar(){
+  const q = $("#busca").value.trim();
+  const lista = [...ideias].sort((a, b) => b.criada.localeCompare(a.criada)).filter(i => !q || semAcento(i.texto).includes(semAcento(q)));
+  const n = ideias.length;
+  $("#conta").innerHTML = n ? `<b>${n} ${n === 1 ? "ideia" : "ideias"}</b> no seu aparelho` : "Toque em <b>Gravar ideia</b> e fale.";
+  const alvo = $("#ideias");
+  if (!n) { alvo.innerHTML = `<div class="vazio"><b>Nenhuma ideia ainda.</b><p>Quando algo vier à cabeça, toque no botão preto e fale. O app escreve e guarda para você.</p></div>`; return; }
+  if (!lista.length) { alvo.innerHTML = `<div class="vazio"><b>Nada encontrado.</b><p>Nenhuma ideia tem “${esc(q)}”.</p></div>`; return; }
+  let html = "", atual = null;
+  for (const i of lista) {
+    const g = grupo(i.criada);
+    if (g !== atual) { if (atual) html += "</ul></section>"; html += `<section class="grp"><h2>${g}</h2><ul class="lista">`; atual = g; }
+    html += `<li class="ideia${i.id === destaque ? " nova" : ""}" data-id="${esc(i.id)}">
+      <div class="hora"><i></i>${hora(i.criada)}${i.editada ? " · editada" : ""}</div>
+      <p class="texto">${marcar(i.texto, q)}</p>
+      <div class="acoes"><button class="editar" type="button">Editar</button><button class="apagar" type="button">Apagar</button></div></li>`;
+  }
+  alvo.innerHTML = html + "</ul></section>";
+}
+$("#busca").addEventListener("input", mostrar);
+
+$("#ideias").addEventListener("click", e => {
+  const li = e.target.closest(".ideia"); if (!li) return;
+  const id = li.dataset.id, acoes = li.querySelector(".acoes");
+  if (e.target.matches(".editar")) abrirEditor({ id });
+  else if (e.target.matches(".apagar")) acoes.innerHTML = `<span class="pergunta">Apagar esta ideia?</span><button class="nao" type="button">Não</button><button class="confirmar-apagar" type="button">Apagar</button>`;
+  else if (e.target.matches(".nao")) mostrar();
+  else if (e.target.matches(".confirmar-apagar")) { ideias = ideias.filter(i => i.id !== id); salvar(); mostrar(); aviso("Ideia apagada."); }
+});
+
+/* ---------- Folha ---------- */
+let editando = null; // { id } de ideia existente, ou { nova: true }
+function abrirFolha(modo){
+  $("#sheet").hidden = false;
+  $("#modo-gravar").hidden = modo !== "gravar";
+  $("#modo-editar").hidden = modo !== "editar";
+}
+function fecharFolha(){ $("#sheet").hidden = true; editando = null; }
+
+function abrirEditor({ id, nova, recemSalva, motivo }){
+  editando = id ? { id } : { nova: true };
+  const ideia = id && ideias.find(i => i.id === id);
+  $("#editor").value = ideia ? ideia.texto : "";
+  $("#titulo-editar").textContent = recemSalva ? "Ideia salva ✓" : ideia ? "Editar ideia" : "Nova ideia";
+  $("#dica-editar").textContent = recemSalva ? "Corrija alguma palavra se precisar."
+    : ideia ? "Mude o que quiser." : (motivo || "Escreva, ou toque no microfone do teclado para ditar.");
+  $("#descartar").textContent = recemSalva ? "Apagar" : "Cancelar";
+  $("#descartar").dataset.apaga = recemSalva ? "1" : "";
+  abrirFolha("editar");
+  if (!recemSalva) setTimeout(() => $("#editor").focus(), 50);
+}
+$("#escrever").addEventListener("click", () => abrirEditor({ nova: true }));
+
+$("#pronto").addEventListener("click", () => {
+  const texto = $("#editor").value.trim();
+  if (editando && editando.id) {
+    const i = ideias.find(x => x.id === editando.id);
+    if (i && !texto) { ideias = ideias.filter(x => x !== i); aviso("Ideia vazia apagada."); }
+    else if (i && i.texto !== texto) { i.texto = texto; i.editada = new Date().toISOString(); }
+  } else if (texto) {
+    const nova = { id: novoId(), texto, criada: new Date().toISOString() };
+    ideias.push(nova); destaque = nova.id;
+  }
+  salvar(); fecharFolha(); mostrar();
+});
+$("#descartar").addEventListener("click", () => {
+  if ($("#descartar").dataset.apaga && editando && editando.id) { ideias = ideias.filter(x => x.id !== editando.id); salvar(); aviso("Ideia apagada."); }
+  fecharFolha(); mostrar();
+});
+$("#sheet").addEventListener("click", e => { if (e.target.id === "sheet" && !$("#modo-editar").hidden) $("#pronto").click(); });
+
+/* ---------- Gravação (reconhecimento de voz do Safari) ---------- */
+const Reconhecedor = window.SpeechRecognition || window.webkitSpeechRecognition;
+$(".ondas").innerHTML = Array.from({ length: 24 }, (_, k) => `<i style="animation-delay:${(k * 97 % 1000) / 1000}s"></i>`).join("");
+let rec = null, finalTxt = "", parcialTxt = "", cancelado = false, erroMic = "", relogio, inicio;
+
+const juntar = (...p) => p.join(" ").replace(/\s+/g, " ").trim();
+
+function gravar(){
+  if (!Reconhecedor) return abrirEditor({ nova: true, motivo: "Este navegador não transcreve a voz. Toque no microfone do teclado para ditar." });
+  finalTxt = parcialTxt = erroMic = ""; cancelado = false;
+  $("#ao-vivo").innerHTML = "";
+  abrirFolha("gravar");
+  rec = new Reconhecedor();
+  rec.lang = "pt-BR"; rec.continuous = true; rec.interimResults = true;
+  rec.onresult = e => {
+    let f = "", p = "";
+    for (let k = 0; k < e.results.length; k++) { const r = e.results[k]; if (r.isFinal) f += " " + r[0].transcript; else p += " " + r[0].transcript; }
+    finalTxt = juntar(f); parcialTxt = juntar(p);
+    $("#ao-vivo").innerHTML = esc(finalTxt) + (parcialTxt ? ` <span class="parcial">${esc(parcialTxt)}</span>` : "");
+  };
+  rec.onerror = e => { erroMic = e.error || "erro"; };
+  rec.onend = terminou;
+  inicio = Date.now();
+  $("#tempo").textContent = "0:00";
+  clearInterval(relogio);
+  relogio = setInterval(() => { const s = Math.floor((Date.now() - inicio) / 1000); $("#tempo").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }, 500);
+  try { rec.start(); } catch { erroMic = "not-allowed"; terminou(); }
+}
+
+function terminou(){
+  if (!rec) return;
+  rec = null; clearInterval(relogio);
+  if (cancelado) return fecharFolha();
+  const texto = juntar(finalTxt, parcialTxt);
+  if (texto) {
+    const nova = { id: novoId(), texto, criada: new Date().toISOString() };
+    ideias.push(nova); salvar(); destaque = nova.id; mostrar();
+    return abrirEditor({ id: nova.id, recemSalva: true });
+  }
+  if (["not-allowed", "service-not-allowed", "audio-capture"].includes(erroMic))
+    return abrirEditor({ nova: true, motivo: "O Safari não deixou usar o microfone aqui. Toque no microfone do teclado para ditar." });
+  fecharFolha();
+  if (erroMic === "network") aviso("A transcrição precisa de internet. Tente de novo ou escreva.");
+  else aviso("Não ouvi nada. Nada foi salvo.");
+}
+
+$("#gravar").addEventListener("click", gravar);
+$("#parar").addEventListener("click", () => { if (rec) rec.stop(); });
+$("#cancelar").addEventListener("click", () => { cancelado = true; if (rec) rec.abort(); else fecharFolha(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#sheet").hidden) (!$("#modo-gravar").hidden ? $("#cancelar") : $("#descartar")).click(); });
+
+/* ---------- Exportar / importar ---------- */
+$("#exportar").addEventListener("click", async () => {
+  const nome = `ideias-${new Date().toISOString().slice(0, 10)}.json`;
+  const json = JSON.stringify({ app: "ideias", versao: 1, exportado: new Date().toISOString(), ideias }, null, 2);
+  const arq = new File([json], nome, { type: "application/json" });
+  if (navigator.canShare && navigator.canShare({ files: [arq] })) {
+    try { await navigator.share({ files: [arq], title: "Cópia das ideias" }); return; } catch (e) { if (e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(arq); a.download = nome; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$("#arquivo").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    const lista = Array.isArray(d) ? d : d.ideias;
+    if (!Array.isArray(lista)) throw 0;
+    const validas = lista.filter(i => i && typeof i.texto === "string" && i.texto.trim() && !isNaN(Date.parse(i.criada)));
+    if (lista.length && !validas.length) throw 0;
+    const ids = new Set(ideias.map(i => i.id));
+    let n = 0;
+    for (const i of validas) { const id = String(i.id || novoId()); if (ids.has(id)) continue; ids.add(id); ideias.push({ id, texto: i.texto.trim(), criada: new Date(i.criada).toISOString(), ...(i.editada ? { editada: i.editada } : {}) }); n++; }
+    salvar(); mostrar();
+    aviso(n ? `${n} ${n === 1 ? "ideia importada" : "ideias importadas"}.` : "Essas ideias já estavam aqui.");
+  } catch { aviso("Esse arquivo não é uma cópia das ideias. Nada foi mudado."); }
+});
+
+mostrar();
+
+/* ---------- App instalado: abre sem internet e se atualiza sozinho ---------- */
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  const tinha = !!navigator.serviceWorker.controller; let recarregou = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (tinha && !recarregou && $("#sheet").hidden) { recarregou = true; location.reload(); } });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update().catch(() => {})).catch(() => {});
+}
+</script>
+</html>
