@@ -254,7 +254,7 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 .cardp .abre{all:unset;cursor:pointer;display:inherit;-webkit-line-clamp:inherit;-webkit-box-orient:inherit;overflow:inherit}
 .cardp .abre::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:0}
 .cardp .abre:focus-visible::after{outline:2px solid var(--ink);outline-offset:-2px}
-.cardp .tog,.cardp .cacts,.cardp>.lojas,.cardp>.confirm{position:relative;z-index:1}
+.cardp .tog,.cardp .cacts,.cardp>.lojas,.cardp>.confirm,.cardp>.fotos{position:relative;z-index:1}
 .cardp:not(.aberto) :is(.addr,.prio,.notes,.cacts){display:none}
 .cardp:not(.aberto) .ccat{order:2}
 .cardp:not(.aberto) .cbody{display:flex;flex-direction:column;justify-content:flex-end}
@@ -363,6 +363,25 @@ h1 .ac{position:relative;display:inline-block;font-weight:inherit}
 h1 .ac .estrela{left:50%;right:auto;top:-.16em;width:.46em;height:.46em;margin-left:-.2em}
 @media(max-width:919px){h1{font-size:60px}h1 .ac .estrela{width:.46em;height:.46em;top:-.16em}}
 @media(max-width:380px){h1{font-size:52px}h1 .ac .estrela{width:.46em;height:.46em;top:-.16em}}
+.fotos{grid-column:1/-1;margin-top:4px}
+.fhead{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}
+.fhead h4{margin:0;font:600 16px Newsreader,serif;letter-spacing:.004em}
+.fcont{font:400 12.5px Inter,sans-serif;color:var(--mut);letter-spacing:.022em}
+.fgrade{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.fmini,.fadd{aspect-ratio:1;border-radius:14px;overflow:hidden;border:0;padding:0;cursor:pointer;background:var(--field)}
+.fmini img{width:100%;height:100%;object-fit:cover;display:block}
+.fadd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1.5px dashed var(--hair);background:transparent;color:var(--ink);font:500 12px Inter,sans-serif;text-align:center;padding:6px}
+.fadd:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.fview{position:fixed;inset:0;z-index:2147483000;background:#0c0c0d;display:flex;flex-direction:column}
+.fpalco{flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none}
+.fpalco img{max-width:100%;max-height:100%;transform-origin:center;will-change:transform;-webkit-user-drag:none;pointer-events:none}
+.fbar{position:relative;z-index:1;background:#0c0c0d;display:flex;align-items:center;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));color:#f5f4f1;font:500 13px Inter,sans-serif}
+.fbar button,.fnav{border:0;border-radius:999px;min-width:42px;min-height:42px;padding:0 14px;background:rgb(255 255 255/.12);color:#f5f4f1;font:500 16px Inter,sans-serif;cursor:pointer}
+.fbar .fnum{flex:1;text-align:center}
+.fbar .fdel{font-size:13px}
+.fnav{position:absolute;top:45%;font-size:26px}.fant{left:10px}.fprox{right:10px}
+/* dois toques seguidos não aproximam a tela */
+html,body,button,a,input,label,select,textarea{touch-action:manipulation}
 </style>
 
 <div class="pad"><div class="wrap layout">
@@ -393,7 +412,7 @@ h1 .ac .estrela{left:50%;right:auto;top:-.16em;width:.46em;height:.46em;margin-l
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 37</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 39</p>
     </footer>
   </section>
 </div></div>
@@ -655,7 +674,6 @@ function mapaDados(){
 }
 function drawMap(){
   const el=$("map");if(!el)return;
-  if(tilesOk&&window.L&&!PROVEDORES[provIdx].desenho)return drawLeaflet(el);
   if(lmap){lmap.remove();lmap=null;el.innerHTML="";el.className="map"}
   drawSvg(el);
 }
@@ -710,7 +728,7 @@ function usarProvedor(i){
   lmap._fundo=camada.addTo(lmap);camada.bringToBack();
   const b=document.querySelector('[data-z="prov"]');if(b)b.title="Mapa: "+P.nome+" (toque para trocar)";
 }
-function mostrarProvedor(){
+function mostrarProvedor(){return;
   const n=$("mapBottom");if(!n||window.claude)return;n.querySelector(".provmsg")?.remove();
   const nome=tilesOk||PROVEDORES[provIdx].desenho?PROVEDORES[provIdx].nome:"Desenhado (sem internet)";
   n.insertAdjacentHTML("afterbegin",`<p class="maphint provmsg">Mapa de fundo: <b>${esc(nome)}</b> · <button type="button" class="linkbtn" data-z="prov">Trocar</button> se aparecer algum aviso no mapa.</p>`);
@@ -718,7 +736,7 @@ function mostrarProvedor(){
 function testarTile(u){return new Promise(ok=>{const im=new Image();const t=setTimeout(()=>ok(false),8000);im.onload=()=>{clearTimeout(t);ok(true)};im.onerror=()=>{clearTimeout(t);ok(false)};im.src=u})}
 let leafletP=null;
 function carregarMapaReal(){
-  if(window.claude||leafletP)return leafletP;
+  return null;
   leafletP=new Promise(ok=>{
     const css=document.createElement("link");css.rel="stylesheet";css.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(css);
     const js=document.createElement("script");js.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
@@ -737,6 +755,41 @@ function carregarMapaFL(){if(mflCarregando)return;mflCarregando=true;const sc=do
     window.__mfl={tg,urb:NE.URB.map(dec),parques:NE.PARQUES.map(([n,e])=>({n,f:dec(e),tipo:"p"})),lagos:NE.LAGOS.map(([n,e])=>({n,f:dec(e)})),agua:AGUA.map(([n,e])=>({n,f:dec(e)})),
       rios:NE.RIOS.map(([n,e])=>({n,f:dec(e)})),trem:NE.TREM.map(dec),aero:NE.AERO,cidades:NE.CIDADES};redesenhar()}catch(e){}};
   sc.onerror=()=>{mflCarregando=false};document.head.appendChild(sc)}
+/* imagens de cada lugar (mapa do shopping, do outlet…): guardadas no aparelho, em IndexedDB */
+const FOTOS={db:null,cache:{},
+  abrir(){return this.db||(this.db=new Promise((ok,er)=>{const r=indexedDB.open("ai-imagens",1);r.onupgradeneeded=()=>{const o=r.result.createObjectStore("img",{keyPath:"id"});o.createIndex("lugar","lugar")};r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)}))},
+  async tx(modo,f){const d=await this.abrir();return new Promise((ok,er)=>{const t=d.transaction("img",modo),o=t.objectStore("img");let res;Promise.resolve(f(o)).then(v=>res=v);t.oncomplete=()=>ok(res);t.onerror=()=>er(t.error)})},
+  async lista(lugar){if(this.cache[lugar])return this.cache[lugar];const l=await this.tx("readonly",o=>new Promise(ok=>{const r=o.index("lugar").getAll(lugar);r.onsuccess=()=>ok(r.result)}));
+    l.sort((a,b)=>a.em-b.em);for(const x of l)x.url=URL.createObjectURL(x.blob);return this.cache[lugar]=l},
+  async add(lugar,blob,nome){const x={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),lugar,blob,nome,em:Date.now()};await this.tx("readwrite",o=>{o.put(x)});delete this.cache[lugar];return x},
+  async del(id,lugar){await this.tx("readwrite",o=>{o.delete(id)});delete this.cache[lugar]}};
+async function reduzir(f){const bmp=await createImageBitmap(f).catch(()=>null);if(!bmp)return f;const M=2600,k=Math.min(1,M/Math.max(bmp.width,bmp.height));
+  if(k===1&&f.size<1.5e6)return f;const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  return await new Promise(ok=>c.toBlob(b=>ok(b||f),"image/jpeg",.88))}
+async function desenharFotos(){const box=document.querySelector("#det .fotos");if(!box)return;const id=box.dataset.id;let l=[];try{l=await FOTOS.lista(id)}catch(e){box.querySelector(".fgrade").innerHTML='<p class="lmsg">Este aparelho não deixou guardar imagens.</p>';return}
+  if(box.dataset.id!==id||!box.isConnected)return;
+  box.querySelector(".fgrade").innerHTML=l.map((x,i)=>`<button type="button" class="fmini" data-a="verFoto" data-id="${esc(id)}" data-i="${i}" aria-label="Abrir imagem ${i+1}${x.nome?": "+esc(x.nome):""}"><img src="${x.url}" alt=""></button>`).join("")+
+    `<label class="fadd"><input type="file" accept="image/*" multiple hidden data-fotos="${esc(id)}"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg><span>${l.length?"Adicionar":"Adicionar imagem"}</span></label>`;
+  box.querySelector(".fcont").textContent=l.length?`${l.length} ${l.length===1?"imagem":"imagens"}`:"Mapa do shopping, do outlet, ingresso…"}
+/* visualizador: arraste para mover, pinça ou toque duplo para aproximar */
+async function verFoto(id,i){const l=await FOTOS.lista(id);if(!l[i])return;let at=i;const v=document.createElement("div");v.className="fview";v.setAttribute("role","dialog");v.setAttribute("aria-modal","true");v.setAttribute("aria-label","Imagem");
+  v.innerHTML=`<div class="fpalco"><img alt=""></div><div class="fbar"><button type="button" data-f="fecha" aria-label="Fechar">✕</button><span class="fnum"></span><button type="button" data-f="menos" aria-label="Afastar">−</button><button type="button" data-f="mais" aria-label="Aproximar">+</button><button type="button" data-f="apaga" class="fdel">Apagar</button></div>${l.length>1?'<button type="button" class="fnav fant" data-f="ant" aria-label="Anterior">‹</button><button type="button" class="fnav fprox" data-f="prox" aria-label="Próxima">›</button>':""}`;
+  document.body.appendChild(v);const img=v.querySelector("img"),palco=v.querySelector(".fpalco");let z=1,x=0,y=0;const pts=new Map();let d0=0,z0=1,ultimoToque=0;
+  const aplica=()=>{z=Math.min(8,Math.max(1,z));if(z===1){x=0;y=0}img.style.transform=`translate(${x}px,${y}px) scale(${z})`};
+  const mostra=()=>{img.src=l[at].url;z=1;aplica();v.querySelector(".fnum").textContent=l.length>1?`${at+1} de ${l.length}`:""};mostra();
+  palco.addEventListener("pointerdown",e=>{palco.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){const[a,b]=[...pts.values()];d0=Math.hypot(a.x-b.x,a.y-b.y);z0=z}
+});
+  palco.addEventListener("pointermove",e=>{const p0=pts.get(e.pointerId);if(!p0)return;if(pts.size===1&&z>1){x+=e.clientX-p0.x;y+=e.clientY-p0.y;aplica()}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===2){const[a,b]=[...pts.values()];z=z0*Math.hypot(a.x-b.x,a.y-b.y)/d0;aplica()}});
+  const solta=e=>pts.delete(e.pointerId);palco.addEventListener("pointerup",solta);palco.addEventListener("pointercancel",solta);
+  palco.addEventListener("wheel",e=>{e.preventDefault();z*=e.deltaY<0?1.15:1/1.15;aplica()},{passive:false});
+  const fecha=()=>{v.remove();document.removeEventListener("keydown",tecla)};const tecla=e=>{if(e.key==="Escape"){e.stopImmediatePropagation();fecha()}if(e.key==="ArrowRight"&&l.length>1){at=(at+1)%l.length;mostra()}if(e.key==="ArrowLeft"&&l.length>1){at=(at-1+l.length)%l.length;mostra()}};
+  document.addEventListener("keydown",tecla,true);
+  v.addEventListener("click",async e=>{const b=e.target.closest("[data-f]");if(!b)return;const f=b.dataset.f;
+    if(f==="fecha")fecha();if(f==="mais"){z*=1.5;aplica()}if(f==="menos"){z/=1.5;aplica()}
+    if(f==="prox"){at=(at+1)%l.length;mostra()}if(f==="ant"){at=(at-1+l.length)%l.length;mostra()}
+    if(f==="apaga"){if(!confirm("Apagar esta imagem?"))return;await FOTOS.del(l[at].id,id);fecha();desenharFotos()}});
+  setTimeout(()=>v.querySelector("[data-f=fecha]").focus(),30)}
 function drawSvg(el){
   el.classList.add("svgmode");
   const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
@@ -851,7 +904,6 @@ function ligarGestos(el){
   el.addEventListener("pointerup",fim);el.addEventListener("pointercancel",fim);
   el.addEventListener("click",e=>{if(arrastou){e.stopPropagation();e.preventDefault();arrastou=false}},true);
   el.addEventListener("wheel",e=>{if(lmap)return;e.preventDefault();const p=loc(e);svgZoom(p.x,p.y,e.deltaY<0?1.25:.8)},{passive:false});
-  el.addEventListener("dblclick",e=>{if(lmap)return;e.preventDefault();const p=loc(e);svgZoom(p.x,p.y,1.8)});
 }
 function botaoMapa(z,btn){
   const el=$("map");if(!el)return;
@@ -962,7 +1014,7 @@ let detId=null,detVolta=null;
 function abrirDet(id){detId=id;detVolta=document.activeElement;drawDet();setTimeout(()=>$("det").querySelector(".close")?.focus(),30)}
 function fecharDet(semFoco){detId=null;$("det").hidden=true;$("det").innerHTML="";if(!semFoco&&detVolta?.isConnected)detVolta.focus()}
 function drawDet(){const el=$("det"),p=detId&&places.find(x=>x.id===detId);if(!p){if(detId)fecharDet(true);return}
-  el.hidden=false;el.innerHTML=`<div class="panel detp" role="dialog" aria-modal="true" aria-label="${esc(p.nome)}"><div class="dhead"><button type="button" class="close" data-a="fechaDet" aria-label="Fechar">✕</button></div>${card(p,true)}</div>`}
+  el.hidden=false;el.innerHTML=`<div class="panel detp" role="dialog" aria-modal="true" aria-label="${esc(p.nome)}"><div class="dhead"><button type="button" class="close" data-a="fechaDet" aria-label="Fechar">✕</button></div>${card(p,true)}</div>`;desenharFotos()}
 $("det").addEventListener("click",e=>{if(e.target.id==="det")fecharDet()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&detId)fecharDet()});
 function render(){queueMicrotask(drawDet);
@@ -986,13 +1038,13 @@ function render(){queueMicrotask(drawDet);
     if(rota&&!v.some(p=>p.id===rota.id))rota=null;if(mapFit==="rota"&&!rota)mapFit="lugares";
     const fits=[...(rota?[["rota","Rota"]]:[]),["lugares","Todos os lugares"],...gnames.map(n=>["g:"+n,n]),["fl","Flórida inteira"]];
     if(!$("map")){$("list").innerHTML=`<div id="mapTop"></div><div class="mapwrap"><div class="map" id="map" aria-label="Mapa com a partida e os lugares. Arraste para mover e use os botões para aproximar ou afastar."></div>
-      <div class="mapctl"><button type="button" data-z="in" aria-label="Aproximar">+</button><button type="button" data-z="out" aria-label="Afastar">−</button><button type="button" data-z="fit" aria-label="Ajustar aos lugares" title="Ajustar aos lugares"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>${window.claude?"":`<button type="button" data-z="prov" aria-label="Trocar o mapa de fundo" title="Trocar mapa"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10 2 2 6l8 4 8-4zM2 10l8 4 8-4M2 14l8 4 8-4"/></svg></button>`}${window.claude||!("geolocation"in navigator)?"":`<button type="button" data-z="eu" aria-label="Mostrar onde estou" title="Onde estou"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="4"/><path d="M10 1v3M10 16v3M1 10h3M16 10h3"/></svg></button>`}</div></div><div id="mapBottom"></div>`;mapRO.disconnect();mapRO.observe($("map"));ligarGestos($("map"))}
+      <div class="mapctl"><button type="button" data-z="in" aria-label="Aproximar">+</button><button type="button" data-z="out" aria-label="Afastar">−</button><button type="button" data-z="fit" aria-label="Ajustar aos lugares" title="Ajustar aos lugares"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>${window.claude?"":``}${window.claude||!("geolocation"in navigator)?"":`<button type="button" data-z="eu" aria-label="Mostrar onde estou" title="Onde estou"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="4"/><path d="M10 1v3M10 16v3M1 10h3M16 10h3"/></svg></button>`}</div></div><div id="mapBottom"></div>`;mapRO.disconnect();mapRO.observe($("map"));ligarGestos($("map"))}
     $("mapTop").innerHTML=`<div class="mapbar">${fits.map(([k,l])=>`<button type="button" class="pill" data-fit="${esc(k)}" aria-pressed="${mapFit===k}"${gcor[l]&&k.startsWith("g:")?` style="--c:${gcor[l]}"`:""}>${gcor[l]&&k.startsWith("g:")?"<i></i>":""}${esc(l)}</button>`).join("")}</div>
       ${sem?`<p class="mapnote">${sem} ${sem===1?"lugar sem ZIP não aparece":"lugares sem ZIP não aparecem"} no mapa.</p>`:""}`;
     queueMicrotask(mostrarProvedor);
     const rp=rota&&places.find(x=>x.id===rota.id);
     const infoRota=rp?`<div class="mrinfo" role="status"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="15" r="2"/><circle cx="15" cy="5" r="2"/><path d="M7 15h5a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h5"/></svg><span>${rota.st==="load"?`Traçando rota até <b>${esc(rp.nome)}</b>…`:rota.st==="ok"?`<b>${fmtKm(rota.km).replace("≈ ","")} · ${fmtMin(rota.min)}</b> de carro até ${esc(rp.nome)}`:`Sem internet: ${fmtKm(rota.km)} em linha reta até ${esc(rp.nome)}`}</span><button type="button" data-a="limpaRota">Limpar</button></div>`:"";
-    $("mapBottom").innerHTML=infoRota+(mapSel&&v.some(p=>p.id===mapSel)?`<div class="mapsel">${card(v.find(p=>p.id===mapSel))}</div>`:`<p class="maphint">Toque num alfinete para ver o lugar.${tilesOk?"":" Com internet, no app do GitHub, o mapa mostra ruas e bairros."}</p>`);
+    $("mapBottom").innerHTML=infoRota+(mapSel&&v.some(p=>p.id===mapSel)?`<div class="mapsel">${card(v.find(p=>p.id===mapSel))}</div>`:`<p class="maphint">Toque num alfinete para ver o lugar.</p>`);
     drawMap();
   }
   else $("list").innerHTML=`<div class="cards">${v.map(card).join("")}</div>`;
@@ -1104,6 +1156,7 @@ function card(p,cheio){cheio=cheio===true;const c=catOf(p),k=keyOf(c),d=distOf(p
         <button type="button" class="lbtn" data-a="lojas" data-id="${esc(p.id)}" aria-expanded="${abertas.has(p.id)}">Lojas${(p.lojas||[]).length?` · ${(p.lojas||[]).filter(l=>l.v).length}/${p.lojas.length}`:""}</button>
         ${canWrite?`<span class="sp"></span><button type="button" class="x ic" data-a="edit" data-id="${esc(p.id)}" aria-label="Editar ${esc(p.nome)}" title="Editar"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16h3l9-9-3-3-9 9z"/><path d="m11.5 5.5 3 3"/></svg></button><button type="button" class="x ic" data-a="del" data-id="${esc(p.id)}" aria-label="Apagar ${esc(p.nome)}" title="Apagar"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11"/></svg></button>`:""}
       </div>
+      ${cheio?`<section class="fotos" data-id="${esc(p.id)}"><div class="fhead"><h4>Imagens</h4><span class="fcont"></span></div><div class="fgrade"></div></section>`:""}
       ${cheio&&abertas.has(p.id)?painelLojas(p):""}
       ${cheio&&confirmDel===p.id?`<div class="confirm">Apagar este lugar?<button type="button" class="red" data-a="yes" data-id="${esc(p.id)}">Apagar</button><button type="button" data-a="no">Manter</button></div>`:""}
     </article>`}
@@ -1119,6 +1172,7 @@ const acaoCard=async e=>{
     if(a==="vis"&&p)await store.put({...p,visitado:!p.visitado});
     if(a==="abre"){abrirDet(id);return}
     if(a==="fechaDet"){fecharDet();return}
+    if(a==="verFoto"){verFoto(id,+b.dataset.i);return}
     if(a==="verRota"&&p){fecharDet(true);view="mapa";try{localStorage.setItem("lugares-vista","mapa")}catch(_){}mapSel=id;mapFit="rota";tracarRota(id);setTimeout(()=>$("map")?.scrollIntoView({block:"start",behavior:"smooth"}),60);return}
     if(a==="limpaRota"){rota=null;if(mapFit==="rota")mapFit="lugares";render();return}
     if(a==="lojas"){abertas.has(id)?abertas.delete(id):abertas.add(id);render()}
@@ -1136,6 +1190,10 @@ const acaoCard=async e=>{
   }catch(er){$("modo").textContent="A alteração não foi salva. Verifique a conexão e tente de novo."}
 };
 $("list").addEventListener("click",acaoCard);$("det").addEventListener("click",acaoCard);
+$("det").addEventListener("change",async e=>{const inp=e.target.closest("[data-fotos]");if(!inp||!inp.files.length)return;const id=inp.dataset.fotos,box=inp.closest(".fotos");
+  box.querySelector(".fcont").textContent="Guardando…";
+  try{for(const f of inp.files)await FOTOS.add(id,await reduzir(f),f.name)}catch(er){alert("Não foi possível guardar a imagem neste aparelho.")}
+  desenharFotos()});
 
 /* ---------- exportar / importar ---------- */
 const ioMsg=t=>{$("ioMsg").hidden=!t;$("ioMsg").textContent=t||""};
