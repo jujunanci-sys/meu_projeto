@@ -4,8 +4,7 @@
 <title>Ideias</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="theme-color" content="#f6efe3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#081236" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6efe3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,7 +16,7 @@
    Creme + Klein Blue, ilustrações em traço à mão: cachorro, croissant, milkshake.
    Grade de 4px. Pílulas contornadas. Horas em mono, sempre na mesma coluna.
    Assinatura: o cachorro espiando por cima da faixa azul do topo. */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --klein:#002fa7;
 --bg:light-dark(#f6efe3,#081236);--panel:light-dark(#fffaf2,#0f1d52);--field:light-dark(#f1e8d8,#182a6b);
 --ink:light-dark(#0d1b4c,#f6efe3);--mut:light-dark(#5d6688,#a9b3d6);--faint:light-dark(#b9b5c8,#3c4b85);
@@ -38,12 +37,12 @@ button{cursor:pointer}
 .doodle .f{fill:currentColor;stroke:none}
 
 /* Faixa do topo */
-.hero{position:relative;background:var(--klein);color:var(--cream);border-radius:28px;padding:28px 20px 24px;margin-bottom:32px}
+.hero{position:relative;background:var(--klein);color:var(--cream);border-radius:28px;padding:32px 20px 28px;margin-bottom:32px;min-height:176px;overflow:hidden}
 .hero h1{margin:0;font:800 72px/.86 var(--disp);font-stretch:78%;letter-spacing:-.02em;text-transform:uppercase}
 .hero .mao{display:block;margin-top:12px;font:400 20px/24px var(--mao);opacity:.92}
-.total{position:absolute;top:24px;right:20px;font:400 13px/16px var(--mono);white-space:nowrap;opacity:.8}
+.total{display:block;margin-top:20px;font:400 13px/16px var(--mono);white-space:nowrap;opacity:.8}
 .total b{font-weight:500;opacity:1}
-.cao{position:absolute;right:16px;bottom:-14px;width:132px;color:var(--cream)}
+.cao{position:absolute;right:8px;bottom:0;width:156px;color:var(--cream)}
 .cao .patas{color:var(--k)}
 
 /* Busca e filtros */
@@ -73,21 +72,21 @@ button{cursor:pointer}
 .ideia.nova time{color:var(--k);font-weight:500}
 .ideia.nova::after{content:"";position:absolute;left:8px;top:23px;width:6px;height:6px;border-radius:50%;background:var(--k)}
 mark{background:var(--mark);color:inherit;border-radius:3px}
-.vazio{background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 1.5px var(--line);padding:24px 20px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
+.vazio{background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 1.5px var(--line);padding:24px 20px}
 .vazio b{display:block;font:800 26px/1 var(--disp);font-stretch:80%;text-transform:uppercase;color:var(--k)}
 .vazio p{margin:8px 0 0;color:var(--mut);font-size:15px;line-height:20px}
-.vazio svg{color:var(--k);width:112px}
+.vazio .prateleira{display:block;width:100%;max-width:340px;margin:0 auto 24px;color:var(--k)}
 
 /* Ajustes */
 .ajustes{margin-top:40px}
 .ajustes .painel button,.ajustes .painel label{display:flex;justify-content:space-between;align-items:center;width:100%;height:52px;padding:0 20px;border:0;background:none;font:500 16px/1 var(--sans);color:var(--k);position:relative;cursor:pointer}
 .ajustes .painel>*+*::before{content:"";position:absolute;top:0;left:20px;right:20px;border-top:1.5px dashed var(--rule)}
 .ajustes .painel span{font:400 13px/1 var(--mono);color:var(--mut)}
-.fim{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:16px 20px 0}
+.fim{margin:32px 20px 0}
 .nota{margin:0;font-size:13px;line-height:20px;color:var(--mut)}
 .nota .mao{display:block;font:400 18px/22px var(--mao);color:var(--k);margin-bottom:4px}
 .nota code{font:400 12px var(--mono)}
-.fim svg{color:var(--k);width:96px;flex:0 0 96px}
+.fim .prateleira{display:block;width:100%;max-width:340px;margin:0 auto 20px;color:var(--k)}
 
 /* Botões fixos */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:16px max(12px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));background:linear-gradient(to bottom,transparent,var(--bg) 32px);pointer-events:none}
@@ -156,15 +155,27 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
     <h1>Ideias</h1>
     <span class="mao">fala que eu guardo.</span>
     <span class="total" id="total"></span>
-    <svg class="cao doodle" viewBox="0 0 140 112" aria-hidden="true">
-      <path d="M40 104C38 62 50 30 70 30s32 32 30 74"/>
-      <path d="M52 37C37 31 25 46 29 70c2 11 13 10 15-2"/><path d="M88 37c15-6 27 9 23 33-2 11-13 10-15-2"/>
-      <path d="M62 38c2-6 6-8 8-8"/>
-      <circle class="f" cx="58" cy="63" r="3.4"/><circle class="f" cx="82" cy="63" r="3.4"/>
-      <path d="M52 56c2-3 6-4 9-2M79 54c3-2 7-1 9 2"/>
-      <ellipse cx="70" cy="82" rx="15" ry="11"/><ellipse class="f" cx="70" cy="75.5" rx="5.5" ry="3.8"/>
-      <path d="M70 79v5c-3 4-8 4-10 0M70 84c3 4 8 4 10 0"/><path d="M66 88q4 9 8 0"/>
-      <g class="patas"><ellipse cx="37" cy="97" rx="11" ry="7.5" fill="var(--cream)"/><path d="M33 101v3M41 101v3"/><ellipse cx="103" cy="97" rx="11" ry="7.5" fill="var(--cream)"/><path d="M99 101v3M107 101v3"/></g>
+    <svg class="cao doodle" viewBox="0 0 150 132" aria-hidden="true">
+      <!-- orelhas grandes e franjadas -->
+      <path d="M52 40 27 7c8 1 22 9 33 22"/><path d="M27 7c-6 7-5 12-1 15-6 4-4 10 1 12-3 5 1 9 6 9"/>
+      <path d="M98 40 123 7c-8 1-22 9-33 22"/><path d="M123 7c6 7 5 12 1 15 6 4 4 10-1 12 3 5-1 9-6 9"/>
+      <!-- cabeça redonda e bochechas fofas -->
+      <path d="M50 48C49 24 101 24 100 48"/><path d="M50 48c-5 9-3 18 3 24M100 48c5 9 3 18-3 24"/>
+      <!-- faixa branca da testa -->
+      <path d="M70 27q2 15-3 30M80 27q-2 15 3 30"/>
+      <!-- olhões -->
+      <circle class="f" cx="59" cy="52" r="7"/><circle cx="61.5" cy="49.5" r="2" fill="var(--klein)" stroke="none"/>
+      <circle class="f" cx="91" cy="52" r="7"/><circle cx="93.5" cy="49.5" r="2" fill="var(--klein)" stroke="none"/>
+      <!-- focinho -->
+      <ellipse class="f" cx="75" cy="63" rx="5.5" ry="4.2"/><path d="M68 70q7 4 14 0"/>
+      <!-- juba do peito -->
+      <path d="M53 72c-9 8-4 14 3 14-3 7 5 10 11 7 3 6 13 6 16 0 6 3 14 0 11-7 7 0 12-6 3-14"/>
+      <!-- roupinha -->
+      <path d="M57 92c-4 10-6 22-6 36M93 92c4 10 6 22 6 36"/><path d="M58 95q17 7 34 0"/><path d="M63 98v5M70 99.5v5M77 100v5M84 99v5"/>
+      <!-- baguete nas patinhas -->
+      <g transform="rotate(-8 75 113)"><rect x="22" y="106" width="106" height="15" rx="7.5" fill="var(--klein)"/><path d="M36 109l7 9M52 109l7 9M84 109l7 9M100 109l7 9M114 109l5 7"/></g>
+      <ellipse cx="63" cy="113" rx="8" ry="7" fill="var(--klein)"/><path d="M60 116v3M66 116v3"/>
+      <ellipse cx="88" cy="110" rx="8" ry="7" fill="var(--klein)"/><path d="M85 113v3M91 113v3"/>
     </svg>
   </header>
   <div class="busca">
@@ -180,8 +191,8 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
       <label for="arquivo">Importar cópia <span>.json</span><input type="file" id="arquivo" accept=".json,application/json" hidden></label>
     </div>
     <div class="fim">
-      <p class="nota"><span class="mao">guarde uma cópia de vez em quando!</span>As ideias ficam só neste aparelho. <code>v4</code></p>
-      <svg class="doodle" viewBox="0 0 160 100" aria-hidden="true"><g transform="translate(0 46) scale(.78)"><g><path d="M8 52Q2 38 15 31Q20 15 37 14Q50 3 63 14Q80 15 85 31Q98 38 92 52"/><path d="M8 52Q18 42 29 43Q39 35 50 37Q61 35 71 43Q82 42 92 52"/><path d="M15 31Q24 35 29 43M37 14Q44 26 40 38M63 14Q56 26 60 38M85 31Q76 35 71 43"/></g></g><g transform="translate(100 0)"><g><path d="M14 44 20 94h20l6-50"/><path d="M10 44h40"/><path d="M12 44c-3-8 5-13 10-9 2-9 14-9 16 0 5-4 13 1 10 9"/><circle cx="34" cy="24" r="4.5"/><path d="M34 19.5q2-8 8-11"/><path d="M24 36 18 6h-6"/><path d="M18 62c4 3 8-3 12 0s8 3 12 0M19.5 76c4 3 7-3 10.5 0s7 3 10.5 0"/></g></g></svg>
+      <svg class="doodle prateleira" viewBox="0 0 340 100" aria-hidden="true"><g transform="translate(0 56) scale(.62)"><path d="M8 52Q2 38 15 31Q20 15 37 14Q50 3 63 14Q80 15 85 31Q98 38 92 52"/><path d="M8 52Q18 42 29 43Q39 35 50 37Q61 35 71 43Q82 42 92 52"/><path d="M15 31Q24 35 29 43M37 14Q44 26 40 38M63 14Q56 26 60 38M85 31Q76 35 71 43"/></g><g transform="translate(70 4)"><path d="M14 44 20 94h20l6-50"/><path d="M10 44h40"/><path d="M12 44c-3-8 5-13 10-9 2-9 14-9 16 0 5-4 13 1 10 9"/><circle cx="34" cy="24" r="4.5"/><path d="M34 19.5q2-8 8-11"/><path d="M24 36 18 6h-6"/><path d="M18 62c4 3 8-3 12 0s8 3 12 0M19.5 76c4 3 7-3 10.5 0s7 3 10.5 0"/></g><g transform="translate(132 58)"><circle cx="20" cy="20" r="17"/><path d="M6 10q12 10 0 20M34 10q-12 10 0 20"/></g><g transform="translate(186 20)"><rect x="3" y="3" width="54" height="74" rx="9"/><rect x="9" y="11" width="42" height="58" rx="3"/><circle class="f" cx="30" cy="7" r="1.4"/><path d="M15 21h24M15 29h17M15 37h21"/><path d="M15 50c4-6 8 6 12 0s8 6 12 0"/></g><g transform="translate(262 72)"><path d="M16 11C10 2 0 8 6 15C0 22 10 28 16 19H52C58 28 68 22 62 15C68 8 58 2 52 11Z"/></g><path d="M0 99h340" stroke-dasharray="2 6"/></svg>
+      <p class="nota"><span class="mao">guarde uma cópia de vez em quando!</span>As ideias ficam só neste aparelho. <code>v6</code></p>
     </div>
   </section>
 </main>
@@ -194,7 +205,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
 <div id="sheet" hidden>
   <div class="folha" role="dialog" aria-modal="true">
     <section id="modo-gravar" hidden>
-      <div class="topo"><div class="ouvindo"><svg class="doodle" viewBox="0 0 64 48" aria-hidden="true"><path d="M20 46c-1-16 4-28 12-28s13 12 12 28"/><path d="M25 21C17 14 9 20 11 32c1 6 7 5 8-1M39 21c8-7 16-1 14 11-1 6-7 5-8-1"/><circle class="f" cx="27" cy="31" r="2"/><circle class="f" cx="37" cy="31" r="2"/><ellipse class="f" cx="32" cy="38" rx="3" ry="2.2"/><path d="M4 18c-3 5-3 11 0 16M60 18c3 5 3 11 0 16"/></svg><h3><span class="ponto"></span>Ouvindo</h3></div><span class="mono" id="tempo">0:00</span></div>
+      <div class="topo"><div class="ouvindo"><svg class="doodle" viewBox="0 0 64 50" aria-hidden="true"><path d="M23 22 11 4c5 1 11 5 15 11M41 22 53 4c-5 1-11 5-15 11"/><path d="M20 30c0-15 24-15 24 0 0 10-5 17-12 17s-12-7-12-17"/><path d="M30 18q1 7-1 13M34 18q-1 7 1 13"/><circle class="f" cx="25.5" cy="31" r="3.2"/><circle class="f" cx="38.5" cy="31" r="3.2"/><ellipse class="f" cx="32" cy="39" rx="2.8" ry="2.1"/><path d="M4 20c-3 5-3 11 0 16M60 20c3 5 3 11 0 16"/></svg><h3><span class="ponto"></span>Ouvindo</h3></div><span class="mono" id="tempo">0:00</span></div>
       <p id="ao-vivo" aria-live="polite"></p>
       <div class="regua" id="regua" aria-hidden="true"></div>
       <div class="regua-n" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span></div>
@@ -233,7 +244,7 @@ const CHAVE = "ideias.v1", CHAVE_CATS = "ideias.categorias";
 const CORES = ["#0e9fb3", "#2f9e6e", "#d9467a", "#e08a1e", "#8b5cf6", "#a16207", "#64748b", "#c2410c"];
 const PADRAO = [["trabalho", "Trabalho"], ["casa", "Casa"], ["pessoal", "Pessoal"], ["compras", "Compras"]].map(([id, nome], k) => ({ id, nome, cor: CORES[k] }));
 const $ = s => document.querySelector(s);
-const DESENHO = document.querySelector(".fim svg").outerHTML;
+const DESENHO = document.querySelector(".prateleira").outerHTML;
 const ler = (k, padrao) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : padrao; } catch { return padrao; } };
 let ideias = ler(CHAVE, []);
 let cats = ler(CHAVE_CATS, PADRAO);
@@ -293,7 +304,7 @@ function mostrar(){
   $("#total").innerHTML = `<b>${String(n).padStart(2, "0")}</b> ${n === 1 ? "ideia" : "ideias"}`;
   $("#n-cats").textContent = cats.length;
   const alvo = $("#ideias");
-  if (!n) { alvo.innerHTML = `<div class="vazio"><div><b>Nenhuma ideia ainda</b><p>Toque em Gravar ideia e fale. O texto é salvo aqui, com a hora.</p></div>${DESENHO}</div>`; return; }
+  if (!n) { alvo.innerHTML = `<div class="vazio">${DESENHO}<b>Nenhuma ideia ainda</b><p>Toque em Gravar ideia e fale. O texto é salvo aqui, com a hora.</p></div>`; return; }
   if (!lista.length) { alvo.innerHTML = `<div class="vazio"><b>Nada encontrado.</b><p>${q ? `Nenhuma ideia com “${esc(q)}” ${filtro ? "nesta categoria" : ""}.` : "Nenhuma ideia nesta categoria."}</p></div>`; return; }
   let html = "", atual = null, bloco = [];
   const fecha = () => { if (atual) html += `<section class="dia"><h2><span>${atual}</span><span>${String(bloco.length).padStart(2, "0")}</span></h2><ul class="painel">${bloco.join("")}</ul></section>`; };
