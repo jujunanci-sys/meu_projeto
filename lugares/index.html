@@ -380,6 +380,8 @@ h1 .ac .estrela{left:50%;right:auto;top:-.16em;width:.46em;height:.46em;margin-l
 .fbar .fnum{flex:1;text-align:center}
 .fbar .fdel{font-size:13px}
 .fnav{position:absolute;top:45%;font-size:26px}.fant{left:10px}.fprox{right:10px}
+/* dois toques seguidos não aproximam a tela */
+html,body,button,a,input,label,select,textarea{touch-action:manipulation}
 </style>
 
 <div class="pad"><div class="wrap layout">
@@ -410,7 +412,7 @@ h1 .ac .estrela{left:50%;right:auto;top:-.16em;width:.46em;height:.46em;margin-l
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 38</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 39</p>
     </footer>
   </section>
 </div></div>
@@ -776,7 +778,7 @@ async function verFoto(id,i){const l=await FOTOS.lista(id);if(!l[i])return;let a
   const aplica=()=>{z=Math.min(8,Math.max(1,z));if(z===1){x=0;y=0}img.style.transform=`translate(${x}px,${y}px) scale(${z})`};
   const mostra=()=>{img.src=l[at].url;z=1;aplica();v.querySelector(".fnum").textContent=l.length>1?`${at+1} de ${l.length}`:""};mostra();
   palco.addEventListener("pointerdown",e=>{palco.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){const[a,b]=[...pts.values()];d0=Math.hypot(a.x-b.x,a.y-b.y);z0=z}
-    if(pts.size===1){const t=Date.now();if(t-ultimoToque<300){z=z>1?1:2.5;aplica()}ultimoToque=t}});
+});
   palco.addEventListener("pointermove",e=>{const p0=pts.get(e.pointerId);if(!p0)return;if(pts.size===1&&z>1){x+=e.clientX-p0.x;y+=e.clientY-p0.y;aplica()}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pts.size===2){const[a,b]=[...pts.values()];z=z0*Math.hypot(a.x-b.x,a.y-b.y)/d0;aplica()}});
   const solta=e=>pts.delete(e.pointerId);palco.addEventListener("pointerup",solta);palco.addEventListener("pointercancel",solta);
@@ -902,7 +904,6 @@ function ligarGestos(el){
   el.addEventListener("pointerup",fim);el.addEventListener("pointercancel",fim);
   el.addEventListener("click",e=>{if(arrastou){e.stopPropagation();e.preventDefault();arrastou=false}},true);
   el.addEventListener("wheel",e=>{if(lmap)return;e.preventDefault();const p=loc(e);svgZoom(p.x,p.y,e.deltaY<0?1.25:.8)},{passive:false});
-  el.addEventListener("dblclick",e=>{if(lmap)return;e.preventDefault();const p=loc(e);svgZoom(p.x,p.y,1.8)});
 }
 function botaoMapa(z,btn){
   const el=$("map");if(!el)return;
