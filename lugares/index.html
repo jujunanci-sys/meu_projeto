@@ -223,7 +223,6 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:14px 
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 18s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z"/><circle cx="10" cy="8" r="2.2"/></svg>
       <div>Partida<b id="origem"></b><a id="origemLink" target="_blank" rel="noopener">Ver no mapa</a></div>
     </div>
-    <div class="progress" id="dial"><div class="dialc"><b id="pct">0<sup>%</sup></b><span id="dialTxt">nenhum lugar ainda</span></div><div class="track"><i id="bar"></i></div></div>
   </aside>
 
   <section>
@@ -244,7 +243,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:14px 
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 15</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 16</p>
     </footer>
   </section>
 </div></div>
@@ -306,12 +305,7 @@ $("fCats").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(
 drawCats();
 
 /* ---------- mostrador ---------- */
-function drawDial(){
-  const total=places.length,done=places.filter(p=>p.visitado).length,f=total?done/total:0;
-  $("bar").style.width=(f*100)+"%";
-  $("pct").innerHTML=Math.round(f*100)+"<sup>%</sup>";
-  $("dialTxt").textContent=total?`${done} de ${total} ${total===1?"lugar visitado":"lugares visitados"}`:"nenhum lugar ainda";
-}
+function drawDial(){}
 
 
 /* ---------- armazenamento: banco na nuvem (artifact) ou navegador ---------- */
