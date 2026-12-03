@@ -332,7 +332,7 @@ body{font-weight:500}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 25</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 26</p>
     </footer>
   </section>
 </div></div>
@@ -535,6 +535,11 @@ function agrupar(list,semCor){
     if(alvo){alvo.m.push(p);const n=alvo.m.length;alvo.c={lat:alvo.c.lat+(g.lat-alvo.c.lat)/n,lon:alvo.c.lon+(g.lon-alvo.c.lon)/n}}
     else gs.push({c:g,m:[p]});
   }
+  /* uma cidade aparece numa região só: grupos com a mesma cidade principal viram um */
+  const principal=G=>{const cont={};G.m.forEach(p=>{const c=(p.cidade||"").trim().toLowerCase();if(c)cont[c]=(cont[c]||0)+1});return Object.keys(cont).sort((a,b)=>cont[b]-cont[a])[0]||""};
+  for(let i=0;i<gs.length;i++){const ci=principal(gs[i]);if(!ci)continue;
+    for(let j=gs.length-1;j>i;j--)if(principal(gs[j])===ci){gs[i].m.push(...gs[j].m);gs.splice(j,1)}
+    const cs=gs[i].m.map(geo);gs[i].c={lat:cs.reduce((x,y)=>x+y.lat,0)/cs.length,lon:cs.reduce((x,y)=>x+y.lon,0)/cs.length}}
   for(const G of gs){
     const pend=G.m.filter(p=>!p.visitado),vis=G.m.filter(p=>p.visitado),ordem=[];let at=ORIG;
     while(pend.length){let i=0;pend.forEach((p,j)=>{if(kmEntre(at,geo(p))<kmEntre(at,geo(pend[i])))i=j});at=geo(pend[i]);ordem.push(pend.splice(i,1)[0])}
