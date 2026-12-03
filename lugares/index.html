@@ -244,7 +244,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:14px 
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 14</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 15</p>
     </footer>
   </section>
 </div></div>
@@ -909,5 +909,18 @@ $("importar").addEventListener("change",async e=>{
 render();
 start();
 carregarMapaReal();
+/* ---------- aberto por um atalho do iPhone: ?novo=texto compartilhado ----------
+   Ex.: o Google Maps compartilha "Disney Springs\nhttps://maps.app.goo.gl/…".
+   A primeira linha que não é link vira a busca; o primeiro link vai para Observações. */
+(()=>{
+  const u=new URL(location.href);if(!u.searchParams.has("novo"))return;
+  const txt=(u.searchParams.get("novo")||"").trim();
+  u.searchParams.delete("novo");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);
+  const links=txt.match(/https?:\/\/\S+/g)||[];
+  const q=(txt.replace(/https?:\/\/\S+/g,"\n").split(/\n/).map(x=>x.trim()).filter(Boolean)[0]||"").slice(0,200);
+  editing=null;resetForm();openSheet();
+  if(q){$("fBusca").value=q;if(q.length>=3)buscar(q)}
+  if(links.length)$("fNotas").value=("Link: "+links[0]).slice(0,1000);
+})();
 }
 </script>
