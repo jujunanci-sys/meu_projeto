@@ -1,5 +1,5 @@
 // Service worker do app "Ideias": guarda o app no aparelho para abrir sem internet.
-const VERSAO = "ideias-v1";
+const VERSAO = "ideias-v4";
 const APP = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
