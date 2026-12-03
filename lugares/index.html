@@ -16,7 +16,7 @@
 --bg:light-dark(#eaeae7,#111112);--card:light-dark(#f7f7f5,#1d1d1f);--field:light-dark(#e9e9e7,#28282b);
 --ink:light-dark(#111111,#f2f2f0);--mut:light-dark(#8b8b8b,#8f8f94);--hair:light-dark(#cfcfcc,#333336);
 --solid:light-dark(#111111,#f2f2f0);--onsolid:light-dark(#f3f3f1,#111111);--red:#e5322d;
---p-parque:#A894AB;--p-rest:#E3E8D9;--p-nat:#869A8D;--p-passeio:#CBD5E0;--p-compras:#CBD5E0;--p-museu:#837480;--p-outro:#bcbcbc}
+--p-parque:#B27BBA;--p-rest:#D6EAB2;--p-nat:#5E9F78;--p-passeio:#A9C6EA;--p-compras:#A9C6EA;--p-museu:#8B5C83;--p-outro:#bcbcbc}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -276,7 +276,7 @@ h1,h2,h3,.cardp h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;
 .cardp.aberto h3{font-size:26px}
 b,strong{font-weight:500}
 /* mapa claro mais sóbrio */
-.map .leaflet-tile-pane{filter:saturate(.45) contrast(.96) brightness(1.02)}
+.map .leaflet-tile-pane{filter:saturate(.85) brightness(1.02)}
 
 /* grade sempre alinhada: todos os quadradinhos com a mesma altura; detalhes abrem numa meia aba */
 .cards{grid-auto-rows:146px;align-items:stretch}
@@ -302,6 +302,16 @@ h1{-webkit-text-stroke-width:1.5px}
 body{font-weight:500}
 .pill,.cacts a,.cacts button,.cacts .lbtn,.seg button,b,strong,label{font-weight:600}
 .ccat,.addr,.notes,.origin{font-weight:500}
+
+/* espaçamento entre letras: a serifa com contorno pede ar; textos pequenos levemente abertos */
+h1,h2,h3,.cardp h3,.phead h2,.dock button{letter-spacing:.012em;word-spacing:.04em}
+h1{letter-spacing:.01em}
+.cardp h3{line-height:1.16}
+.detp .cardp.aberto h3{letter-spacing:.008em;line-height:1.08}
+body{letter-spacing:.005em}
+.ccat,.addr,.notes,.cacts a,.cacts .lbtn,.pill,.mapnote,.maphint,small{letter-spacing:.012em}
+
+.cards .cardp .abre{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 
 <div class="pad"><div class="wrap layout">
@@ -332,7 +342,7 @@ body{font-weight:500}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 26</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 27</p>
     </footer>
   </section>
 </div></div>
@@ -518,9 +528,9 @@ const distOf=p=>{const g=geo(p);return g?kmEntre(ORIG,g):null};
 const fmtKm=d=>d<2?"bem perto":`≈ ${Math.round(d)} km · ${Math.round(d/1.609)} mi`;
 const RAIO=10;
 /* cada região (lugares perto uns dos outros) tem sua cor, da mais perto para a mais longe da partida */
-const PALETA=["#A894AB","#CBD5E0","#869A8D","#E3E8D9","#837480"];
+const PALETA=["#B27BBA","#A9C6EA","#5E9F78","#D6EAB2","#8B5C83"];
 /* traço legível sobre cada cor da paleta: claro nas escuras, preto nas claras */
-const TOM={"parque":"#a894ab","museu":"#837480","nat":"#869a8d"};
+const TOM={"parque":"#b27bba","museu":"#8B5C83","nat":"#5e9f78"};
 function traco(c){const m=/^#([0-9a-f]{6})$/i.exec(String(c));if(!m)return"#111";const v=[0,2,4].map(i=>{const x=parseInt(m[1].slice(i,i+2),16)/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}),L=.2126*v[0]+.7152*v[1]+.0722*v[2];return L<.18?"#f7f4ee":"#111"}
 let coresDe=null,coresMapa=new Map();
 function corDe(p){
