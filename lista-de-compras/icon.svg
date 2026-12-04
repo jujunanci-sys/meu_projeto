@@ -1,11 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" fill="#FCFBF9"/>
-  <!-- sacola, levemente inclinada -->
-  <g transform="rotate(-6 256 300)">
-    <path d="M188 214V170c0-40 26-66 68-66s68 26 68 66v44" fill="none" stroke="#15161C" stroke-width="16" stroke-linecap="round"/>
-    <path d="M112 196h288l-18 220a26 26 0 0 1-26 24H156a26 26 0 0 1-26-24z" fill="#15161C"/>
-    <rect x="112" y="196" width="288" height="26" fill="#2B2C33"/>
-    <circle cx="188" cy="214" r="9" fill="#FCFBF9"/><circle cx="324" cy="214" r="9" fill="#FCFBF9"/>
-    <path d="M256 396c-46-30-72-54-72-84a35 35 0 0 1 72-13 35 35 0 0 1 72 13c0 30-26 54-72 84z" fill="#FFD76A"/>
-  </g>
+  <defs>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <linearGradient id="pk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7A3C2"/><stop offset="1" stop-color="#E85A8C"/></linearGradient>
+    <linearGradient id="yl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#F2B92E"/></linearGradient>
+    <linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0624F"/><stop offset="1" stop-color="#C33424"/></linearGradient>
+    <linearGradient id="acr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB3CC" stop-opacity=".95"/><stop offset="1" stop-color="#F48AB0" stop-opacity=".85"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="#F1EEE8"/>
+  <rect width="512" height="512" fill="#000" filter="url(#grain)"/>
+  <ellipse cx="256" cy="372" rx="190" ry="14" fill="#000" opacity=".12"/>
+  <rect x="104" y="170" width="92" height="190" rx="12" fill="url(#pk)"/>
+  <rect x="104" y="170" width="92" height="190" rx="12" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>
+  <rect x="212" y="214" width="62" height="146" rx="18" fill="url(#yl)"/>
+  <rect x="226" y="190" width="34" height="30" rx="8" fill="#15161C"/>
+  <path d="M290 360v-58c0-30 22-52 56-52h22c34 0 46 28 46 56v54z" fill="url(#rd)"/>
+  <rect x="286" y="342" width="132" height="22" rx="11" fill="#fff" stroke="#15161C" stroke-width="5"/>
+  <rect x="318" y="282" width="62" height="10" rx="5" fill="#fff"/>
+  <rect x="76" y="352" width="360" height="48" rx="14" fill="url(#acr)"/>
+  <rect x="76" y="352" width="360" height="10" rx="5" fill="#fff" opacity=".55"/>
+  <circle cx="100" cy="378" r="7" fill="#fff" stroke="#999" stroke-width="2"/>
+  <circle cx="412" cy="378" r="7" fill="#fff" stroke="#999" stroke-width="2"/>
 </svg>
