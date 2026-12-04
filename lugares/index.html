@@ -459,7 +459,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 45</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 46</p>
     </footer>
   </section>
 </div></div>
@@ -647,6 +647,21 @@ const fmtKm=d=>d<2?"bem perto":`≈ ${Math.round(d)} km · ${Math.round(d/1.609)
 /* roteiro: só entram juntos lugares que ficam perto de TODOS os outros do mesmo grupo
    (no máximo PERTO km entre quaisquer dois), para dar para fazer tudo no mesmo passeio */
 const PERTO=4;
+/* nome de cada roteiro: a área conhecida mais perto do meio do roteiro (até 3,5 km);
+   sem nenhuma por perto, o nome do primeiro lugar do roteiro */
+const AREAS=[["Magic Kingdom",28.4177,-81.5812],["Epcot",28.3747,-81.5494],["Hollywood Studios",28.3575,-81.5583],["Animal Kingdom",28.3553,-81.5901],
+  ["Disney Springs",28.3700,-81.5194],["Lake Buena Vista",28.3880,-81.5070],["Universal",28.4740,-81.4680],["International Drive",28.4433,-81.4685],
+  ["I-Drive Sul e Convention Center",28.4220,-81.4710],["SeaWorld",28.4110,-81.4610],["Vineland e Outlets",28.3889,-81.4914],["Dr. Phillips",28.4500,-81.4900],
+  ["Mall at Millenia",28.4850,-81.4310],["Florida Mall",28.4470,-81.3960],["Downtown Orlando",28.5420,-81.3790],["Winter Park",28.5960,-81.3510],
+  ["Aeroporto de Orlando",28.4310,-81.3080],["Lake Nona",28.3800,-81.2500],["Celebration",28.3190,-81.5420],["Old Town e W 192",28.3326,-81.5225],
+  ["Centro de Kissimmee",28.2920,-81.4080],["ChampionsGate",28.2620,-81.6240],["Reunion",28.2660,-81.5900],["Clermont",28.5494,-81.7729],
+  ["Sanford",28.8000,-81.2730],["Kennedy Space Center",28.5729,-80.6490],["Cocoa Beach",28.3200,-80.6076],["Legoland",27.9890,-81.6900],
+  ["Busch Gardens",28.0372,-82.4194],["Downtown Tampa",27.9506,-82.4572],["Clearwater Beach",27.9770,-82.8270],["Daytona Beach",29.2108,-81.0228]];
+function nomeArea(G){
+  const cs=G.m.map(geo),c={lat:cs.reduce((a,x)=>a+x.lat,0)/cs.length,lon:cs.reduce((a,x)=>a+x.lon,0)/cs.length};
+  let best=null,bd=3.5;for(const[n,lat,lon]of AREAS){const d=kmEntre(c,{lat,lon});if(d<bd){bd=d;best=n}}
+  return best;
+}
 const fmtTrecho=d=>d<1?`${Math.max(50,Math.round(d*20)*50)} m`:`${d.toFixed(1).replace(".",",")} km`;
 /* cada região (lugares perto uns dos outros) tem sua cor, da mais perto para a mais longe da partida */
 const PALETA=["#6B256F","#93B4DB","#194B32","#D0E4AE","#35122E"];
@@ -657,8 +672,12 @@ function traco(c){const m=/^#([0-9a-f]{6})$/i.exec(String(c));if(!m)return"#111"
 let coresDe=null,coresMapa=new Map(),coresRegiao=new Map();
 function prepCores(){if(coresDe===places)return;coresDe=places;coresMapa=new Map();coresRegiao=new Map();const N=PALETA.length;
   const{gs,sem}=agrupar(places,true);
-  gs.forEach((G,i)=>{coresRegiao.set(G.m[0].id,PALETA[i%N]);G.m.forEach(q=>coresMapa.set(q.id,PALETA[i%N]))});
-  sem.forEach((q,j)=>coresMapa.set(q.id,PALETA[(j*3+1)%N]))}
+  gs.forEach((G,i)=>{const c=corN(i);coresRegiao.set(G.m[0].id,c);G.m.forEach(q=>coresMapa.set(q.id,c))});
+  sem.forEach(q=>coresMapa.set(q.id,"#B8B2A7"))}
+/* cor do roteiro n: as 5 da paleta primeiro; depois cores novas, cada uma num tom diferente (ângulo de ouro), alternando escura e clara */
+function corN(i){if(i<PALETA.length)return PALETA[i];const k=i-PALETA.length,h=(k*137.508+20)%360,sat=.55,l=k%2?.74:.36;
+  const f=n=>{const a=(n+h/30)%12,c=l-sat*Math.min(l,1-l)*Math.max(-1,Math.min(a-3,9-a,1));return Math.round(c*255).toString(16).padStart(2,"0")};
+  return "#"+f(0)+f(8)+f(4)}
 function corDe(p){prepCores();return coresMapa.get(p.id)||PALETA[0]}
 function corRegiao(G){prepCores();return coresRegiao.get(G.m[0].id)||corDe(G.m[0])}
 function agrupar(list,semCor){
@@ -687,7 +706,9 @@ function agrupar(list,semCor){
     G.lugar=cs.length?cs[0]:"ZIP "+String(G.m[0].zip).slice(0,5);
   }
   gs.sort((a,b)=>a.d-b.d);
-  gs.forEach((G,i)=>G.nome=`Roteiro ${i+1} · ${G.lugar}`);
+  const usados=new Set();
+  gs.forEach((G,i)=>{const pri=(G.m.find(p=>!p.visitado)||G.m[0]).nome;let n=nomeArea(G)||pri;
+    if(usados.has(n))n=n===pri?`${n} e arredores`:`${n} · ${pri}`;usados.add(n);G.nome=`Roteiro ${i+1} · ${n}`});
   if(!semCor)for(const G of gs)G.cor=corRegiao(G);
   return{gs,sem};
 }
