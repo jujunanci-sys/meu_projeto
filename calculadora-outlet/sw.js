@@ -1,6 +1,6 @@
 // Funciona sem internet: guarda o app no aparelho e atualiza quando houver conexão.
-const CACHE = "outlet-v4";
-const APP = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
+const CACHE = "outlet-v5";
+const APP = ["./", "./index.html", "./manifest.webmanifest", "./icons/etiqueta-192.png", "./icons/etiqueta-512.png", "./icons/etiqueta-apple-180.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(APP)).then(() => self.skipWaiting()));
