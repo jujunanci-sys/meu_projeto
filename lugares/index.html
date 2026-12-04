@@ -188,7 +188,18 @@ label{display:block;font-size:13px;font-weight:500;color:var(--mut);margin:14px 
 .cacts,.cardp>.lojas,.cardp>.confirm{grid-column:1/-1}
 .cacts{align-items:center;flex-wrap:wrap;gap:6px}
 .ghead a{min-height:40px;display:inline-flex;align-items:center}
-.ghead .gadd{font:600 14px Inter,sans-serif;border:0;border-radius:999px;padding:10px 16px;min-height:40px;background:var(--solid);color:var(--onsolid);white-space:nowrap;cursor:pointer}
+.rotbar{margin:0 4px 18px}
+.rotpan{background:var(--card);border-radius:24px;padding:18px;margin:0 0 26px}
+.rotpan h2{font:800 22px/1.1 "Inter Tight",sans-serif;margin:0 0 12px}
+.rotpan input{margin:6px 0 10px}
+.rotdica{font-size:13px;color:var(--mut);margin:4px 2px 10px}
+.rotdica.err{color:#c0392b}
+.rotpan .pill small{opacity:.65;font-size:12px}
+.rotacts{display:flex;gap:10px;align-items:center;margin-top:16px}
+.rotacts .x{font:500 14px Inter,sans-serif;border:0;background:none;color:var(--mut);cursor:pointer;padding:10px}
+.rotmeu{font-size:13px;color:var(--mut);margin:-6px 4px 12px}
+.rotmeu button{border:0;background:none;padding:4px 2px;font:600 13px Inter,sans-serif;color:var(--ink);text-decoration:underline;cursor:pointer}
+.ghead .gadd,.rotbar .gadd,.rotacts .gadd{font:600 14px Inter,sans-serif;border:0;border-radius:999px;padding:10px 16px;min-height:40px;background:var(--solid);color:var(--onsolid);white-space:nowrap;cursor:pointer}
 .cacts a,.cacts button,.cacts .lbtn{min-height:40px;flex:0 0 auto}
 .cacts .sp{flex:1}
 .cacts button.ic{width:36px;padding:0;justify-content:center;border-radius:50%}
@@ -461,7 +472,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 50</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 51</p>
     </footer>
   </section>
 </div></div>
@@ -638,6 +649,7 @@ $("form").addEventListener("submit",async e=>{
     notas:$("fNotas").value.trim(),visitado:old?.visitado||false,criado:old?.criado||Date.now()};
   if(cat==="Compras"&&tiposSel.length)p.tipos=TIPOS_COMPRA.filter(t=>tiposSel.includes(t));
   if(old?.lojas)p.lojas=old.lojas;
+  if(old?.roteiro)p.roteiro=old.roteiro;
   if(picked&&picked.sig===assin()){p.lat=picked.lat;p.lon=picked.lon}
   try{await store.put(p);closeSheet()}
   catch(er){$("err").hidden=false;$("err").textContent=er?.code==="quota_exceeded"?"A lista está cheia. Apague alguns lugares para adicionar outros.":"O lugar não foi salvo. Verifique a conexão e tente de novo."}
@@ -666,7 +678,8 @@ const PERTO=4;
 const OUTLETS=[
   {chave:"vineland",titulo:"Outlet Vineland",nome:"Orlando Vineland Premium Outlets",endereco:"Vineland Ave",numero:"8200",cidade:"Orlando",zip:"32821",lat:28.3881,lon:-81.4908,re:/vineland/i},
   {chave:"intl",titulo:"Outlet International Drive",nome:"Orlando International Premium Outlets",endereco:"International Dr",numero:"4951",cidade:"Orlando",zip:"32819",lat:28.4703,lon:-81.4518,re:/international|i-?drive/i}];
-function outletDe(p){
+const rotDe=p=>String(p.roteiro||"").trim();
+function outletDe(p){if(rotDe(p))return null;
   const g=geo(p);
   for(const o of OUTLETS)if(Number.isFinite(p.lat)&&g&&kmEntre(g,o)<=.7)return o;
   if(/outlet/i.test(p.nome||"")){const t=[p.nome,p.endereco].join(" ");const o=OUTLETS.find(o=>o.re.test(t));if(o)return o;
@@ -697,7 +710,7 @@ function traco(c){const m=/^#([0-9a-f]{6})$/i.exec(String(c));if(!m)return"#111"
 /* cada região tem uma cor da paleta, e todos os lugares dela usam essa mesma cor */
 let coresDe=null,coresMapa=new Map(),coresRegiao=new Map();
 /* recalcula as cores sempre que muda algum lugar (entra, sai, muda de endereço), mesmo que a lista seja a mesma */
-const assinCores=()=>places.map(p=>{const g=geo(p);return p.id+(g?":"+g.lat+","+g.lon:"")+(p.cidade||"")+(p.visitado?"v":"")}).join("|");
+const assinCores=()=>places.map(p=>{const g=geo(p);return p.id+(g?":"+g.lat+","+g.lon:"")+(p.cidade||"")+(p.visitado?"v":"")+"#"+rotDe(p)}).join("|");
 function prepCores(){const sg=assinCores();if(coresDe===sg)return;coresDe=sg;coresMapa=new Map();coresRegiao=new Map();const N=PALETA.length;
   const{gs,sem}=agrupar(places,true);
   gs.forEach((G,i)=>{const c=corN(i);coresRegiao.set(G.m[0].id,c);G.m.forEach(q=>coresMapa.set(q.id,c))});
@@ -709,7 +722,7 @@ function corN(i){if(i<PALETA.length)return PALETA[i];const k=i-PALETA.length,h=(
 function corDe(p){prepCores();return coresMapa.get(p.id)||PALETA[0]}
 function corRegiao(G){prepCores();return coresRegiao.get(G.m[0].id)||corDe(G.m[0])}
 function agrupar(list,semCor){
-  const todos=list.filter(geo).sort((a,b)=>distOf(a)-distOf(b)),sem=list.filter(p=>!geo(p)),com=todos.filter(p=>!outletDe(p));
+  const todos=list.filter(geo).sort((a,b)=>distOf(a)-distOf(b)),sem=list.filter(p=>!geo(p)),com=todos.filter(p=>!outletDe(p)&&!rotDe(p));
   /* junta sempre os dois grupos mais próximos, medindo pelo par de lugares mais distante entre eles */
   const pts=com.map(geo),D=pts.map(a=>pts.map(b=>kmEntre(a,b)));
   let cl=com.map((p,i)=>[i]);
@@ -725,6 +738,10 @@ function agrupar(list,semCor){
   const gs=cl.map(ix=>{let mx=0;for(const x of ix)for(const y of ix)if(D[x][y]>mx)mx=D[x][y];return{m:ix.map(i=>com[i]),span:mx}});
   for(const o of OUTLETS){const m=todos.filter(p=>outletDe(p)===o);if(!m.length)continue;
     let mx=0;for(const a of m)for(const b of m){const d=kmEntre(geo(a),geo(b));if(d>mx)mx=d}gs.push({m,span:mx,outlet:o})}
+  /* roteiros criados por você: os lugares marcados ficam juntos, perto ou longe */
+  const meus=[...new Set(todos.map(rotDe).filter(Boolean))];
+  for(const r of meus){const m=todos.filter(p=>rotDe(p)===r);
+    let mx=0;for(const a of m)for(const b of m){const d=kmEntre(geo(a),geo(b));if(d>mx)mx=d}gs.push({m,span:mx,meu:r})}
   for(const G of gs){
     const pend=G.m.filter(p=>!p.visitado),vis=G.m.filter(p=>p.visitado),ordem=[];let at=ORIG;
     while(pend.length){let i=0;pend.forEach((p,j)=>{if(kmEntre(at,geo(p))<kmEntre(at,geo(pend[i])))i=j});at=geo(pend[i]);ordem.push(pend.splice(i,1)[0])}
@@ -737,7 +754,7 @@ function agrupar(list,semCor){
   }
   gs.sort((a,b)=>a.d-b.d);
   const usados=new Set();
-  gs.forEach((G,i)=>{const pri=(G.m.find(p=>!p.visitado)||G.m[0]).nome;let n=G.outlet?G.outlet.titulo:nomeArea(G)||pri;
+  gs.forEach((G,i)=>{const pri=(G.m.find(p=>!p.visitado)||G.m[0]).nome;let n=G.meu||(G.outlet?G.outlet.titulo:nomeArea(G)||pri);
     if(usados.has(n))n=n===pri?`${n} e arredores`:`${n} · ${pri}`;usados.add(n);G.nome=`Roteiro ${i+1} · ${n}`});
   if(!semCor)for(const G of gs)G.cor=corRegiao(G);
   const faltam=OUTLETS.filter(o=>!places.some(p=>outletDe(p)===o));
@@ -1171,11 +1188,19 @@ function render(){queueMicrotask(drawDet);
   else if(!v.length)$("list").innerHTML=`<div class="empty"><b>Nada encontrado</b><p>Tente outra palavra na busca.</p></div>`;
   else if(view==="grupos"){
     const{gs,sem,faltam}=agrupar(v);
+    const painel=!canWrite?"":!criarRot?`<div class="rotbar"><button type="button" class="gadd" data-a="rotNovo">+ Criar roteiro</button></div>`
+      :`<section class="rotpan" aria-label="${criarRot.orig?"Editar roteiro":"Criar roteiro"}"><h2>${criarRot.orig?"Editar roteiro":"Novo roteiro"}</h2>
+      <label for="rotNome">Nome do roteiro</label><input id="rotNome" maxlength="40" placeholder="Ex.: Dia de compras" value="${esc(criarRot.nome)}">
+      <p class="rotdica">Marque os lugares deste roteiro (${criarRot.sel.size} ${criarRot.sel.size===1?"marcado":"marcados"}). Eles saem dos roteiros automáticos.</p>
+      <div class="cats">${[...places].sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR")).map(p=>{const r=rotDe(p);return `<button type="button" class="pill" data-a="rotSel" data-id="${esc(p.id)}" aria-pressed="${criarRot.sel.has(p.id)}">${esc(p.nome)}${r&&r!==criarRot.orig?` <small>· ${esc(r)}</small>`:""}</button>`}).join("")}</div>
+      <p class="rotdica err" id="rotErr" hidden></p>
+      <div class="rotacts"><button type="button" class="gadd" data-a="rotSalvar">${criarRot.orig?"Salvar roteiro":"Criar roteiro"}</button><button type="button" class="x" data-a="rotCancel">Cancelar</button></div></section>`;
     const vazios=faltam.map(o=>`<section class="grp"><div class="ghead"><div><h2>${esc(o.titulo)}</h2><p>${esc(o.nome)} ainda não está na sua lista · ${fmtKm(kmEntre(ORIG,o))} da partida</p></div>
       ${canWrite?`<button type="button" class="gadd" data-a="addOutlet" data-o="${o.chave}">Adicionar o outlet</button>`:""}</div></section>`).join("");
-    $("list").innerHTML=gs.map(G=>{const u=rotaGrupo(G.m),n=G.m.filter(p=>!p.visitado).length;return `
+    $("list").innerHTML=painel+gs.map(G=>{const u=rotaGrupo(G.m),n=G.m.filter(p=>!p.visitado).length;return `
       <section class="grp"><div class="ghead"><div><h2><i class="rdot" style="--c:${G.cor}"></i>${esc(G.nome)}</h2><p>${G.m.length} ${G.m.length===1?"lugar":"lugares"}${G.m.length>1?` · todos a até ${fmtTrecho(G.span)} um do outro`:""} · ${fmtKm(G.d)} da partida</p></div>
       ${u?`<a href="${u}" target="_blank" rel="noopener">${n>1?`Rota com os ${Math.min(n,10)}`:"Rota"}</a>`:""}</div>
+      ${G.meu&&canWrite?`<div class="rotmeu">Criado por você · <button type="button" data-a="rotEditar" data-r="${esc(G.meu)}">Editar</button> · <button type="button" data-a="rotDesfaz" data-r="${esc(G.meu)}">Desfazer roteiro</button></div>`:""}
       <div class="cards">${G.m.map(p=>card(p,false,G.trecho[p.id])).join("")}</div></section>`}).join("")+
       vazios+(sem.length?`<section class="grp"><div class="ghead"><div><h2>Sem localização</h2><p>Adicione o ZIP code da Flórida para pôr estes lugares num roteiro.</p></div></div><div class="cards">${sem.map(p=>card(p)).join("")}</div></section>`:"");
   }
@@ -1368,9 +1393,36 @@ $("busca").addEventListener("input",render);
 $("list").addEventListener("click",e=>{const z=e.target.closest("[data-z]");if(z){botaoMapa(z.dataset.z,z);return}const f=e.target.closest("[data-fit]");if(f){mapFit=f.dataset.fit;render();return}const g=e.target.closest("[data-pin]");if(g)pickPin(g.dataset.pin)});
 $("list").addEventListener("keydown",e=>{const g=e.target.closest("[data-pin]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pickPin(g.dataset.pin)}});
 document.querySelector(".seg").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;view=b.dataset.v;try{localStorage.setItem("lugares-vista",view)}catch(er){}render()});
+/* criar, editar e desfazer roteiros */
+let criarRot=null;
+async function acaoRoteiro(a,b){
+  const erro=t=>{const el=$("rotErr");if(el){el.hidden=false;el.textContent=t}};
+  if(a==="rotNovo"){criarRot={nome:"",sel:new Set(),orig:null};render();setTimeout(()=>$("rotNome")?.focus(),30);return}
+  if(a==="rotCancel"){criarRot=null;render();return}
+  if(a==="rotEditar"){const r=b.dataset.r;criarRot={nome:r,orig:r,sel:new Set(places.filter(p=>rotDe(p)===r).map(p=>p.id))};render();$("list").scrollIntoView({block:"start"});return}
+  if(a==="rotSel"&&criarRot){const id=b.dataset.id;criarRot.sel.has(id)?criarRot.sel.delete(id):criarRot.sel.add(id);render();return}
+  try{
+    if(a==="rotDesfaz"){const r=b.dataset.r;for(const p of places.filter(p=>rotDe(p)===r)){const{roteiro,...q}=p;await store.put(q)}return}
+    if(a==="rotSalvar"&&criarRot){
+      const nome=($("rotNome")?.value||criarRot.nome).trim().replace(/\s+/g," ").slice(0,40);
+      if(!nome){erro("Dê um nome ao roteiro.");$("rotNome")?.focus();return}
+      if(!criarRot.sel.size){erro("Marque pelo menos um lugar.");return}
+      if(nome!==criarRot.orig&&places.some(p=>rotDe(p)===nome)){erro("Já existe um roteiro com esse nome.");return}
+      const sel=criarRot.sel,orig=criarRot.orig;criarRot=null;
+      for(const p of places){
+        const dentro=sel.has(p.id),era=orig&&rotDe(p)===orig;
+        if(dentro&&rotDe(p)!==nome)await store.put({...p,roteiro:nome});
+        else if(!dentro&&era){const{roteiro,...q}=p;await store.put(q)}
+      }
+      render();
+    }
+  }catch(er){$("modo").textContent="A alteração não foi salva. Verifique a conexão e tente de novo."}
+}
+$("list").addEventListener("input",e=>{if(e.target.id==="rotNome"&&criarRot)criarRot.nome=e.target.value});
 const acaoCard=async e=>{
   const b=e.target.closest("[data-a]");if(!b)return;
   const id=b.dataset.id,p=places.find(x=>x.id===id),a=b.dataset.a;
+  if(a&&a.startsWith("rot")){await acaoRoteiro(a,b);return}
   try{
     if(a==="vis"&&p)await store.put({...p,visitado:!p.visitado});
     if(a==="abre"){abrirDet(id);return}
@@ -1440,6 +1492,7 @@ $("importar").addEventListener("change",async e=>{
     const id=typeof x.id==="string"&&/^[A-Za-z0-9_-]{1,60}$/.test(x.id)?x.id:"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     const p={id,nome,endereco,numero:str(x.numero,20),zip:str(x.zip,10),cidade:str(x.cidade,80),categoria:catOf({categoria:str(x.categoria,60)}),
       prioridade:[0,1,2].includes(x.prioridade)?x.prioridade:1,notas:str(x.notas,1000),visitado:x.visitado===true,criado:Number.isFinite(x.criado)?x.criado:Date.now()};
+    {const r=str(x.roteiro,40);if(r)p.roteiro=r}
     if(Array.isArray(x.tipos)){const t=TIPOS_COMPRA.filter(y=>x.tipos.includes(y));if(t.length)p.tipos=t}
     if(Array.isArray(x.lojas))p.lojas=x.lojas.slice(0,100).map(l=>({n:str(l?.n,80),t:str(l?.t,40),v:l?.v===true})).filter(l=>l.n);
     if(Number.isFinite(x.lat)&&Number.isFinite(x.lon)&&Math.abs(x.lat)<=90&&Math.abs(x.lon)<=180){p.lat=x.lat;p.lon=x.lon}
