@@ -150,6 +150,7 @@ button:focus-visible,a:focus-visible,.pill:focus-visible{outline:3px solid var(-
 label{display:block;font-size:13px;font-weight:500;color:var(--mut);margin:14px 0 6px 4px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .cats{display:flex;flex-wrap:wrap;gap:6px}
+.dica{font-weight:400;opacity:.7}
 .cats .pill{background:var(--field)}
 .cats .pill[aria-pressed=true]{background:var(--solid);color:var(--onsolid)}
 .busca{position:relative;margin-top:14px}
@@ -459,7 +460,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 46</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 47</p>
     </footer>
   </section>
 </div></div>
@@ -492,6 +493,8 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
     </div>
     <label id="lCat">Categoria</label>
     <div class="cats" id="fCats" role="group" aria-labelledby="lCat"></div>
+    <div id="fTiposBox" hidden><label id="lTipos">Tipo de compra <span class="dica">(pode marcar mais de um)</span></label>
+    <div class="cats" id="fTipos" role="group" aria-labelledby="lTipos"></div></div>
     <label for="fNotas">Observações</label>
     <textarea id="fNotas" maxlength="1000" placeholder="Horário, preço, quem indicou…"></textarea>
     <button class="save" type="submit" id="fSalvar">Adicionar lugar</button>
@@ -515,7 +518,16 @@ let places=[],editing=null,confirmDel=null,filtro="todos",store=null,canWrite=tr
 $("origem").textContent=ORIGEM;
 $("origemLink").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(ORIGEM);
 
-function drawCats(){
+/* tipos de compra (só para lugares da categoria Compras); um lugar pode ter mais de um */
+const TIPOS_COMPRA=["Roupa","Sapato","Vinil"];
+let tiposSel=[];
+const tiposOf=p=>catOf(p)==="Compras"&&Array.isArray(p.tipos)?TIPOS_COMPRA.filter(t=>p.tipos.includes(t)):[];
+function drawTipos(){
+  $("fTiposBox").hidden=cat!=="Compras";
+  $("fTipos").innerHTML=TIPOS_COMPRA.map(t=>`<button type="button" class="pill" data-t="${esc(t)}" aria-pressed="${tiposSel.includes(t)}">${esc(t)}</button>`).join("");
+}
+$("fTipos").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;const t=b.dataset.t;tiposSel=tiposSel.includes(t)?tiposSel.filter(x=>x!==t):[...tiposSel,t];drawTipos()});
+function drawCats(){drawTipos();
   $("fCats").innerHTML=CATS.map(([c,k])=>`<button type="button" class="pill" style="--c:var(--p-${k})" data-c="${esc(c)}" aria-pressed="${c===cat}"><i></i>${esc(c)}</button>`).join("");
 }
 $("fCats").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){cat=b.dataset.c;drawCats()}});
@@ -608,7 +620,7 @@ let picked=null;
 const assin=()=>[$("fEnd").value.trim(),$("fNum").value.trim(),$("fZip").value.trim()].join("|").toLowerCase();
 function showPicked(){const el=$("fPicked");el.hidden=!picked;if(picked)el.innerHTML=`Localização exata salva${picked.km!=null?` · <b>${esc(fmtKm(picked.km))}</b> da partida`:""}.`}
 function resetForm(){
-  editing=null;picked=null;$("form").reset();clearRes();showPicked();$("fPri").value="1";cat="Passeio / Ponto turístico";drawCats();
+  editing=null;picked=null;$("form").reset();clearRes();showPicked();$("fPri").value="1";cat="Passeio / Ponto turístico";tiposSel=[];drawCats();
   $("formTitle").textContent="Novo lugar";$("fSalvar").textContent="Adicionar lugar";$("err").hidden=true;
 }
 $("abrir").onclick=()=>{resetForm();openSheet()};
@@ -623,6 +635,7 @@ $("form").addEventListener("submit",async e=>{
   const p={id:editing||("l"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),
     nome,endereco,numero:$("fNum").value.trim(),zip:$("fZip").value.trim(),cidade:$("fCidade").value.trim(),categoria:cat,prioridade:+$("fPri").value,
     notas:$("fNotas").value.trim(),visitado:old?.visitado||false,criado:old?.criado||Date.now()};
+  if(cat==="Compras"&&tiposSel.length)p.tipos=TIPOS_COMPRA.filter(t=>tiposSel.includes(t));
   if(old?.lojas)p.lojas=old.lojas;
   if(picked&&picked.sig===assin()){p.lat=picked.lat;p.lon=picked.lon}
   try{await store.put(p);closeSheet()}
@@ -631,7 +644,7 @@ $("form").addEventListener("submit",async e=>{
 function edit(id){
   const p=places.find(x=>x.id===id);if(!p)return;
   resetForm();editing=id;$("fNome").value=p.nome;$("fEnd").value=p.endereco;$("fNum").value=p.numero||"";$("fZip").value=p.zip||"";$("fCidade").value=p.cidade||"";
-  cat=catOf(p);drawCats();$("fPri").value=String(p.prioridade??1);$("fNotas").value=p.notas||"";
+  cat=catOf(p);tiposSel=tiposOf(p);drawCats();$("fPri").value=String(p.prioridade??1);$("fNotas").value=p.notas||"";
   if(Number.isFinite(p.lat)&&Number.isFinite(p.lon)){picked={lat:p.lat,lon:p.lon,sig:assin(),km:kmEntre(ORIG,p)};showPicked()}
   $("formTitle").textContent="Editar lugar";$("fSalvar").textContent="Salvar alterações";openSheet();
 }
@@ -1040,6 +1053,7 @@ let view="grupos";try{{const v=localStorage.getItem("lugares-vista");view=v==="l
 
 /* ---------- busca de endereços (como no app de compras): Photon enquanto digita, Nominatim de reserva ---------- */
 const PHOTON="https://photon.komoot.io",NOMI="https://nominatim.openstreetmap.org";
+function tiposPorOsm(v){return{clothes:["Roupa"],fashion:["Roupa"],boutique:["Roupa"],shoes:["Sapato"],music:["Vinil"]}[v]||[]}
 function catPorTipo(k,v){
   const em=l=>l.split(" ").includes(v||"");
   if(em("theme_park water_park"))return "Parque temático";
@@ -1053,12 +1067,12 @@ function catPorTipo(k,v){
 function dePhoton(f){
   const p=f.properties||{},[lon,lat]=f.geometry.coordinates;
   return{nome:p.name||[p.housenumber,p.street].filter(Boolean).join(" ")||p.city||"Lugar",rua:p.street||"",num:p.housenumber||"",zip:(p.postcode||"").slice(0,10),
-    cidade:p.city||p.town||p.village||p.district||p.locality||"",estado:p.state||"",lat,lon,cat:catPorTipo(p.osm_key,p.osm_value)};
+    cidade:p.city||p.town||p.village||p.district||p.locality||"",estado:p.state||"",lat,lon,cat:catPorTipo(p.osm_key,p.osm_value),tipos:tiposPorOsm(p.osm_value)};
 }
 function deNominatim(r){
   const a=r.address||{};
   return{nome:r.name||[a.house_number,a.road].filter(Boolean).join(" ")||(r.display_name||"").split(",")[0]||"Lugar",rua:a.road||"",num:a.house_number||"",zip:(a.postcode||"").slice(0,10),
-    cidade:a.city||a.town||a.village||a.hamlet||a.suburb||"",estado:a.state||"",lat:+r.lat,lon:+r.lon,cat:catPorTipo(r.category,r.type)};
+    cidade:a.city||a.town||a.village||a.hamlet||a.suburb||"",estado:a.state||"",lat:+r.lat,lon:+r.lon,cat:catPorTipo(r.category,r.type),tipos:tiposPorOsm(r.type)};
 }
 async function buscarEnderecos(q,signal){
   const D=0.7,box=[ORIG.lon-D,ORIG.lat-D,ORIG.lon+D,ORIG.lat+D];
@@ -1101,7 +1115,7 @@ $("fRes").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(b
 function escolher(i){
   const x=resultados[i];if(!x)return;
   $("fNome").value=x.nome;$("fEnd").value=x.rua||x.nome;$("fNum").value=x.num;$("fZip").value=x.zip;$("fCidade").value=x.cidade;
-  if(x.cat){cat=x.cat;drawCats()}
+  if(x.cat){cat=x.cat;if(x.tipos?.length)tiposSel=[...x.tipos];drawCats()}
   picked={lat:x.lat,lon:x.lon,sig:assin(),km:x.km};showPicked();
   $("fBusca").value="";resultados=[];$("fRes").innerHTML="";resMsg("");
   $("fNome").focus();
@@ -1117,7 +1131,7 @@ const wazeUrl=p=>"https://waze.com/ul?navigate=yes&q="+encodeURIComponent(addr(p
 function visible(){
   const q=$("busca").value.trim().toLowerCase();
   const v=places.filter(p=>{
-    return !q||[p.nome,addr(p),p.notas,...(p.lojas||[]).map(l=>l.n)].join(" ").toLowerCase().includes(q);
+    return !q||[p.nome,addr(p),p.notas,...tiposOf(p),...(p.lojas||[]).map(l=>l.n)].join(" ").toLowerCase().includes(q);
   });
   const cmp={dist:(a,b)=>(distOf(a)??1e9)-(distOf(b)??1e9),pri:(a,b)=>(b.prioridade??1)-(a.prioridade??1)||b.criado-a.criado,new:(a,b)=>b.criado-a.criado,
     az:(a,b)=>a.nome.localeCompare(b.nome,"pt-BR"),city:(a,b)=>(a.cidade||"~").localeCompare(b.cidade||"~","pt-BR")||a.nome.localeCompare(b.nome,"pt-BR")}.dist;
@@ -1312,7 +1326,7 @@ function card(p,cheio,trecho){cheio=cheio===true;const c=catOf(p),k=keyOf(c),d=d
         ${canWrite?`<button type="button" class="tog" data-a="vis" data-id="${esc(p.id)}" aria-label="${p.visitado?"Desmarcar visita":"Marcar como visitado"}" aria-pressed="${!!p.visitado}">${p.visitado?CHECK:""}</button>`:""}
       </div>
       <div class="cbody">
-        <div class="ccat">${esc(c)}${trecho!=null?` · <span class="km">${fmtTrecho(trecho)} da parada anterior</span>`:d!=null?` · <span class="km">${fmtKm(d)}</span>`:""}</div>
+        <div class="ccat">${esc(c)}${tiposOf(p).length?` · ${esc(tiposOf(p).join(", "))}`:""}${trecho!=null?` · <span class="km">${fmtTrecho(trecho)} da parada anterior</span>`:d!=null?` · <span class="km">${fmtKm(d)}</span>`:""}</div>
         <h3><button type="button" class="abre" data-a="abre" data-id="${esc(p.id)}" aria-haspopup="dialog">${esc(p.nome)}</button></h3>
         <p class="addr">${esc(addr(p))}</p>
         ${p.prioridade===2?'<span class="prio hot">Quero muito ir</span>':p.prioridade===0?'<span class="prio">Se der tempo</span>':""}
@@ -1403,6 +1417,7 @@ $("importar").addEventListener("change",async e=>{
     const id=typeof x.id==="string"&&/^[A-Za-z0-9_-]{1,60}$/.test(x.id)?x.id:"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     const p={id,nome,endereco,numero:str(x.numero,20),zip:str(x.zip,10),cidade:str(x.cidade,80),categoria:catOf({categoria:str(x.categoria,60)}),
       prioridade:[0,1,2].includes(x.prioridade)?x.prioridade:1,notas:str(x.notas,1000),visitado:x.visitado===true,criado:Number.isFinite(x.criado)?x.criado:Date.now()};
+    if(Array.isArray(x.tipos)){const t=TIPOS_COMPRA.filter(y=>x.tipos.includes(y));if(t.length)p.tipos=t}
     if(Array.isArray(x.lojas))p.lojas=x.lojas.slice(0,100).map(l=>({n:str(l?.n,80),t:str(l?.t,40),v:l?.v===true})).filter(l=>l.n);
     if(Number.isFinite(x.lat)&&Number.isFinite(x.lon)&&Math.abs(x.lat)<=90&&Math.abs(x.lon)<=180){p.lat=x.lat;p.lon=x.lon}
     if(places.some(q=>q.id===id))atual++;else novos++;
