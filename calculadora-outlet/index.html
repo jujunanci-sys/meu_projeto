@@ -112,14 +112,18 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   background: var(--surface); border: 1px solid var(--line); border-radius: 26px;
   padding: 16px; display: grid; gap: 10px;
 }
-.brl { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.brl .label { line-height: 1.5; }
-#vBrl { font: 600 clamp(17px, 5vw, 20px)/1 var(--font-display); letter-spacing: -.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .ring { position: relative; width: min(100%, 236px); margin: 0 auto; aspect-ratio: 1; max-width: 100%; }
 .ring svg { width: 100%; height: 100%; display: block; transform: rotate(-90deg); }
 .ring .track { stroke: var(--track); }
-.ring #ringMaskArc { transition: stroke-dashoffset .6s cubic-bezier(.2, .8, .2, 1); }
+.ring-head { fill: var(--accent-2); stroke: var(--surface); stroke-width: 3; filter: drop-shadow(0 0 6px var(--accent-2)); transition: opacity .2s; }
+.pop { animation: pop .32s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes pop { 40% { transform: scale(1.1); } }
+.key, .chip, .extra button, .submit, .tab, .field-btn { position: relative; overflow: hidden; }
+.ripple { position: absolute; border-radius: 50%; pointer-events: none; background: currentColor; opacity: .18; transform: scale(0); animation: ripple .55s ease-out forwards; }
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+.view.enter { animation: enter .26s ease-out; }
+@keyframes enter { from { opacity: .35; transform: translateY(8px); } }
 .ring-center {
   position: absolute; inset: 0; display: grid; place-content: center; justify-items: center;
   text-align: center; gap: 4px;
@@ -223,7 +227,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   #vFinal { font-size: 28px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ring #ringMaskArc, .chip, .key { transition: none; }
+  .chip, .key, .ring-head { transition: none; }
+  .pop, .ripple, .view.enter { animation: none; }
   .field-btn.active .v::after { animation: none; }
 }
 </style>
@@ -243,10 +248,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 
   <div class="view" id="viewCalc" role="tabpanel" aria-labelledby="tabCalc">
     <section class="hud" aria-live="polite">
-      <div class="brl">
-        <span class="label">Em reais<br><span id="vRate"></span></span>
-        <span id="vBrl"></span>
-      </div>
       <div class="ring">
         <svg viewBox="0 0 220 220" aria-hidden="true">
           <defs>
@@ -260,6 +261,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
           </defs>
           <circle class="track" cx="110" cy="110" r="96" fill="none" stroke-width="14" stroke-dasharray="2.2 4.0832"></circle>
           <circle cx="110" cy="110" r="96" fill="none" stroke="url(#ringGrad)" stroke-width="14" stroke-dasharray="2.2 4.0832" mask="url(#ringMask)"></circle>
+          <circle id="ringHead" class="ring-head" cx="206" cy="110" r="7"></circle>
         </svg>
         <div class="ring-center">
           <span id="vPct"></span>
@@ -385,20 +387,62 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 </script>
 <script>
 (() => {
-  const DOLAR = window.OUTLET_DOLAR = 5.9; // R$ por US$ 1
-  const RING_C = 2 * Math.PI * 96;
-  // Exemplo inicial: etiqueta de US$ 199,90 com 30% + 10% no caixa.
-  const state = window.outletState = { price: "199,90", disc: "30", extra: 10, field: "price", fresh: true };
-
   const $ = (id) => document.getElementById(id);
   const brl = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const pct = (n) => (Math.round(n * 10) / 10).toString().replace(".", ",");
   const num = (s) => { const v = parseFloat((s || "").replace(",", ".")); return isFinite(v) ? v : 0; };
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+  };
 
-  const maskArc = $("ringMaskArc");
+  /* ---------- Estado (o desconto do outlet fica lembrado) ---------- */
+  const PREFS_KEY = "outlet-desconto";
+  const prefs = store.get(PREFS_KEY);
+  // Exemplo inicial: etiqueta de US$ 199,90 com 30% + 10% no caixa.
+  const state = window.outletState = {
+    price: "199,90",
+    disc: prefs && typeof prefs.disc === "string" ? prefs.disc : "30",
+    extra: prefs && [0, 10, 15, 20].includes(prefs.extra) ? prefs.extra : 10,
+    field: "price", fresh: true,
+  };
+  const savePrefs = () => store.set(PREFS_KEY, { disc: state.disc, extra: state.extra });
+
+  /* ---------- Animações ---------- */
+  const cur = {}, raf = {};
+  function tween(key, target, draw, dur = 380) {
+    const from = key in cur ? cur[key] : target;
+    cancelAnimationFrame(raf[key]);
+    if (reduce || Math.abs(from - target) < 1e-6) { cur[key] = target; draw(target); return; }
+    const t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      cur[key] = from + (target - from) * e;
+      draw(cur[key]);
+      if (k < 1) raf[key] = requestAnimationFrame(step);
+    };
+    raf[key] = requestAnimationFrame(step);
+  }
+
+  const RING_R = 96, RING_C = 2 * Math.PI * RING_R;
+  const maskArc = $("ringMaskArc"), head = $("ringHead");
   maskArc.setAttribute("stroke-dasharray", RING_C.toFixed(2));
-  maskArc.style.strokeDashoffset = RING_C;
+  function drawRing(v) {
+    v = Math.min(Math.max(v, 0), 1);
+    maskArc.style.strokeDashoffset = RING_C * (1 - v);
+    const a = v * 2 * Math.PI;
+    head.setAttribute("cx", (110 + RING_R * Math.cos(a)).toFixed(2));
+    head.setAttribute("cy", (110 + RING_R * Math.sin(a)).toFixed(2));
+    head.style.opacity = v > 0.005 ? 1 : 0;
+  }
 
+  function pop(el) {
+    if (reduce || !el) return;
+    el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+  }
+
+  /* ---------- Conta ---------- */
   function compute() {
     const p = num(state.price);
     const d = Math.min(num(state.disc), 100) / 100;
@@ -408,31 +452,41 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     return { p, final, save: p - final, total };
   }
 
+  let lastDisc = null, lastExtra = null;
   function render() {
     const { final, save, total } = compute();
-    const finalTxt = brl.format(final);
-    $("vFinal").textContent = finalTxt;
-    $("vFinal").style.fontSize = Math.min(34, 200 / finalTxt.length) + "px";
-    $("vBrl").textContent = "R$ " + brl.format(Math.round(final * 100) / 100 * DOLAR);
-    $("vRate").textContent = "US$ 1 = R$ " + brl.format(DOLAR);
-    $("vPct").textContent = total > 0 ? "−" + pct(total * 100) + "%" : "sem desconto";
-    maskArc.style.strokeDashoffset = RING_C * (1 - Math.min(Math.max(total, 0), 1));
+
+    tween("final", final, (v) => {
+      const t = brl.format(v);
+      $("vFinal").textContent = t;
+      $("vFinal").style.fontSize = Math.min(34, 200 / brl.format(final).length) + "px";
+    });
+    tween("ring", total, drawRing, 600);
+    tween("pct", total * 100, (v) => { $("vPct").textContent = total > 0 ? "−" + pct(v) + "%" : "sem desconto"; });
+    tween("save", save, (v) => {
+      $("vSave").innerHTML = save > 0.004
+        ? "Economia de <b>US$ " + brl.format(v) + "</b>"
+        : "Digite o preço da etiqueta e escolha o desconto";
+    });
 
     $("vPrice").textContent = "US$ " + (state.price || "0");
     $("vDisc").textContent = (state.disc ? state.disc + "%" : (state.field === "disc" ? "" : "—")) + (state.extra ? " + " + state.extra + "%" : "");
     $("chipPrice").classList.toggle("active", state.field === "price");
     $("chipDisc").classList.toggle("active", state.field === "disc");
 
-    $("vSave").innerHTML = save > 0.004
-      ? "Economia de <b>US$ " + brl.format(save) + "</b> · R$ " + brl.format(Math.round(save * 100) / 100 * DOLAR)
-      : "Digite o preço da etiqueta e escolha o desconto";
-
-    document.querySelectorAll("[data-p]").forEach((k) => k.classList.toggle("on", k.dataset.p === state.disc));
+    document.querySelectorAll("[data-p]").forEach((k) => {
+      const on = k.dataset.p === state.disc;
+      k.classList.toggle("on", on);
+      if (on && lastDisc !== null && lastDisc !== state.disc) pop(k);
+    });
     document.querySelectorAll("[data-extra]").forEach((k) => {
       const on = Number(k.dataset.extra) === state.extra;
       k.classList.toggle("on", on); k.setAttribute("aria-pressed", String(on));
+      if (on && lastExtra !== null && lastExtra !== state.extra) pop(k);
     });
     $("kDisc").classList.toggle("on", state.field === "disc");
+    if (lastDisc !== null && (lastDisc !== state.disc || lastExtra !== state.extra)) pop($("vPct"));
+    lastDisc = state.disc; lastExtra = state.extra;
   }
 
   function append(field, ch) {
@@ -477,6 +531,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         default: return;
       }
     }
+    savePrefs();
     try { navigator.vibrate && navigator.vibrate(8); } catch (_) {}
     render();
   }
@@ -485,6 +540,19 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     const k = ev.target.closest("[data-d], [data-p], [data-extra], [data-act]");
     if (k) press(k);
   });
+
+  // Onda no ponto do toque (teclas, descontos e botões).
+  document.addEventListener("pointerdown", (ev) => {
+    if (reduce) return;
+    const el = ev.target.closest(".key, .chip, .extra button, .submit, .tab, .field-btn");
+    if (!el) return;
+    const r = el.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2;
+    const w = document.createElement("span");
+    w.className = "ripple";
+    w.style.cssText = `width:${size}px;height:${size}px;left:${ev.clientX - r.left - size / 2}px;top:${ev.clientY - r.top - size / 2}px`;
+    el.appendChild(w);
+    setTimeout(() => w.remove(), 560);
+  }, { passive: true });
 
   // Teclado físico
   const keyMap = { Backspace: "kBack", Escape: "kCE", Delete: "kCE", ",": "kComma", ".": "kComma", "%": "kDisc" };
@@ -508,9 +576,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 (() => {
   const $ = (id) => document.getElementById(id);
   const brl = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const DOLAR = window.OUTLET_DOLAR || 5.9;
   const money = (n) => "US$ " + brl.format(n);
-  const reais = (n) => "R$ " + brl.format(n * DOLAR);
   const norm = (t) => String(t || "").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ");
   function parseMoney(t) {
     let v = String(t || "").replace(/[^\d.,]/g, "");
@@ -573,7 +639,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     if (!views[name]) name = "calcular";
     for (const [k, [tab, view]] of Object.entries(views)) {
       $(tab).setAttribute("aria-selected", String(k === name));
+      const was = $(view).hidden;
       $(view).hidden = k !== name;
+      if (k === name && was) { $(view).classList.remove("enter"); void $(view).offsetWidth; $(view).classList.add("enter"); }
     }
   }
   document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
@@ -598,6 +666,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   });
   $("fPreco").addEventListener("input", () => { meta = null; $("fNote").hidden = true; });
 
+  // A loja em que você está fica preenchida para o próximo achado.
+  const LOJA_KEY = "outlet-ultima-loja";
+  let ultimaLoja = "";
+  try { ultimaLoja = localStorage.getItem(LOJA_KEY) || ""; } catch (_) {}
+  if (ultimaLoja && !$("fLoja").value) $("fLoja").value = ultimaLoja;
+
   $("form").addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const produto = $("fProd").value.trim();
@@ -612,6 +686,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     try {
       await store.add(it);
       $("form").reset(); meta = null; $("fNote").hidden = true;
+      ultimaLoja = loja; $("fLoja").value = loja;
+      try { localStorage.setItem(LOJA_KEY, loja); } catch (_) {}
       flash("Salvo");
     } catch (_) {
       $("fErr").textContent = "Não foi possível salvar. Tente de novo."; $("fErr").hidden = false;
@@ -670,7 +746,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       addBtn.addEventListener("click", () => {
         $("fProd").value = latest.produto;
         $("form").scrollIntoView({ behavior: "smooth", block: "start" });
-        $("fLoja").focus();
+        $("fLoja").focus(); $("fLoja").select();
       });
       head.appendChild(addBtn);
       box.appendChild(head);
@@ -682,7 +758,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         if (idx === 0 && g.length > 1) store_.appendChild(el("span", "badge", "Menor"));
         row.appendChild(store_);
         const price = el("span", "price", money(it.preco));
-        price.appendChild(el("span", "diff", reais(it.preco)));
         if (idx > 0) price.appendChild(el("span", "diff", "+" + money(it.preco - best)));
         else if (it.etiqueta) price.appendChild(el("span", "diff", "etiq. " + money(it.etiqueta)));
         row.appendChild(price);
