@@ -472,7 +472,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 53</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 54</p>
     </footer>
   </section>
 </div></div>
@@ -1306,7 +1306,6 @@ function painelLojas(p){
   const L=p.lojas||[],id=esc(p.id),nomes=new Set(L.map(l=>l.n.toLowerCase()));
   if(!perto[p.id]){const c=pcLer()[p.id];if(c)perto[p.id]={st:"ok",...c,f:"",g:""}}
   const P=perto[p.id];
-  const lista=L.length?`<ul>${L.map((l,i)=>`<li class="${l.v?"ok":""}">${canWrite?`<button type="button" class="lchk" data-a="lv" data-id="${id}" data-i="${i}" aria-pressed="${!!l.v}" aria-label="${l.v?"Desmarcar":"Marcar como visitada"}: ${esc(l.n)}">${l.v?CHECK:""}</button>`:""}<span>${esc(l.n)}</span>${l.t?`<small>${esc(l.t)}</small>`:""}${canWrite?`<button type="button" class="lx" data-a="ldel" data-id="${id}" data-i="${i}" aria-label="Tirar ${esc(l.n)}">×</button>`:""}</li>`).join("")}</ul>`:`<p class="lmsg">Nenhuma loja na lista ainda.</p>`;
   const raioSel=P?.raio||500;
   const raios=`<div class="lraios" role="group" aria-label="Distância da busca">${RAIOS.map(([r,t])=>`<button type="button" class="lraio" data-a="praio" data-id="${id}" data-r="${r}" aria-pressed="${raioSel===r}">${t}</button>`).join("")}</div>`;
   let pertoHtml="";
@@ -1332,8 +1331,6 @@ function painelLojas(p){
       ${v.length?`<ul class="lperto-lista">${v.slice(0,80).map(linha).join("")}</ul>${v.length>80?`<p class="lmsg">Mostrando 80 de ${v.length}. Use a busca para achar uma loja.</p>`:""}`:`<p class="lmsg">Nada com esse filtro.${f.length>=2?" Toque em “Procurar” para buscar mais longe.":""}</p>`}`;
   }
   return `<div class="lojas">
-    <h4>Lojas a visitar</h4>${lista}
-    ${canWrite?`<form class="ladd" data-id="${id}"><input maxlength="80" placeholder="Nome da loja" aria-label="Nome da loja para ${esc(p.nome)}"><button type="submit">Adicionar</button></form>`:""}
     ${(()=>{const min=lojasMin.has(p.id),n=P?.st==="ok"?P.list.length:0;
       return `<h4 class="lphead"><button type="button" class="lmin" data-a="pmin" data-id="${id}" aria-expanded="${!min}"><span>Lojas por perto${n?` <small>· ${n}</small>`:""}</span><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${min?"M5 8l5 5 5-5":"M5 12l5-5 5 5"}"/></svg><em>${min?"Mostrar":"Minimizar"}</em></button></h4>${min?"":pertoHtml}`})()}
   </div>`;
@@ -1413,7 +1410,7 @@ function card(p,cheio,trecho){cheio=cheio===true;const c=catOf(p),k=keyOf(c),d=d
         <a class="go" href="${mapsUrl(p)}" target="_blank" rel="noopener">Rota</a>
         <a href="${wazeUrl(p)}" target="_blank" rel="noopener">Waze</a>
         ${geo(p)&&!(view==="mapa"&&mapSel===p.id&&!cheio)?`<button type="button" data-a="verRota" data-id="${esc(p.id)}">Ver no mapa</button>`:""}
-        <button type="button" class="lbtn" data-a="lojas" data-id="${esc(p.id)}" aria-expanded="${abertas.has(p.id)}">Lojas${(p.lojas||[]).length?` · ${(p.lojas||[]).filter(l=>l.v).length}/${p.lojas.length}`:""}</button>
+        <button type="button" class="lbtn" data-a="lojas" data-id="${esc(p.id)}" aria-expanded="${abertas.has(p.id)}">Lojas por perto</button>
         ${canWrite?`<span class="sp"></span><button type="button" class="x ic" data-a="edit" data-id="${esc(p.id)}" aria-label="Editar ${esc(p.nome)}" title="Editar"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16h3l9-9-3-3-9 9z"/><path d="m11.5 5.5 3 3"/></svg></button><button type="button" class="x ic" data-a="del" data-id="${esc(p.id)}" aria-label="Apagar ${esc(p.nome)}" title="Apagar"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11"/></svg></button>`:""}
       </div>
       ${cheio&&abertas.has(p.id)?painelLojas(p):""}
