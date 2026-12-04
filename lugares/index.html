@@ -472,7 +472,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 52</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 53</p>
     </footer>
   </section>
 </div></div>
@@ -1416,7 +1416,6 @@ function card(p,cheio,trecho){cheio=cheio===true;const c=catOf(p),k=keyOf(c),d=d
         <button type="button" class="lbtn" data-a="lojas" data-id="${esc(p.id)}" aria-expanded="${abertas.has(p.id)}">Lojas${(p.lojas||[]).length?` · ${(p.lojas||[]).filter(l=>l.v).length}/${p.lojas.length}`:""}</button>
         ${canWrite?`<span class="sp"></span><button type="button" class="x ic" data-a="edit" data-id="${esc(p.id)}" aria-label="Editar ${esc(p.nome)}" title="Editar"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16h3l9-9-3-3-9 9z"/><path d="m11.5 5.5 3 3"/></svg></button><button type="button" class="x ic" data-a="del" data-id="${esc(p.id)}" aria-label="Apagar ${esc(p.nome)}" title="Apagar"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11"/></svg></button>`:""}
       </div>
-      ${cheio?`<section class="fotos" data-id="${esc(p.id)}"><div class="fhead"><h4>Arquivos</h4><span class="fcont"></span></div><div class="fgrade"></div></section>`:""}
       ${cheio&&abertas.has(p.id)?painelLojas(p):""}
       ${cheio&&confirmDel===p.id?`<div class="confirm">Apagar este lugar?<button type="button" class="red" data-a="yes" data-id="${esc(p.id)}">Apagar</button><button type="button" data-a="no">Manter</button></div>`:""}
     </article>`}
