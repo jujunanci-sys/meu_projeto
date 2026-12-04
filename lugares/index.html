@@ -460,7 +460,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 47</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 48</p>
     </footer>
   </section>
 </div></div>
@@ -683,7 +683,9 @@ const TOM={"parque":"#6b256f","museu":"#35122E","nat":"#194b32"};
 function traco(c){const m=/^#([0-9a-f]{6})$/i.exec(String(c));if(!m)return"#111";const v=[0,2,4].map(i=>{const x=parseInt(m[1].slice(i,i+2),16)/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}),L=.2126*v[0]+.7152*v[1]+.0722*v[2];return L<.18?"#f7f4ee":"#111"}
 /* cada região tem uma cor da paleta, e todos os lugares dela usam essa mesma cor */
 let coresDe=null,coresMapa=new Map(),coresRegiao=new Map();
-function prepCores(){if(coresDe===places)return;coresDe=places;coresMapa=new Map();coresRegiao=new Map();const N=PALETA.length;
+/* recalcula as cores sempre que muda algum lugar (entra, sai, muda de endereço), mesmo que a lista seja a mesma */
+const assinCores=()=>places.map(p=>{const g=geo(p);return p.id+(g?":"+g.lat+","+g.lon:"")+(p.cidade||"")+(p.visitado?"v":"")}).join("|");
+function prepCores(){const sg=assinCores();if(coresDe===sg)return;coresDe=sg;coresMapa=new Map();coresRegiao=new Map();const N=PALETA.length;
   const{gs,sem}=agrupar(places,true);
   gs.forEach((G,i)=>{const c=corN(i);coresRegiao.set(G.m[0].id,c);G.m.forEach(q=>coresMapa.set(q.id,c))});
   sem.forEach(q=>coresMapa.set(q.id,"#B8B2A7"))}
