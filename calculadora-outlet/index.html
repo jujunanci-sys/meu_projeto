@@ -83,29 +83,16 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 
 /* ---------- Tabs ---------- */
 .top { display: flex; gap: 8px; align-items: stretch; }
-.top .tabs { flex: 1; min-width: 0; }
 .theme-btn {
-  flex: none; width: 50px; border-radius: 999px; cursor: pointer;
+  flex: none; width: 46px; height: 46px; border-radius: 999px; cursor: pointer;
   border: 1px solid var(--line); background: var(--surface-2); color: var(--accent);
   display: grid; place-items: center; transition: transform .1s;
 }
 .theme-btn:active { transform: scale(.94); }
 .theme-btn .sun, .theme-btn[data-mode="dark"] .moon { display: none; }
 .theme-btn[data-mode="dark"] .sun { display: block; }
-.tabs {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px;
-  background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px;
-}
-.tab {
-  border: 0; border-radius: 999px; padding: 10px 0; cursor: pointer;
-  background: transparent; color: var(--muted); font-weight: 600; font-size: 14px;
-  display: flex; justify-content: center; align-items: center; gap: 6px;
-}
-.tab[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--key-shadow); }
-.count:not(:empty) {
-  min-width: 20px; padding: 2px 6px; border-radius: 999px;
-  background: var(--accent); color: var(--on-accent); font: 500 11px/1.2 var(--font-mono);
-}
+.brand { flex: 1; margin: 0; align-self: center; font: 600 20px/1 var(--font-display); letter-spacing: -.01em; }
+.brand span { font: 500 11px/1 var(--font-mono); letter-spacing: .12em; color: var(--muted); vertical-align: 3px; margin-left: 4px; }
 
 /* ---------- HUD ---------- */
 .hud {
@@ -119,11 +106,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .ring-head { fill: var(--accent-2); stroke: var(--surface); stroke-width: 3; filter: drop-shadow(0 0 6px var(--accent-2)); transition: opacity .2s; }
 .pop { animation: pop .32s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes pop { 40% { transform: scale(1.1); } }
-.key, .chip, .extra button, .submit, .tab, .field-btn { position: relative; overflow: hidden; }
+.key, .chip, .extra button, .field-btn { position: relative; overflow: hidden; }
 .ripple { position: absolute; border-radius: 50%; pointer-events: none; background: currentColor; opacity: .18; transform: scale(0); animation: ripple .55s ease-out forwards; }
 @keyframes ripple { to { transform: scale(1); opacity: 0; } }
-.view.enter { animation: enter .26s ease-out; }
-@keyframes enter { from { opacity: .35; transform: translateY(8px); } }
 .ring-center {
   position: absolute; inset: 0; display: grid; place-content: center; justify-items: center;
   text-align: center; gap: 4px;
@@ -156,7 +141,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .chip small { font-size: .7em; font-weight: 500; }
 .chip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 6px 16px -8px var(--accent); }
 .chip:active { transform: scale(.96); }
-.row2 { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; }
+.row2 { display: grid; gap: 8px; }
 .other { padding: 0 14px; height: 40px; font-size: 13px; }
 .extra { display: grid; grid-template-columns: auto repeat(4, 1fr); align-items: center; gap: 4px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 3px 3px 3px 10px; }
 .extra .label { margin-right: 4px; }
@@ -174,51 +159,13 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   display: grid; place-items: center; transition: transform .08s, background .15s;
 }
 .key:active, .key.down { transform: scale(.95); }
+.key.util.on { color: var(--accent); border-color: var(--accent); }
 .key.util { background: var(--surface-2); color: var(--muted); font-size: 16px; font-weight: 600; box-shadow: none; border: 1px solid var(--line); }
 .key.save {
   grid-row: 3 / span 2; grid-column: 4;
   background: var(--cta); color: var(--on-accent);
   font-size: 13px; font-weight: 600; gap: 6px; align-content: center;
   box-shadow: 0 10px 22px -10px var(--accent);
-}
-
-/* ---------- Achados ---------- */
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 16px; display: grid; gap: 12px; }
-.form { display: grid; gap: 12px; }
-.frow { display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px; }
-.field { display: grid; gap: 6px; min-width: 0; }
-.field input {
-  width: 100%; min-width: 0; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
-  border-radius: 12px; padding: 12px; font: 500 16px var(--font-body);
-}
-.field input::placeholder { color: var(--muted); opacity: .7; }
-.field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow); background: var(--surface); }
-.note { margin: 0; font-size: 12px; color: var(--muted); }
-.err { margin: 0; font-size: 13px; color: var(--danger); }
-.submit {
-  border: 0; border-radius: 14px; height: 50px; cursor: pointer; font-weight: 600; font-size: 15px;
-  background: var(--cta); color: var(--on-accent);
-}
-.submit:disabled { opacity: .6; }
-.status { margin: 0; text-align: right; }
-.list { display: grid; gap: 14px; }
-.empty { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
-.group { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 14px; }
-.ghead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.gname { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; min-width: 0; }
-.mini {
-  flex: none; border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px;
-  padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
-}
-.mini.warn { border-color: var(--danger); color: var(--danger); background: transparent; }
-.offer { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; font-variant-numeric: tabular-nums; }
-.offer .store { overflow-wrap: anywhere; color: var(--muted); }
-.offer.best .store { color: var(--ink); font-weight: 600; }
-.offer .price { text-align: right; white-space: nowrap; font-weight: 600; }
-.offer .diff { display: block; font: 500 11px/1.5 var(--font-mono); color: var(--muted); }
-.badge {
-  display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 999px;
-  background: var(--accent); color: var(--on-accent); font: 500 9px/1.4 var(--font-mono); letter-spacing: .1em; vertical-align: 2px;
 }
 
 @media (max-width: 360px) {
@@ -228,7 +175,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 }
 @media (prefers-reduced-motion: reduce) {
   .chip, .key, .ring-head { transition: none; }
-  .pop, .ripple, .view.enter { animation: none; }
+  .pop, .ripple { animation: none; }
   .field-btn.active .v::after { animation: none; }
 }
 </style>
@@ -236,17 +183,14 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 <body>
 <main class="app">
   <div class="top">
-  <nav class="tabs" role="tablist" aria-label="Seções">
-    <button class="tab" role="tab" id="tabCalc" data-view="calcular" aria-controls="viewCalc">Calcular</button>
-    <button class="tab" role="tab" id="tabList" data-view="achados" aria-controls="viewList">Achados <span class="count" id="count"></span></button>
-  </nav>
+  <h1 class="brand">Outlet <span>US$</span></h1>
   <button class="theme-btn" id="themeBtn" type="button" aria-label="Mudar para tema escuro">
     <svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
     <svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
   </button>
   </div>
 
-  <div class="view" id="viewCalc" role="tabpanel" aria-labelledby="tabCalc">
+  <div class="view" id="viewCalc">
     <section class="hud" aria-live="polite">
       <div class="ring">
         <svg viewBox="0 0 220 220" aria-hidden="true">
@@ -288,7 +232,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         <button class="chip" data-p="50">50<small>%</small></button>
       </div>
       <div class="row2">
-        <button class="chip other" id="kDisc" data-act="field-disc">Outro %</button>
         <div class="extra" role="group" aria-label="Desconto extra no caixa">
           <span class="label">Extra</span>
           <button data-extra="0">Não</button>
@@ -309,54 +252,20 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       <button class="key" id="k4" data-d="4">4</button>
       <button class="key" id="k5" data-d="5">5</button>
       <button class="key" id="k6" data-d="6">6</button>
-      <button class="key util" id="kCE" data-act="ce" aria-label="Limpar">C</button>
+      <button class="key util" id="kDisc" data-act="field-disc" aria-label="Digitar outro desconto">%</button>
       <button class="key" id="k1" data-d="1">1</button>
       <button class="key" id="k2" data-d="2">2</button>
       <button class="key" id="k3" data-d="3">3</button>
-      <button class="key save" id="kSaveFind" aria-label="Guardar achado">
-        <svg width="18" height="22" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 2h14v20l-7-5-7 5z"/></svg>
-        Guardar
+      <button class="key save" id="kNew" data-act="new" aria-label="Novo produto">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Novo
       </button>
-      <button class="key" id="k00" data-d="00">00</button>
+      <button class="key util" id="kCE" data-act="ce" aria-label="Limpar tudo">C</button>
       <button class="key" id="k0" data-d="0">0</button>
       <button class="key" id="kComma" data-d=",">,</button>
     </div>
   </div>
 
-  <div class="view" id="viewList" role="tabpanel" aria-labelledby="tabList" hidden>
-    <section class="card">
-      <form class="form" id="form" autocomplete="off" novalidate>
-        <div class="field">
-          <label class="label" for="fProd">Produto</label>
-          <input id="fProd" list="dlProd" placeholder="ex.: Tênis de corrida azul 42" maxlength="80">
-        </div>
-        <div class="frow">
-          <div class="field">
-            <label class="label" for="fLoja">Loja</label>
-            <input id="fLoja" list="dlLoja" placeholder="ex.: Loja A" maxlength="40">
-          </div>
-          <div class="field">
-            <label class="label" for="fPreco">Preço US$</label>
-            <input id="fPreco" inputmode="decimal" placeholder="0,00" maxlength="12">
-          </div>
-        </div>
-        <p class="note" id="fNote" hidden></p>
-        <button class="submit" id="fSubmit" type="submit">Salvar achado</button>
-        <p class="err" id="fErr" role="alert" hidden></p>
-      </form>
-      <datalist id="dlProd"></datalist>
-      <datalist id="dlLoja"></datalist>
-    </section>
-
-    <section class="card">
-      <div class="field">
-        <label class="label" for="fBusca">Buscar</label>
-        <input id="fBusca" type="search" placeholder="Produto ou loja">
-      </div>
-      <div id="list" class="list"></div>
-      <p class="status label" id="status">Salvo neste aparelho</p>
-    </section>
-  </div>
 </main>
 
 <script>
@@ -528,6 +437,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
           state[state.field] = state[state.field].slice(0, -1); break;
         case "field-price": state.field = "price"; state.fresh = false; break;
         case "field-disc": state.field = "disc"; state.disc = ""; break;
+        case "new": state.price = ""; state.field = "price"; state.fresh = false; break;
         default: return;
       }
     }
@@ -544,7 +454,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   // Onda no ponto do toque (teclas, descontos e botões).
   document.addEventListener("pointerdown", (ev) => {
     if (reduce) return;
-    const el = ev.target.closest(".key, .chip, .extra button, .submit, .tab, .field-btn");
+    const el = ev.target.closest(".key, .chip, .extra button, .field-btn");
     if (!el) return;
     const r = el.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2;
     const w = document.createElement("span");
@@ -555,7 +465,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   }, { passive: true });
 
   // Teclado físico
-  const keyMap = { Backspace: "kBack", Escape: "kCE", Delete: "kCE", ",": "kComma", ".": "kComma", "%": "kDisc" };
+  const keyMap = { Backspace: "kBack", Escape: "kCE", Delete: "kCE", ",": "kComma", ".": "kComma", "%": "kDisc", Enter: "kNew", "+": "kNew" };
   document.addEventListener("keydown", (ev) => {
     if (ev.target.closest && ev.target.closest("input, textarea")) return;
     if ($("viewCalc").hidden || ev.ctrlKey || ev.metaKey || ev.altKey) return;
@@ -568,216 +478,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     press(el);
   });
 
-  window.outletCalc = { snapshot: () => ({ ...compute(), disc: state.disc, extra: state.extra }) };
-  render();
-})();
-</script>
-<script>
-(() => {
-  const $ = (id) => document.getElementById(id);
-  const brl = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const money = (n) => "US$ " + brl.format(n);
-  const norm = (t) => String(t || "").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ");
-  function parseMoney(t) {
-    let v = String(t || "").replace(/[^\d.,]/g, "");
-    if (v.includes(",")) v = v.replace(/\./g, "").replace(",", ".");
-    else if (!/^\d+\.\d{1,2}$/.test(v)) v = v.replace(/\./g, "");
-    const n = parseFloat(v);
-    return isFinite(n) ? Math.round(n * 100) / 100 : NaN;
-  }
-
-  /* ---------- armazenamento: conta (db) quando disponível, senão este aparelho ---------- */
-  const LS_KEY = "outlet-achados-v1";
-  const lsLoad = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || "[]"); } catch (_) { return []; } };
-  const lsSave = (arr) => { try { localStorage.setItem(LS_KEY, JSON.stringify(arr)); } catch (_) {} };
-  let items = lsLoad();
-  const local = {
-    label: "Salvo neste aparelho",
-    async add(it) { items = [...items, { ...it, id: "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }]; lsSave(items); render(); },
-    async remove(id) { items = items.filter((i) => i.id !== id); lsSave(items); render(); },
-  };
-  let store = local;
-
-  (async () => {
-    if (!window.claude || typeof window.claude.use !== "function") return;
-    try {
-      const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
-      if (!db || !user) return;
-      const uid = await user.id();
-      if (!uid) return;
-      const col = db.collection("data/users/" + uid + "/achados");
-      const remote = {
-        label: "Salvo na sua conta",
-        add: (it) => col.add(it),
-        remove: (id) => col.doc(id).delete(),
-      };
-      let first = true;
-      const timer = setTimeout(() => { $("status").textContent = "Sem conexão · salvando neste aparelho"; }, 10000);
-      col.onSnapshot((snap) => {
-        clearTimeout(timer);
-        items = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
-        store = remote;
-        if (first) {
-          first = false;
-          const pending = lsLoad();
-          if (pending.length) {
-            // Leva para a conta o que foi salvo no aparelho antes de conectar.
-            (async () => { for (const { id, ...it } of pending) { try { await col.add(it); } catch (_) { return; } } lsSave([]); })();
-          }
-        }
-        render();
-      }, () => {
-        clearTimeout(timer);
-        store = local; items = lsLoad(); render();
-      });
-    } catch (_) {}
-  })();
-
-  /* ---------- abas ---------- */
-  const views = { calcular: ["tabCalc", "viewCalc"], achados: ["tabList", "viewList"] };
-  function show(name) {
-    if (!views[name]) name = "calcular";
-    for (const [k, [tab, view]] of Object.entries(views)) {
-      $(tab).setAttribute("aria-selected", String(k === name));
-      const was = $(view).hidden;
-      $(view).hidden = k !== name;
-      if (k === name && was) { $(view).classList.remove("enter"); void $(view).offsetWidth; $(view).classList.add("enter"); }
-    }
-  }
-  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
-    const v = t.dataset.view;
-    if (location.hash !== "#" + v) location.hash = v; else show(v);
-  }));
-  window.addEventListener("hashchange", () => show(location.hash.slice(1)));
-  show(location.hash.slice(1));
-
-  /* ---------- guardar a partir da calculadora ---------- */
-  let meta = null;
-  $("kSaveFind").addEventListener("click", () => {
-    const c = window.outletCalc.snapshot();
-    if (c.p > 0) {
-      $("fPreco").value = brl.format(c.final);
-      meta = c.final < c.p ? { etiqueta: Math.round(c.p * 100) / 100, desconto: Math.round(c.total * 1000) / 10 } : null;
-      $("fNote").textContent = meta ? "Etiqueta " + money(meta.etiqueta) + " com " + String(meta.desconto).replace(".", ",") + "% de desconto" : "";
-      $("fNote").hidden = !meta;
-    }
-    location.hash = "achados";
-    setTimeout(() => $("fProd").focus(), 50);
-  });
-  $("fPreco").addEventListener("input", () => { meta = null; $("fNote").hidden = true; });
-
-  // A loja em que você está fica preenchida para o próximo achado.
-  const LOJA_KEY = "outlet-ultima-loja";
-  let ultimaLoja = "";
-  try { ultimaLoja = localStorage.getItem(LOJA_KEY) || ""; } catch (_) {}
-  if (ultimaLoja && !$("fLoja").value) $("fLoja").value = ultimaLoja;
-
-  $("form").addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    const produto = $("fProd").value.trim();
-    const loja = $("fLoja").value.trim();
-    const preco = parseMoney($("fPreco").value);
-    const err = !produto ? "Escreva o nome do produto." : !loja ? "Escreva o nome da loja." : !(preco > 0) ? "Escreva o preço, por exemplo 129,90." : "";
-    $("fErr").textContent = err; $("fErr").hidden = !err;
-    if (err) return;
-    const it = { produto, loja, preco, moeda: "USD", criadoEm: Date.now() };
-    if (meta) Object.assign(it, meta);
-    $("fSubmit").disabled = true;
-    try {
-      await store.add(it);
-      $("form").reset(); meta = null; $("fNote").hidden = true;
-      ultimaLoja = loja; $("fLoja").value = loja;
-      try { localStorage.setItem(LOJA_KEY, loja); } catch (_) {}
-      flash("Salvo");
-    } catch (_) {
-      $("fErr").textContent = "Não foi possível salvar. Tente de novo."; $("fErr").hidden = false;
-    } finally { $("fSubmit").disabled = false; }
-  });
-
-  function flash(text) {
-    const st = $("status");
-    st.textContent = text + " · " + store.label;
-    clearTimeout(flash.t);
-    flash.t = setTimeout(() => { st.textContent = store.label; }, 2500);
-  }
-
-  $("fBusca").addEventListener("input", render);
-
-  /* ---------- lista agrupada por produto ---------- */
-  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-
-  function render() {
-    $("count").textContent = items.length ? String(items.length) : "";
-    $("status").textContent = store.label;
-
-    const fill = (id, vals) => {
-      const dl = $(id); dl.textContent = "";
-      [...new Map(vals.map((v) => [norm(v), v])).values()].sort().forEach((v) => { const o = document.createElement("option"); o.value = v; dl.appendChild(o); });
-    };
-    fill("dlProd", items.map((i) => i.produto));
-    fill("dlLoja", items.map((i) => i.loja));
-
-    const q = norm($("fBusca").value);
-    const groups = new Map();
-    for (const it of items) {
-      if (!it || typeof it.produto !== "string" || typeof it.preco !== "number") continue;
-      if (q && !norm(it.produto).includes(q) && !norm(it.loja).includes(q)) continue;
-      const k = norm(it.produto);
-      if (!groups.has(k)) groups.set(k, []);
-      groups.get(k).push(it);
-    }
-    const list = $("list"); list.textContent = "";
-    if (!groups.size) {
-      list.appendChild(el("p", "empty", items.length
-        ? "Nada encontrado para essa busca."
-        : "Nenhum achado guardado ainda. Calcule um preço e toque no marcador da calculadora, ou preencha o formulário acima. Repita o mesmo nome em outra loja para comparar os preços."));
-      return;
-    }
-    const sorted = [...groups.values()].sort((a, b) => Math.max(...b.map((i) => i.criadoEm || 0)) - Math.max(...a.map((i) => i.criadoEm || 0)));
-    for (const g of sorted) {
-      g.sort((a, b) => a.preco - b.preco);
-      const latest = g.reduce((a, b) => ((b.criadoEm || 0) > (a.criadoEm || 0) ? b : a));
-      const box = el("div", "group");
-      const head = el("div", "ghead");
-      head.appendChild(el("span", "gname", latest.produto));
-      const addBtn = el("button", "mini", "+ Loja");
-      addBtn.type = "button";
-      addBtn.setAttribute("aria-label", "Adicionar outra loja para " + latest.produto);
-      addBtn.addEventListener("click", () => {
-        $("fProd").value = latest.produto;
-        $("form").scrollIntoView({ behavior: "smooth", block: "start" });
-        $("fLoja").focus(); $("fLoja").select();
-      });
-      head.appendChild(addBtn);
-      box.appendChild(head);
-
-      const best = g[0].preco;
-      g.forEach((it, idx) => {
-        const row = el("div", "offer" + (idx === 0 && g.length > 1 ? " best" : ""));
-        const store_ = el("span", "store", it.loja);
-        if (idx === 0 && g.length > 1) store_.appendChild(el("span", "badge", "Menor"));
-        row.appendChild(store_);
-        const price = el("span", "price", money(it.preco));
-        if (idx > 0) price.appendChild(el("span", "diff", "+" + money(it.preco - best)));
-        else if (it.etiqueta) price.appendChild(el("span", "diff", "etiq. " + money(it.etiqueta)));
-        row.appendChild(price);
-        const del = el("button", "mini", "×");
-        del.type = "button";
-        del.setAttribute("aria-label", "Apagar " + it.loja);
-        del.addEventListener("click", () => {
-          if (!del.classList.contains("warn")) {
-            del.classList.add("warn"); del.textContent = "Apagar?";
-            setTimeout(() => { del.classList.remove("warn"); del.textContent = "×"; }, 3000);
-            return;
-          }
-          Promise.resolve(store.remove(it.id)).catch(() => flash("Não foi possível apagar"));
-        });
-        row.appendChild(del);
-        box.appendChild(row);
-      });
-      list.appendChild(box);
-    }
-  }
   render();
 })();
 </script>

@@ -1,7 +1,7 @@
 {
   "name": "Calculadora Outlet",
   "short_name": "Outlet",
-  "description": "Preço final em dólar e em reais, com desconto do outlet e achados por loja.",
+  "description": "Preço final em dólar com o desconto do outlet.",
   "lang": "pt-BR",
   "id": "./",
   "start_url": "./",
