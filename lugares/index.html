@@ -306,7 +306,8 @@ b,strong{font-weight:500}
 .detp .cacts a,.detp .cacts .lbtn{min-height:44px;font-size:14px;padding:0 16px}
 .detp .cacts button.ic{width:44px;height:44px}
 .mapsel .cardp{height:auto}
-@media(prefers-reduced-motion:no-preference){.det:not([hidden]) .panel{animation:sobe .28s cubic-bezier(.2,.8,.2,1)}@keyframes sobe{from{transform:translateY(40px);opacity:0}}}
+@media(prefers-reduced-motion:no-preference){.det:not([hidden]) .panel{animation:sobe .28s cubic-bezier(.2,.8,.2,1)}
+.panel.fica{animation:none}@keyframes sobe{from{transform:translateY(40px);opacity:0}}}
 
 /* letras um pouco mais grossas: serifa com contorno fino e texto um degrau acima */
 body{font-weight:500}
@@ -472,7 +473,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 54</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 55</p>
     </footer>
   </section>
 </div></div>
@@ -1209,7 +1210,8 @@ let detId=null,detVolta=null;
 function abrirDet(id){detId=id;detVolta=document.activeElement;drawDet();setTimeout(()=>$("det").querySelector(".close")?.focus(),30)}
 function fecharDet(semFoco){detId=null;$("det").hidden=true;$("det").innerHTML="";if(!semFoco&&detVolta?.isConnected)detVolta.focus()}
 function drawDet(){const el=$("det"),p=detId&&places.find(x=>x.id===detId);if(!p){if(detId)fecharDet(true);return}
-  el.hidden=false;el.innerHTML=`<div class="panel detp" role="dialog" aria-modal="true" aria-label="${esc(p.nome)}"><div class="dhead"><button type="button" class="close" data-a="fechaDet" aria-label="Fechar">✕</button></div>${card(p,true)}</div>`;desenharFotos()}
+  const ant=el.querySelector(".detp"),mesmo=!el.hidden&&ant&&ant.dataset.id===detId,rol=mesmo?ant.scrollTop:0;
+  el.hidden=false;el.innerHTML=`<div class="panel detp${mesmo?" fica":""}" data-id="${esc(p.id)}" role="dialog" aria-modal="true" aria-label="${esc(p.nome)}"><div class="dhead"><button type="button" class="close" data-a="fechaDet" aria-label="Fechar">✕</button></div>${card(p,true)}</div>`;if(mesmo)el.querySelector(".detp").scrollTop=rol;desenharFotos()}
 $("det").addEventListener("click",e=>{if(e.target.id==="det")fecharDet()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&detId)fecharDet()});
 function render(){queueMicrotask(drawDet);
@@ -1316,6 +1318,7 @@ function painelLojas(p){
     const gs=[...new Set(P.list.map(x=>x.g).filter(Boolean))].sort((x,y)=>P.list.filter(z=>z.g===y).length-P.list.filter(z=>z.g===x).length);
     const f=(P.f||"").toLowerCase().trim();
     let v=P.list.filter(x=>(!P.g||x.g===P.g)&&(!f||(x.n+" "+x.t+" "+(x.b||"")).toLowerCase().includes(f))&&(!P.so||abertoAgora(x.h)===true));
+    v=v.filter(x=>!nomes.has(x.n.toLowerCase())); /* as já adicionadas saem da lista */
     if(P.ord==="az")v=[...v].sort((a,b)=>a.n.localeCompare(b.n,"pt"));
     const nAb=P.list.filter(x=>abertoAgora(x.h)===true).length;
     const chips=`<div class="lgrupos">${[["dist","Mais perto"],["az","A–Z"]].map(([o,t])=>`<button type="button" class="lraio" data-a="pord" data-id="${id}" data-o="${o}" aria-pressed="${(P.ord||"dist")===o}">${t}</button>`).join("")}${nAb?`<button type="button" class="lraio" data-a="pso" data-id="${id}" aria-pressed="${!!P.so}">Abertas agora · ${nAb}</button>`:""}<button type="button" class="lraio" data-a="pmapa" data-id="${id}" aria-pressed="${!!P.mapa}">Mapinha</button></div>`;
