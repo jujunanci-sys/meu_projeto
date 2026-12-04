@@ -479,7 +479,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 57</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 58</p>
     </footer>
   </section>
 </div></div>
@@ -734,8 +734,10 @@ const AREAS=[["Magic Kingdom",28.4177,-81.5812],["Epcot",28.3747,-81.5494],["Hol
   ["Busch Gardens",28.0372,-82.4194],["Downtown Tampa",27.9506,-82.4572],["Clearwater Beach",27.9770,-82.8270],["Daytona Beach",29.2108,-81.0228]];
 /* nomes que você deu aos roteiros automáticos (os criados por você guardam o nome nos próprios lugares) */
 const RNOMES="lugares-nomes-roteiro";
-function rnLer(){try{return JSON.parse(localStorage.getItem(RNOMES)||"{}")||{}}catch(e){return{}}}
-function rnSalvar(k,v){const c=rnLer();if(v)c[k]=v;else delete c[k];try{localStorage.setItem(RNOMES,JSON.stringify(c))}catch(e){}}
+function rnLer(){let c={};try{c=JSON.parse(localStorage.getItem(RNOMES)||"{}")||{}}catch(e){}
+  for(const k in c){if(typeof c[k]==="string")c[k]={n:c[k],ids:[]};if(!c[k]||!c[k].n)delete c[k]}return c}
+function rnGravar(c){try{localStorage.setItem(RNOMES,JSON.stringify(c))}catch(e){}}
+function rnSalvar(k,v){const c=rnLer();if(v)c[k]={...(c[k]||{ids:[]}),n:v};else delete c[k];rnGravar(c)}
 function nomeArea(G){
   const cs=G.m.map(geo),c={lat:cs.reduce((a,x)=>a+x.lat,0)/cs.length,lon:cs.reduce((a,x)=>a+x.lon,0)/cs.length};
   let best=null,bd=3.5;for(const[n,lat,lon]of AREAS){const d=kmEntre(c,{lat,lon});if(d<bd){bd=d;best=n}}
@@ -796,12 +798,24 @@ function agrupar(list,semCor){
     G.lugar=cs.length?cs[0]:"ZIP "+String(G.m[0].zip).slice(0,5);
   }
   gs.sort((a,b)=>a.d-b.d);
-  const usados=new Set();
-  const rn=rnLer();
-  gs.forEach((G,i)=>{const pri=(G.m.find(p=>!p.visitado)||G.m[0]).nome,area=G.meu||G.outlet?"":nomeArea(G);
-    G.chave=G.meu?"m:"+G.meu:G.outlet?"o:"+G.outlet.chave:area?"a:"+area:"p:"+G.m.map(p=>p.id).sort()[0];
-    let n=G.meu||rn[G.chave]||(G.outlet?G.outlet.titulo:area||pri);
-    if(usados.has(n))n=n===pri?`${n} e arredores`:`${n} · ${pri}`;usados.add(n);G.nome=`Roteiro ${i+1} · ${n}`});
+  /* o nome de cada roteiro é definido uma vez e depois só muda quando você renomeia:
+     o app guarda o nome com os lugares do roteiro e o reencontra mesmo se o roteiro ganhar ou perder lugares */
+  const rn=rnLer(),tudo=list.length===places.length,usados=new Set(),sobra=new Set(Object.keys(rn));let mudou=false;
+  gs.forEach(G=>{const area=G.meu||G.outlet?"":nomeArea(G);
+    G.chave=G.meu?"m:"+G.meu:G.outlet?"o:"+G.outlet.chave:area?"a:"+area:"p:"+G.m.map(p=>p.id).sort()[0];G.area=area});
+  /* primeiro os roteiros que já têm nome guardado com a mesma chave */
+  for(const G of gs)if(!G.meu&&rn[G.chave]&&sobra.has(G.chave)){sobra.delete(G.chave)}else G.semNome=!G.meu;
+  /* depois os que mudaram de chave: herdam o nome guardado que tem mais lugares em comum */
+  for(const G of gs.filter(G=>G.semNome)){const ids=new Set(G.m.map(p=>p.id));let best=null,bn=0;
+    for(const k of sobra){const n=(rn[k].ids||[]).filter(id=>ids.has(id)).length;if(n>bn){bn=n;best=k}}
+    if(best){if(tudo){rn[G.chave]={...rn[best]};delete rn[best];mudou=true}else rn[G.chave]=rn[best];sobra.delete(best);G.semNome=false}}
+  for(const G of gs){if(G.meu){G.nome=G.meu;usados.add(G.nome);continue}
+    if(!G.semNome){G.nome=rn[G.chave].n;usados.add(G.nome);const ids=G.m.map(p=>p.id).sort();
+      if(tudo&&(rn[G.chave].ids||[]).join()!==ids.join()){rn[G.chave].ids=ids;mudou=true}}}
+  for(const G of gs.filter(G=>G.semNome)){const pri=(G.m.find(p=>!p.visitado)||G.m[0]).nome;let n=G.outlet?G.outlet.titulo:G.area||pri;
+    if(usados.has(n))n=n===pri?`${n} e arredores`:`${n} · ${pri}`;for(let k=2;usados.has(n);k++)n=n.replace(/ \d+$/,"")+" "+k;
+    usados.add(n);G.nome=n;if(tudo){rn[G.chave]={n,ids:G.m.map(p=>p.id).sort()};mudou=true}}
+  if(mudou)rnGravar(rn);
   if(!semCor)for(const G of gs)G.cor=corRegiao(G);
   const faltam=OUTLETS.filter(o=>!places.some(p=>outletDe(p)===o));
   return{gs,sem,faltam};
@@ -1245,7 +1259,7 @@ function render(){queueMicrotask(drawDet);
     const vazios=faltam.map(o=>`<section class="grp"><div class="ghead"><div><h2>${esc(o.titulo)}</h2><p>${esc(o.nome)} ainda não está na sua lista · ${fmtKm(kmEntre(ORIG,o))} da partida</p></div>
       ${canWrite?`<button type="button" class="gadd" data-a="addOutlet" data-o="${o.chave}">Adicionar o outlet</button>`:""}</div></section>`).join("");
     $("list").innerHTML=painel+gs.map(G=>{const u=rotaGrupo(G.m),n=G.m.filter(p=>!p.visitado).length;return `
-      <section class="grp"><div class="ghead"><div>${renRot===G.chave?`<form class="rotren" data-k="${esc(G.chave)}"><i class="rdot" style="--c:${G.cor}"></i><input id="renNome" maxlength="40" value="${esc(G.nome.replace(/^Roteiro \d+ · /,""))}" aria-label="Novo nome do roteiro"><button type="submit" class="gadd">Salvar</button><button type="button" class="x" data-a="rotRenX">Cancelar</button>${G.meu?"":`<p class="rotdica">Deixe vazio para voltar ao nome automático.</p>`}<p class="rotdica rerr" id="renErr" hidden></p></form>`
+      <section class="grp"><div class="ghead"><div>${renRot===G.chave?`<form class="rotren" data-k="${esc(G.chave)}"><i class="rdot" style="--c:${G.cor}"></i><input id="renNome" maxlength="40" value="${esc(G.nome.replace(/^Roteiro \d+ · /,""))}" aria-label="Novo nome do roteiro"><button type="submit" class="gadd">Salvar</button><button type="button" class="x" data-a="rotRenX">Cancelar</button>${G.meu?"":`<p class="rotdica">Deixe vazio para o app sugerir um nome.</p>`}<p class="rotdica rerr" id="renErr" hidden></p></form>`
         :`<h2><i class="rdot" style="--c:${G.cor}"></i>${esc(G.nome)}${canWrite?`<button type="button" class="ren" data-a="rotRen" data-k="${esc(G.chave)}" aria-label="Renomear ${esc(G.nome)}" title="Renomear"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3.5l3 3L7 16H4v-3z"/></svg></button>`:""}</h2>`}<p>${G.m.length} ${G.m.length===1?"lugar":"lugares"}${G.m.length>1?` · todos a até ${fmtTrecho(G.span)} um do outro`:""} · ${fmtKm(G.d)} da partida</p></div>
       ${u?`<a href="${u}" target="_blank" rel="noopener">${n>1?`Rota com os ${Math.min(n,10)}`:"Rota"}</a>`:""}</div>
       ${G.meu&&canWrite?`<div class="rotmeu">Criado por você · <button type="button" data-a="rotEditar" data-r="${esc(G.meu)}">Editar</button> · <button type="button" data-a="rotDesfaz" data-r="${esc(G.meu)}">Desfazer roteiro</button></div>`:""}
