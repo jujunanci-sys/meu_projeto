@@ -378,13 +378,35 @@ h1 .ac .estrela{left:50%;right:auto;top:-.16em;width:.46em;height:.46em;margin-l
 .fbar{position:relative;z-index:1;background:#0c0c0d;display:flex;align-items:center;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));color:#f5f4f1;font:500 13px Inter,sans-serif}
 .fbar button,.fnav{border:0;border-radius:999px;min-width:42px;min-height:42px;padding:0 14px;background:rgb(255 255 255/.12);color:#f5f4f1;font:500 16px Inter,sans-serif;cursor:pointer}
 .fbar .fnum{flex:1;text-align:center}
-.fbar .fdel{font-size:13px}
-.fnav{position:absolute;top:45%;font-size:26px}.fant{left:10px}.fprox{right:10px}
+.fbar .fdel,.fbar [data-f=partilha]{font-size:13px}
+.fnav{position:absolute;top:45%;font-size:26px;background:rgb(0 0 0/.55)!important}.fant{left:10px}.fprox{right:10px}
 /* dois toques seguidos não aproximam a tela */
 html,body,button,a,input,label,select,textarea{touch-action:manipulation}
 /* círculo de visitado na mesma cor da bolinha do lugar */
 .cardp.cor .tog{border-color:var(--tile);color:var(--tink)}
 .cardp.cor.done .tog{background:var(--tile);border-color:var(--tile)}
+.fmini.farq{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 6px;color:var(--ink);font:500 11px/1.2 Inter,sans-serif;text-align:center}
+.fmini.farq b{font:600 10.5px Inter,sans-serif;letter-spacing:.06em;color:var(--mut)}
+.fmini.farq span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;max-width:100%}
+.fpalco.doc{touch-action:auto;user-select:auto;flex-direction:column;padding:12px}
+.fdoc{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#f5f4f1}
+.fdoc iframe{flex:1;width:100%;border:0;border-radius:10px;background:#fff}
+.fcard{width:120px;height:150px;border-radius:16px;background:rgb(255 255 255/.1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.fcard svg{width:44px;height:44px}.fcard b{font:600 14px Inter,sans-serif;letter-spacing:.06em}
+.fnome{margin:0;font:400 13px Inter,sans-serif;text-align:center;word-break:break-word;opacity:.85}
+.facoes a{display:inline-flex;align-items:center;min-height:42px;padding:0 20px;border-radius:999px;background:#f5f4f1;color:#111;font:500 14px Inter,sans-serif;text-decoration:none}
+.fbar [hidden]{display:none}
+.lbusca{display:block;margin:8px 0 2px;border:1.5px dashed var(--hair);background:transparent;color:var(--ink);border-radius:999px;padding:9px 14px;font:500 13px Inter,sans-serif;cursor:pointer;min-height:40px}
+.lojas .lab{font-style:normal;color:#194B32;font-weight:600}
+.lojas .lfe{font-style:normal;color:#9a3b3b}
+@media(prefers-color-scheme:dark){.lojas .lab{color:#D0E4AE}.lojas .lfe{color:#e6a0a0}}
+.lojas small a{color:inherit;text-decoration:underline}
+.lmapinha{display:block;width:100%;height:auto;max-height:260px;margin:10px 0 4px;background:var(--field);border-radius:16px}
+.lmapinha .lpt{cursor:pointer}
+.lmapinha text{font:600 10px Inter,sans-serif;fill:var(--ink);stroke:var(--field);stroke-width:3px;paint-order:stroke}
+.llegenda{display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 8px;font:400 11.5px Inter,sans-serif;color:var(--mut)}
+.llegenda i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px}
+.lperto-lista li.lsel{background:var(--field);border-radius:10px}
 </style>
 
 <div class="pad"><div class="wrap layout">
@@ -415,7 +437,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 40</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 41</p>
     </footer>
   </section>
 </div></div>
@@ -764,34 +786,43 @@ const FOTOS={db:null,cache:{},
   async tx(modo,f){const d=await this.abrir();return new Promise((ok,er)=>{const t=d.transaction("img",modo),o=t.objectStore("img");let res;Promise.resolve(f(o)).then(v=>res=v);t.oncomplete=()=>ok(res);t.onerror=()=>er(t.error)})},
   async lista(lugar){if(this.cache[lugar])return this.cache[lugar];const l=await this.tx("readonly",o=>new Promise(ok=>{const r=o.index("lugar").getAll(lugar);r.onsuccess=()=>ok(r.result)}));
     l.sort((a,b)=>a.em-b.em);for(const x of l)x.url=URL.createObjectURL(x.blob);return this.cache[lugar]=l},
-  async add(lugar,blob,nome){const x={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),lugar,blob,nome,em:Date.now()};await this.tx("readwrite",o=>{o.put(x)});delete this.cache[lugar];return x},
+  async add(lugar,blob,nome,tipo){const x={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),lugar,blob,nome,tipo:tipo||blob.type||"",em:Date.now()};await this.tx("readwrite",o=>{o.put(x)});delete this.cache[lugar];return x},
   async del(id,lugar){await this.tx("readwrite",o=>{o.delete(id)});delete this.cache[lugar]}};
 async function reduzir(f){const bmp=await createImageBitmap(f).catch(()=>null);if(!bmp)return f;const M=2600,k=Math.min(1,M/Math.max(bmp.width,bmp.height));
   if(k===1&&f.size<1.5e6)return f;const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
   return await new Promise(ok=>c.toBlob(b=>ok(b||f),"image/jpeg",.88))}
-async function desenharFotos(){const box=document.querySelector("#det .fotos");if(!box)return;const id=box.dataset.id;let l=[];try{l=await FOTOS.lista(id)}catch(e){box.querySelector(".fgrade").innerHTML='<p class="lmsg">Este aparelho não deixou guardar imagens.</p>';return}
+const ehImg=x=>/^image\//.test(x.tipo||x.blob?.type||"");
+const extDe=x=>{const m=/\.([a-z0-9]{1,5})$/i.exec(x.nome||"");return m?m[1].toUpperCase():((x.tipo||x.blob?.type||"").split("/")[1]||"ARQ").toUpperCase().slice(0,4)};
+const tamanho=b=>b<1024?b+" B":b<1048576?Math.round(b/1024)+" KB":(b/1048576).toFixed(b<1e7?1:0).replace(".",",")+" MB";
+const ICONE_ARQ='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';
+async function desenharFotos(){const box=document.querySelector("#det .fotos");if(!box)return;const id=box.dataset.id;let l=[];try{l=await FOTOS.lista(id)}catch(e){box.querySelector(".fgrade").innerHTML='<p class="lmsg">Este aparelho não deixou guardar arquivos.</p>';return}
   if(box.dataset.id!==id||!box.isConnected)return;
-  box.querySelector(".fgrade").innerHTML=l.map((x,i)=>`<button type="button" class="fmini" data-a="verFoto" data-id="${esc(id)}" data-i="${i}" aria-label="Abrir imagem ${i+1}${x.nome?": "+esc(x.nome):""}"><img src="${x.url}" alt=""></button>`).join("")+
-    `<label class="fadd"><input type="file" accept="image/*" multiple hidden data-fotos="${esc(id)}"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg><span>${l.length?"Adicionar":"Adicionar imagem"}</span></label>`;
-  box.querySelector(".fcont").textContent=l.length?`${l.length} ${l.length===1?"imagem":"imagens"}`:"Mapa do shopping, do outlet, ingresso…"}
-/* visualizador: arraste para mover, pinça ou toque duplo para aproximar */
-async function verFoto(id,i){const l=await FOTOS.lista(id);if(!l[i])return;let at=i;const v=document.createElement("div");v.className="fview";v.setAttribute("role","dialog");v.setAttribute("aria-modal","true");v.setAttribute("aria-label","Imagem");
-  v.innerHTML=`<div class="fpalco"><img alt=""></div><div class="fbar"><button type="button" data-f="fecha" aria-label="Fechar">✕</button><span class="fnum"></span><button type="button" data-f="menos" aria-label="Afastar">−</button><button type="button" data-f="mais" aria-label="Aproximar">+</button><button type="button" data-f="apaga" class="fdel">Apagar</button></div>${l.length>1?'<button type="button" class="fnav fant" data-f="ant" aria-label="Anterior">‹</button><button type="button" class="fnav fprox" data-f="prox" aria-label="Próxima">›</button>':""}`;
-  document.body.appendChild(v);const img=v.querySelector("img"),palco=v.querySelector(".fpalco");let z=1,x=0,y=0;const pts=new Map();let d0=0,z0=1,ultimoToque=0;
+  box.querySelector(".fgrade").innerHTML=l.map((x,i)=>`<button type="button" class="fmini${ehImg(x)?"":" farq"}" data-a="verFoto" data-id="${esc(id)}" data-i="${i}" aria-label="Abrir ${esc(x.nome||"arquivo "+(i+1))}">${ehImg(x)?`<img src="${x.url}" alt="">`:`${ICONE_ARQ}<b>${esc(extDe(x))}</b><span>${esc(x.nome||"Arquivo")}</span>`}</button>`).join("")+
+    `<label class="fadd"><input type="file" multiple hidden data-fotos="${esc(id)}"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg><span>Adicionar</span></label>`;
+  box.querySelector(".fcont").textContent=l.length?`${l.length} ${l.length===1?"arquivo":"arquivos"}`:"Mapa do shopping, ingressos, reservas, PDFs…"}
+/* visualizador: imagens com zoom (pinça ou botões); PDFs e outros arquivos com Abrir e Compartilhar */
+async function verFoto(id,i){const l=await FOTOS.lista(id);if(!l[i])return;let at=i;const v=document.createElement("div");v.className="fview";v.setAttribute("role","dialog");v.setAttribute("aria-modal","true");v.setAttribute("aria-label","Arquivo");
+  v.innerHTML=`<div class="fpalco"><img alt=""><div class="fdoc" hidden></div></div><div class="fbar"><button type="button" data-f="fecha" aria-label="Fechar">✕</button><span class="fnum"></span><button type="button" data-f="menos" aria-label="Afastar">−</button><button type="button" data-f="mais" aria-label="Aproximar">+</button><button type="button" data-f="partilha" aria-label="Compartilhar ou salvar">Enviar</button><button type="button" data-f="apaga" class="fdel">Apagar</button></div>${l.length>1?'<button type="button" class="fnav fant" data-f="ant" aria-label="Anterior">‹</button><button type="button" class="fnav fprox" data-f="prox" aria-label="Próximo">›</button>':""}`;
+  document.body.appendChild(v);const img=v.querySelector("img"),doc=v.querySelector(".fdoc"),palco=v.querySelector(".fpalco");let z=1,x=0,y=0;const pts=new Map();let d0=0,z0=1;
   const aplica=()=>{z=Math.min(8,Math.max(1,z));if(z===1){x=0;y=0}img.style.transform=`translate(${x}px,${y}px) scale(${z})`};
-  const mostra=()=>{img.src=l[at].url;z=1;aplica();v.querySelector(".fnum").textContent=l.length>1?`${at+1} de ${l.length}`:""};mostra();
-  palco.addEventListener("pointerdown",e=>{palco.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){const[a,b]=[...pts.values()];d0=Math.hypot(a.x-b.x,a.y-b.y);z0=z}
-});
+  const mostra=()=>{const a=l[at],im=ehImg(a);img.hidden=!im;doc.hidden=im;palco.classList.toggle("doc",!im);v.querySelectorAll("[data-f=mais],[data-f=menos]").forEach(b=>b.hidden=!im);
+    if(im){img.src=a.url;z=1;aplica();doc.innerHTML=""}
+    else{const pdf=/pdf/i.test(a.tipo||a.blob.type||"")||/\.pdf$/i.test(a.nome||"");
+      doc.innerHTML=`${pdf?`<iframe src="${a.url}" title="${esc(a.nome||"PDF")}"></iframe>`:`<div class="fcard">${ICONE_ARQ}<b>${esc(extDe(a))}</b></div>`}<p class="fnome">${esc(a.nome||"Arquivo")} · ${tamanho(a.blob.size)}</p><div class="facoes"><a href="${a.url}" target="_blank" rel="noopener" download="${esc(a.nome||"arquivo")}">Abrir</a></div>`}
+    v.querySelector(".fnum").textContent=l.length>1?`${at+1} de ${l.length}`:""};mostra();
+  palco.addEventListener("pointerdown",e=>{if(palco.classList.contains("doc"))return;palco.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){const[a,b]=[...pts.values()];d0=Math.hypot(a.x-b.x,a.y-b.y);z0=z}});
   palco.addEventListener("pointermove",e=>{const p0=pts.get(e.pointerId);if(!p0)return;if(pts.size===1&&z>1){x+=e.clientX-p0.x;y+=e.clientY-p0.y;aplica()}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pts.size===2){const[a,b]=[...pts.values()];z=z0*Math.hypot(a.x-b.x,a.y-b.y)/d0;aplica()}});
   const solta=e=>pts.delete(e.pointerId);palco.addEventListener("pointerup",solta);palco.addEventListener("pointercancel",solta);
-  palco.addEventListener("wheel",e=>{e.preventDefault();z*=e.deltaY<0?1.15:1/1.15;aplica()},{passive:false});
-  const fecha=()=>{v.remove();document.removeEventListener("keydown",tecla)};const tecla=e=>{if(e.key==="Escape"){e.stopImmediatePropagation();fecha()}if(e.key==="ArrowRight"&&l.length>1){at=(at+1)%l.length;mostra()}if(e.key==="ArrowLeft"&&l.length>1){at=(at-1+l.length)%l.length;mostra()}};
+  palco.addEventListener("wheel",e=>{if(palco.classList.contains("doc"))return;e.preventDefault();z*=e.deltaY<0?1.15:1/1.15;aplica()},{passive:false});
+  const fecha=()=>{v.remove();document.removeEventListener("keydown",tecla,true)};const tecla=e=>{if(e.key==="Escape"){e.stopImmediatePropagation();fecha()}if(e.key==="ArrowRight"&&l.length>1){at=(at+1)%l.length;mostra()}if(e.key==="ArrowLeft"&&l.length>1){at=(at-1+l.length)%l.length;mostra()}};
   document.addEventListener("keydown",tecla,true);
   v.addEventListener("click",async e=>{const b=e.target.closest("[data-f]");if(!b)return;const f=b.dataset.f;
     if(f==="fecha")fecha();if(f==="mais"){z*=1.5;aplica()}if(f==="menos"){z/=1.5;aplica()}
     if(f==="prox"){at=(at+1)%l.length;mostra()}if(f==="ant"){at=(at-1+l.length)%l.length;mostra()}
-    if(f==="apaga"){if(!confirm("Apagar esta imagem?"))return;await FOTOS.del(l[at].id,id);fecha();desenharFotos()}});
+    if(f==="partilha"){const a=l[at],arq=new File([a.blob],a.nome||("arquivo."+extDe(a).toLowerCase()),{type:a.tipo||a.blob.type||"application/octet-stream"});
+      try{if(navigator.canShare?.({files:[arq]}))await navigator.share({files:[arq],title:a.nome||""});else{const k=document.createElement("a");k.href=a.url;k.download=arq.name;k.click()}}catch(er){}}
+    if(f==="apaga"){if(!confirm("Apagar este arquivo?"))return;await FOTOS.del(l[at].id,id);fecha();desenharFotos()}});
   setTimeout(()=>v.querySelector("[data-f=fecha]").focus(),30)}
 function drawSvg(el){
   el.classList.add("svgmode");
@@ -1072,6 +1103,32 @@ function pcSalvar(id,v){try{const c=pcLer();c[id]=v;const ks=Object.keys(c).sort
 function haQuanto(t){const m=Math.round((Date.now()-t)/60000);return m<2?"agora":m<60?`há ${m} min`:m<1440?`há ${Math.round(m/60)} h`:`há ${Math.round(m/1440)} dia${m>=2880?"s":""}`}
 const fmtM=m=>m<1000?Math.max(10,Math.round(m/10)*10)+" m":(m/1000).toFixed(1).replace(".",",")+" km";
 function mapsLoja(x){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(x.n+" "+x.la.toFixed(5)+","+x.lo.toFixed(5))}
+/* horário de funcionamento do OpenStreetMap ("Mo-Sa 10:00-21:00; Su 11:00-19:00"): aberto agora? */
+const DIAS=["Su","Mo","Tu","We","Th","Fr","Sa"];
+/* hora da Flórida (as lojas seguem o fuso de lá, mesmo se o celular estiver no horário do Brasil) */
+function horaFL(d=new Date()){try{const f=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(d),g=t=>f.find(x=>x.type===t)?.value;
+  return{dia:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(g("weekday")),min:+g("hour")*60+ +g("minute")}}catch(e){return{dia:d.getDay(),min:d.getHours()*60+d.getMinutes()}}}
+function abertoAgora(h,d=new Date()){if(!h)return null;h=String(h).trim();if(h==="24/7")return true;
+  const{dia:hoje,min}=horaFL(d);let res=null,ok=true;
+  for(let r of h.split(/;|\|\|/)){r=r.trim();if(!r)continue;const m=/^((?:Mo|Tu|We|Th|Fr|Sa|Su|PH)(?:\s*[-,]\s*(?:Mo|Tu|We|Th|Fr|Sa|Su|PH))*)?\s*(.*)$/.exec(r);if(!m){ok=false;break}
+    let dias=new Set(DIAS.map((_,i)=>i));if(m[1]){dias=new Set();for(const parte of m[1].split(/\s*,\s*/)){const[a,b]=parte.split(/\s*-\s*/);if(a==="PH")continue;const ia=DIAS.indexOf(a),ib=b?DIAS.indexOf(b):ia;if(ia<0||ib<0){ok=false;break}for(let k=ia;;k=(k+1)%7){dias.add(k);if(k===ib)break}}}
+    if(!ok)break;if(!dias.has(hoje))continue;const t=m[2].trim();
+    if(/^(off|closed)$/i.test(t)){res=false;continue}
+    if(t==="24/7"||t==="00:00-24:00"){res=true;continue}
+    const sp=t.split(/\s*,\s*/);let aberto=false;
+    for(const x of sp){const q=/^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\+?$/.exec(x);if(!q){ok=false;break}const a=+q[1]*60+ +q[2],b=+q[3]*60+ +q[4];if(b>a?min>=a&&min<b:min>=a||min<b)aberto=true}
+    if(!ok)break;res=aberto}
+  return ok?(res===null&&/\d/.test(h)?false:res):null}
+const COR_GRUPO=["#6B256F","#194B32","#93B4DB","#35122E","#D0E4AE","#9a8f7e"];
+function mapinhaLojas(p,P,v,gs){const o=P.centro||p;if(!v.length)return"";const k=Math.cos(o.lat*Math.PI/180)*111320;
+  const pts=v.map(x=>({x,X:(x.lo-o.lon)*k,Y:-(x.la-o.lat)*110540}));const R=Math.max(60,...pts.map(q=>Math.max(Math.abs(q.X),Math.abs(q.Y))))*1.12,W=320,H=200,s=Math.min(W,H)/2/R;
+  const cor=g=>COR_GRUPO[Math.max(0,gs.indexOf(g))%COR_GRUPO.length];
+  return `<svg class="lmapinha" viewBox="${-W/2} ${-H/2} ${W} ${H}" role="img" aria-label="Mapinha com ${v.length} lojas em volta de ${esc(p.nome)}">
+    <circle r="${(Math.min(P.raio||500,R)*s).toFixed(1)}" fill="none" stroke="var(--hair)" stroke-dasharray="3 4"/>
+    ${pts.map(q=>{const i=P.list.indexOf(q.x),sel=P.sel===i;return `<g class="lpt" data-a="psel" data-id="${esc(p.id)}" data-i="${i}" transform="translate(${(q.X*s).toFixed(1)} ${(q.Y*s).toFixed(1)})"><circle r="${sel?7:4.5}" fill="${cor(q.x.g)}" stroke="#fff" stroke-width="${sel?2.5:1.5}"/><title>${esc(q.x.n)}</title></g>`}).join("")}
+    <path d="M0-9 2.6-2.6 9 0 2.6 2.6 0 9-2.6 2.6-9 0-2.6-2.6Z" fill="var(--ink)"/>
+    ${P.sel!=null&&P.list[P.sel]?(()=>{const x=P.list[P.sel],X=(x.lo-o.lon)*k*s,Y=-(x.la-o.lat)*110540*s;return `<text x="${Math.max(-W/2+6,Math.min(W/2-6,X)).toFixed(1)}" y="${(Y>-H/2+24?Y-11:Y+19).toFixed(1)}" text-anchor="${X>W/4?"end":X<-W/4?"start":"middle"}">${esc(x.n)}</text>`})():""}
+  </svg>${gs.length>1?`<p class="llegenda">${gs.slice(0,6).map(g=>`<span><i style="--c:${cor(g)}"></i>${esc(g)}</span>`).join("")}</p>`:""}`}
 function painelLojas(p){
   const L=p.lojas||[],id=esc(p.id),nomes=new Set(L.map(l=>l.n.toLowerCase()));
   if(!perto[p.id]){const c=pcLer()[p.id];if(c)perto[p.id]={st:"ok",...c,f:"",g:""}}
@@ -1085,12 +1142,21 @@ function painelLojas(p){
   else if(P.st==="err")pertoHtml=`${raios}<p class="lmsg">${esc(P.msg)}</p>${P.retry?`<button type="button" class="lperto" data-a="perto" data-id="${id}">Tentar de novo</button>`:""}`;
   else{
     const gs=[...new Set(P.list.map(x=>x.g).filter(Boolean))].sort((x,y)=>P.list.filter(z=>z.g===y).length-P.list.filter(z=>z.g===x).length);
-    const f=(P.f||"").toLowerCase(),v=P.list.filter(x=>(!P.g||x.g===P.g)&&(!f||(x.n+" "+x.t).toLowerCase().includes(f)));
+    const f=(P.f||"").toLowerCase().trim();
+    let v=P.list.filter(x=>(!P.g||x.g===P.g)&&(!f||(x.n+" "+x.t+" "+(x.b||"")).toLowerCase().includes(f))&&(!P.so||abertoAgora(x.h)===true));
+    if(P.ord==="az")v=[...v].sort((a,b)=>a.n.localeCompare(b.n,"pt"));
+    const nAb=P.list.filter(x=>abertoAgora(x.h)===true).length;
+    const chips=`<div class="lgrupos">${[["dist","Mais perto"],["az","A–Z"]].map(([o,t])=>`<button type="button" class="lraio" data-a="pord" data-id="${id}" data-o="${o}" aria-pressed="${(P.ord||"dist")===o}">${t}</button>`).join("")}${nAb?`<button type="button" class="lraio" data-a="pso" data-id="${id}" aria-pressed="${!!P.so}">Abertas agora · ${nAb}</button>`:""}<button type="button" class="lraio" data-a="pmapa" data-id="${id}" aria-pressed="${!!P.mapa}">Mapinha</button></div>`;
+    const linha=x=>{const i=P.list.indexOf(x),ab=abertoAgora(x.h),meta=[x.t,fmtM(x.m),x.dentro?"no shopping":"",x.longe?"fora do raio":""].filter(Boolean).join(" · ");
+      return `<li class="${P.sel===i?"lsel":""}"><span>${esc(x.n)}<small>${esc(meta)}${ab===true?' · <em class="lab">Aberta agora</em>':ab===false?' · <em class="lfe">Fechada agora</em>':""}${x.w?` · <a href="${esc(x.w)}" target="_blank" rel="noopener">Site</a>`:""}${x.tel?` · <a href="tel:${esc(x.tel.replace(/[^\d+]/g,""))}">Ligar</a>`:""}</small></span><a class="lmaps" href="${mapsLoja(x)}" target="_blank" rel="noopener" aria-label="Abrir ${esc(x.n)} no mapa">Mapa</a>${nomes.has(x.n.toLowerCase())?`<small class="naLista">✓ na lista</small>`:canWrite?`<button type="button" class="lplus" data-a="padd" data-id="${id}" data-i="${i}" aria-label="Adicionar ${esc(x.n)} à lista">+</button>`:""}</li>`};
     pertoHtml=`${raios}
-      <p class="lmsg">${P.list.length} ${P.list.length===1?"lugar encontrado":"lugares encontrados"}${P.shop?` em <b>${esc(P.shop)}</b> e arredores`:` num raio de ${fmtM(P.raio)}`} · atualizado ${haQuanto(P.em)} · <button type="button" class="linkbtn" data-a="perto" data-id="${id}">Atualizar</button></p>
-      ${P.list.length>6?`<input class="lfiltro" data-id="${id}" value="${esc(P.f||"")}" placeholder="Filtrar por nome ou tipo" aria-label="Filtrar lojas encontradas">`:""}
+      <p class="lmsg">${P.list.length} ${P.list.length===1?"lugar encontrado":"lugares encontrados"}${P.shop?` em <b>${esc(P.shop)}</b> e arredores`:` num raio de ${fmtM(P.raio)}`}${P.aprox?" (local aproximado pelo ZIP)":""} · atualizado ${haQuanto(P.em)} · <button type="button" class="linkbtn" data-a="perto" data-id="${id}">Atualizar</button></p>
+      <input class="lfiltro" data-id="${id}" value="${esc(P.f||"")}" placeholder="Procurar loja, marca ou tipo" aria-label="Procurar entre as lojas encontradas">
+      ${f.length>=2?`<button type="button" class="lbusca" data-a="pbusca" data-id="${id}">${P.buscando?"Procurando…":`Procurar “${esc(P.f.trim())}” até 25 km`}</button>${P.buscaMsg?`<p class="lmsg">${esc(P.buscaMsg)}</p>`:""}`:""}
+      ${chips}
       ${gs.length>1?`<div class="lgrupos">${["",...gs].map(g=>`<button type="button" class="lraio" data-a="pgrupo" data-id="${id}" data-g="${esc(g)}" aria-pressed="${(P.g||"")===g}">${g?esc(g):"Todas"}</button>`).join("")}</div>`:""}
-      ${v.length?`<ul class="lperto-lista">${v.slice(0,60).map(x=>{const i=P.list.indexOf(x);return `<li><span>${esc(x.n)}<small>${esc([x.t,fmtM(x.m),x.dentro?"no shopping":""].filter(Boolean).join(" · "))}</small></span><a class="lmaps" href="${mapsLoja(x)}" target="_blank" rel="noopener" aria-label="Abrir ${esc(x.n)} no mapa">Mapa</a>${nomes.has(x.n.toLowerCase())?`<small class="naLista">✓ na lista</small>`:canWrite?`<button type="button" class="lplus" data-a="padd" data-id="${id}" data-i="${i}" aria-label="Adicionar ${esc(x.n)} à lista">+</button>`:""}</li>`}).join("")}</ul>`:`<p class="lmsg">Nenhuma loja com esse filtro.</p>`}`;
+      ${P.mapa?mapinhaLojas(p,P,v.filter(x=>!x.longe).slice(0,120),gs):""}
+      ${v.length?`<ul class="lperto-lista">${v.slice(0,80).map(linha).join("")}</ul>${v.length>80?`<p class="lmsg">Mostrando 80 de ${v.length}. Use a busca para achar uma loja.</p>`:""}`:`<p class="lmsg">Nada com esse filtro.${f.length>=2?" Toque em “Procurar” para buscar mais longe.":""}</p>`}`;
   }
   return `<div class="lojas">
     <h4>Lojas a visitar</h4>${lista}
@@ -1108,10 +1174,12 @@ async function consultaOverpass(q){
 }
 async function buscarPerto(p,raio){
   raio=raio||perto[p.id]?.raio||500;
-  if(!(Number.isFinite(p.lat)&&Number.isFinite(p.lon))){perto[p.id]={st:"err",raio,msg:"Para ver lojas por perto, toque em Editar e escolha o endereço pela busca. Assim o app salva a localização exata."};render();return}
+  let o=Number.isFinite(p.lat)&&Number.isFinite(p.lon)?{lat:p.lat,lon:p.lon}:null,aprox=false;
+  if(!o){const g=geo(p);if(g){o={lat:g.lat,lon:g.lon};aprox=true;raio=Math.max(raio,1500)}}
+  if(!o){perto[p.id]={st:"err",raio,msg:"Para ver lojas por perto, toque em Editar e escolha o endereço pela busca. Assim o app salva a localização exata."};render();return}
   if(!navigator.onLine){perto[p.id]={st:"err",raio,msg:"Sem internet. Tente de novo quando se conectar.",retry:true};render();return}
-  perto[p.id]={st:"load",raio};render();
-  const ll=`${p.lat},${p.lon}`,ar=`(around:${raio},${ll})`;
+  const ant=perto[p.id]||{};perto[p.id]={st:"load",raio};render();
+  const ll=`${o.lat},${o.lon}`,ar=`(around:${raio},${ll})`;
   /* lojas do shopping/outlet onde o lugar fica + lojas e lugares para comer no raio escolhido */
   const q=`[out:json][timeout:25];is_in(${ll})->.a;(area.a[shop=mall];area.a[landuse=retail][name];)->.m;.m out tags;
 (nwr(area.m)[shop][name];nwr${ar}[shop][name];nwr${ar}[shop][brand];nwr${ar}[amenity~"^(cafe|restaurant|fast_food|ice_cream)$"][name];)->.r;.r out center tags 400;`;
@@ -1121,12 +1189,27 @@ async function buscarPerto(p,raio){
   const vistos=new Set(),list=[];
   for(const e of els){if(e.type==="area")continue;const tg=e.tags||{},n=(tg.name||tg.brand||"").trim(),la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;
     if(!n||!Number.isFinite(la)||!Number.isFinite(lo))continue;const k=n.toLowerCase();if(vistos.has(k))continue;vistos.add(k);
-    const tipo=tg.shop||tg.amenity||"",m=kmEntre(p,{lat:la,lon:lo})*1000;
-    list.push({n:n.slice(0,80),t:TIPOS[tipo]||TIPOS2[tipo]||"",g:GRUPO[tipo]||"Outras",m,la,lo,dentro:!!shop&&m>raio})}
+    list.push(itemLoja(tg,n,la,lo,o,shop&&kmEntre(o,{lat:la,lon:lo})*1000>raio))}
   list.sort((a,b)=>a.m-b.m);
-  const r={list:list.slice(0,150),raio,shop,em:Date.now()};
-  perto[p.id]={st:"ok",...r,f:"",g:""};pcSalvar(p.id,r);render();
+  const r={list:list.slice(0,200),raio,shop,em:Date.now(),centro:o,aprox};
+  perto[p.id]={st:"ok",...r,f:"",g:"",ord:ant.ord,so:false,mapa:ant.mapa};pcSalvar(p.id,r);render();
 }
+function itemLoja(tg,n,la,lo,o,dentro){const tipo=tg.shop||tg.amenity||"",m=kmEntre(o,{lat:la,lon:lo})*1000,w=tg.website||tg["contact:website"]||"";
+  return{n:n.slice(0,80),b:tg.brand&&tg.brand!==n?tg.brand:"",t:TIPOS[tipo]||TIPOS2[tipo]||"",g:GRUPO[tipo]||"Outras",m,la,lo,dentro:!!dentro,
+    h:tg.opening_hours||"",w:/^https?:\/\//.test(w)?w:"",tel:tg.phone||tg["contact:phone"]||""}}
+/* procurar uma loja ou marca específica mais longe (até 25 km) */
+async function buscarNome(p){const P=perto[p.id];if(!P||P.st!=="ok"||P.buscando)return;const nome=(P.f||"").trim();if(nome.length<2)return;
+  const o=P.centro||(Number.isFinite(p.lat)?{lat:p.lat,lon:p.lon}:geo(p));if(!o)return;
+  P.buscando=true;P.buscaMsg="";render();
+  const rx=nome.replace(/[\\.^$|?*+()[\]{}"]/g,"\\\\$&");
+  const q=`[out:json][timeout:25];(nwr(around:25000,${o.lat},${o.lon})[shop][~"^(name|brand)$"~"${rx}",i];nwr(around:25000,${o.lat},${o.lon})[amenity~"^(cafe|restaurant|fast_food|ice_cream)$"][~"^(name|brand)$"~"${rx}",i];);out center tags 40;`;
+  const els=await consultaOverpass(q);P.buscando=false;
+  if(!els){P.buscaMsg="Os servidores de mapa não responderam. Tente de novo em instantes.";render();return}
+  const tem=new Set(P.list.map(x=>x.n.toLowerCase()+"|"+x.la.toFixed(3)));let novos=0;
+  for(const e of els){const tg=e.tags||{},n=(tg.name||tg.brand||"").trim(),la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;if(!n||!Number.isFinite(la)||!Number.isFinite(lo))continue;
+    const k=n.toLowerCase()+"|"+la.toFixed(3);if(tem.has(k))continue;tem.add(k);const x=itemLoja(tg,n,la,lo,o,false);x.longe=x.m>P.raio;P.list.push(x);novos++}
+  P.list.sort((a,b)=>a.m-b.m);P.buscaMsg=novos?`${novos} ${novos===1?"resultado novo":"resultados novos"} para “${nome}”.`:`Nada novo para “${nome}” até 25 km.`;
+  pcSalvar(p.id,{list:P.list,raio:P.raio,shop:P.shop,em:P.em,centro:P.centro,aprox:P.aprox});render()}
 async function salvarLojas(p,lojas){await store.put({...p,lojas})}
 const enviarLoja=async e=>{
   const fm=e.target.closest(".ladd");if(!fm)return;e.preventDefault();
@@ -1159,7 +1242,7 @@ function card(p,cheio){cheio=cheio===true;const c=catOf(p),k=keyOf(c),d=distOf(p
         <button type="button" class="lbtn" data-a="lojas" data-id="${esc(p.id)}" aria-expanded="${abertas.has(p.id)}">Lojas${(p.lojas||[]).length?` · ${(p.lojas||[]).filter(l=>l.v).length}/${p.lojas.length}`:""}</button>
         ${canWrite?`<span class="sp"></span><button type="button" class="x ic" data-a="edit" data-id="${esc(p.id)}" aria-label="Editar ${esc(p.nome)}" title="Editar"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16h3l9-9-3-3-9 9z"/><path d="m11.5 5.5 3 3"/></svg></button><button type="button" class="x ic" data-a="del" data-id="${esc(p.id)}" aria-label="Apagar ${esc(p.nome)}" title="Apagar"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11"/></svg></button>`:""}
       </div>
-      ${cheio?`<section class="fotos" data-id="${esc(p.id)}"><div class="fhead"><h4>Imagens</h4><span class="fcont"></span></div><div class="fgrade"></div></section>`:""}
+      ${cheio?`<section class="fotos" data-id="${esc(p.id)}"><div class="fhead"><h4>Arquivos</h4><span class="fcont"></span></div><div class="fgrade"></div></section>`:""}
       ${cheio&&abertas.has(p.id)?painelLojas(p):""}
       ${cheio&&confirmDel===p.id?`<div class="confirm">Apagar este lugar?<button type="button" class="red" data-a="yes" data-id="${esc(p.id)}">Apagar</button><button type="button" data-a="no">Manter</button></div>`:""}
     </article>`}
@@ -1182,6 +1265,11 @@ const acaoCard=async e=>{
     if(a==="perto"&&p)buscarPerto(p);
     if(a==="praio"&&p)buscarPerto(p,+b.dataset.r);
     if(a==="pgrupo"&&perto[id]){perto[id].g=b.dataset.g;render()}
+    if(a==="pord"&&perto[id]){perto[id].ord=b.dataset.o;render()}
+    if(a==="pso"&&perto[id]){perto[id].so=!perto[id].so;render()}
+    if(a==="pmapa"&&perto[id]){perto[id].mapa=!perto[id].mapa;render()}
+    if(a==="psel"&&perto[id]){const k=+b.dataset.i;perto[id].sel=perto[id].sel===k?null:k;render()}
+    if(a==="pbusca"&&p){buscarNome(p);return}
     const i=+b.dataset.i,L=p?.lojas||[];
     if(a==="lv"&&L[i])await salvarLojas(p,L.map((l,j)=>j===i?{...l,v:!l.v}:l));
     if(a==="ldel"&&L[i])await salvarLojas(p,L.filter((_,j)=>j!==i));
@@ -1195,7 +1283,8 @@ const acaoCard=async e=>{
 $("list").addEventListener("click",acaoCard);$("det").addEventListener("click",acaoCard);
 $("det").addEventListener("change",async e=>{const inp=e.target.closest("[data-fotos]");if(!inp||!inp.files.length)return;const id=inp.dataset.fotos,box=inp.closest(".fotos");
   box.querySelector(".fcont").textContent="Guardando…";
-  try{for(const f of inp.files)await FOTOS.add(id,await reduzir(f),f.name)}catch(er){alert("Não foi possível guardar a imagem neste aparelho.")}
+  try{for(const f of inp.files){const img=/^image\//.test(f.type)&&!/svg|gif/.test(f.type),b=img?await reduzir(f):f,nome=img&&b!==f?f.name.replace(/\.[^.]+$/,"")+".jpg":f.name;await FOTOS.add(id,b,nome,b.type||f.type)}}
+  catch(er){alert("Não foi possível guardar o arquivo neste aparelho. Pode ser falta de espaço.")}
   desenharFotos()});
 
 /* ---------- exportar / importar ---------- */
