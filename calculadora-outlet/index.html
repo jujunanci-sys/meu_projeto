@@ -100,7 +100,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   padding: 16px; display: grid; gap: 10px;
 }
 
-.ring { position: relative; width: min(100%, 236px); margin: 0 auto; aspect-ratio: 1; max-width: 100%; }
+.ring { position: relative; width: min(100%, 214px); margin: 0 auto; aspect-ratio: 1; max-width: 100%; }
 .ring svg { width: 100%; height: 100%; display: block; transform: rotate(-90deg); }
 .ring .track { stroke: var(--track); }
 .ring-head { fill: var(--accent-2); stroke: var(--surface); stroke-width: 3; filter: drop-shadow(0 0 6px var(--accent-2)); transition: opacity .2s; }
@@ -152,7 +152,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .extra button.on { background: var(--surface); color: var(--accent); box-shadow: var(--key-shadow); }
 
 /* ---------- Keypad ---------- */
-.pad { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 58px; gap: 8px; }
+.pad { display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: 58px; gap: 8px; }
+.key.util.op { color: var(--accent); font-size: 28px; font-weight: 500; }
+.key.plus { grid-row: 3 / span 2; grid-column: 4; }
+.expr { margin: 0; text-align: center; font: 500 13px/1.5 var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
+.expr.typing::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--accent); animation: blink 1s steps(1) infinite; }
+.field-btn.active.expr-mode .v::after { display: none; }
 .key {
   border: 0; border-radius: 16px; background: var(--key); box-shadow: var(--key-shadow);
   font: 500 24px/1 var(--font-body); cursor: pointer; touch-action: manipulation; user-select: none;
@@ -162,7 +167,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .key.util.on { color: var(--accent); border-color: var(--accent); }
 .key.util { background: var(--surface-2); color: var(--muted); font-size: 16px; font-weight: 600; box-shadow: none; border: 1px solid var(--line); }
 .key.save {
-  grid-row: 3 / span 2; grid-column: 4;
+  grid-row: 3 / span 2; grid-column: 5;
   background: var(--cta); color: var(--on-accent);
   font-size: 13px; font-weight: 600; gap: 6px; align-content: center;
   box-shadow: 0 10px 22px -10px var(--accent);
@@ -215,9 +220,10 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         </div>
       </div>
       <div class="fields">
-        <button class="field-btn" id="chipPrice" data-act="field-price"><span class="label">Etiqueta</span><span class="v" id="vPrice"></span></button>
+        <button class="field-btn" id="chipPrice" data-act="field-price"><span class="label" id="vPriceLbl">Etiqueta</span><span class="v" id="vPrice"></span></button>
         <button class="field-btn" id="chipDisc" data-act="field-disc"><span class="label">Desconto</span><span class="v" id="vDisc"></span></button>
       </div>
+      <p id="vExpr" class="expr" hidden></p>
       <p id="vSave" style="margin:0"></p>
     </section>
 
@@ -246,21 +252,22 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       <button class="key" id="k7" data-d="7">7</button>
       <button class="key" id="k8" data-d="8">8</button>
       <button class="key" id="k9" data-d="9">9</button>
-      <button class="key util" id="kBack" data-act="back" aria-label="Apagar">
-        <svg width="24" height="18" viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 2h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H9L2 11z"/><path d="M13 7l8 8M21 7l-8 8"/></svg>
-      </button>
+      <button class="key util" id="kBack" data-act="back" aria-label="Apagar"><svg width="24" height="18" viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 2h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H9L2 11z"/><path d="M13 7l8 8M21 7l-8 8"/></svg></button>
+      <button class="key util" id="kCE" data-act="ce" aria-label="Limpar tudo">C</button>
       <button class="key" id="k4" data-d="4">4</button>
       <button class="key" id="k5" data-d="5">5</button>
       <button class="key" id="k6" data-d="6">6</button>
+      <button class="key util op" id="kTimes" data-op="×" aria-label="Vezes (quantidade de peças)">×</button>
       <button class="key util" id="kDisc" data-act="field-disc" aria-label="Digitar outro desconto">%</button>
       <button class="key" id="k1" data-d="1">1</button>
       <button class="key" id="k2" data-d="2">2</button>
       <button class="key" id="k3" data-d="3">3</button>
+      <button class="key util op plus" id="kPlus" data-op="+" aria-label="Mais (somar outra peça)">+</button>
       <button class="key save" id="kNew" data-act="new" aria-label="Novo produto">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>
         Novo
       </button>
-      <button class="key util" id="kCE" data-act="ce" aria-label="Limpar tudo">C</button>
+      <button class="key" id="k00" data-d="00">00</button>
       <button class="key" id="k0" data-d="0">0</button>
       <button class="key" id="kComma" data-d=",">,</button>
     </div>
@@ -352,8 +359,23 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   }
 
   /* ---------- Conta ---------- */
+  // Várias peças: "19,90+3×29,90" vira a soma dos produtos.
+  function evalPrice(expr) {
+    let qty = 0, total = 0;
+    for (const term of expr.split("+")) {
+      const f = term.split("×").filter((x) => x !== "" && x !== ",");
+      if (!f.length) continue;
+      const nums = f.map(num);
+      total += nums.reduce((a, b) => a * b, 1);
+      const ints = nums.filter((n, i) => f.length > 1 && !f[i].includes(",") && Number.isInteger(n) && n > 0);
+      qty += ints.length ? Math.min(...ints) : 1;
+    }
+    return { total, qty };
+  }
+  const hasOp = () => /[+×]/.test(state.price);
+
   function compute() {
-    const p = num(state.price);
+    const p = evalPrice(state.price).total;
     const d = Math.min(num(state.disc), 100) / 100;
     const e = state.extra / 100;
     const final = p * (1 - d) * (1 - e);
@@ -378,7 +400,14 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         : "Digite o preço da etiqueta e escolha o desconto";
     });
 
-    $("vPrice").textContent = "US$ " + (state.price || "0");
+    const multi = hasOp();
+    $("vPrice").textContent = "US$ " + (multi ? brl.format(evalPrice(state.price).total) : (state.price || "0"));
+    const q = evalPrice(state.price).qty;
+    $("vPriceLbl").textContent = multi ? "Total · " + q + (q === 1 ? " peça" : " peças") : "Etiqueta";
+    $("chipPrice").classList.toggle("expr-mode", multi);
+    $("vExpr").hidden = !multi;
+    $("vExpr").textContent = state.price.replace(/\+/g, " + ").replace(/×/g, " × ");
+    $("vExpr").classList.toggle("typing", multi && state.field === "price");
     $("vDisc").textContent = (state.disc ? state.disc + "%" : (state.field === "disc" ? "" : "—")) + (state.extra ? " + " + state.extra + "%" : "");
     $("chipPrice").classList.toggle("active", state.field === "price");
     $("chipDisc").classList.toggle("active", state.field === "disc");
@@ -417,10 +446,29 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     state[field] = s + ch;
   }
 
+  function appendPrice(ch) {
+    const t0 = state.price.split(/[+×]/).pop();
+    const head = state.price.slice(0, state.price.length - t0.length);
+    if (state.price.length >= 60) return;
+    let t = t0;
+    const [ip, dp] = t.split(",");
+    if (ch === ",") { if (t.includes(",")) return; t = (t || "0") + ","; }
+    else if (dp !== undefined) { if (dp.length >= 2) return; t += ch; }
+    else { if (ip === "0") t = ""; if (t.length >= 7) return; t += ch; }
+    state.price = head + t;
+  }
+
   function press(el) {
-    if (el.dataset.d !== undefined) {
+    if (el.dataset.op) {
+      let s = state.price;
+      state.field = "price"; state.fresh = false;
+      if (!s) return;
+      if (/[+×,]$/.test(s)) s = s.slice(0, -1);
+      if (!s || /[+×]$/.test(s)) { state.price = s; render(); return; }
+      state.price = s + el.dataset.op;
+    } else if (el.dataset.d !== undefined) {
       if (state.field === "price" && state.fresh) { state.price = ""; state.fresh = false; }
-      for (const ch of el.dataset.d) append(state.field, ch);
+      for (const ch of el.dataset.d) state.field === "price" ? appendPrice(ch) : append(state.field, ch);
       if (state.field === "disc" && num(state.disc) >= 100) state.disc = "99";
     } else if (el.dataset.p) {
       state.disc = el.dataset.p; state.field = "price"; state.fresh = true;
@@ -447,7 +495,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   }
 
   $("viewCalc").addEventListener("click", (ev) => {
-    const k = ev.target.closest("[data-d], [data-p], [data-extra], [data-act]");
+    const k = ev.target.closest("[data-d], [data-p], [data-extra], [data-act], [data-op]");
     if (k) press(k);
   });
 
@@ -465,7 +513,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   }, { passive: true });
 
   // Teclado físico
-  const keyMap = { Backspace: "kBack", Escape: "kCE", Delete: "kCE", ",": "kComma", ".": "kComma", "%": "kDisc", Enter: "kNew", "+": "kNew" };
+  const keyMap = { Backspace: "kBack", Escape: "kCE", Delete: "kCE", ",": "kComma", ".": "kComma", "%": "kDisc", Enter: "kNew", "+": "kPlus", "*": "kTimes", x: "kTimes", X: "kTimes" };
   document.addEventListener("keydown", (ev) => {
     if (ev.target.closest && ev.target.closest("input, textarea")) return;
     if ($("viewCalc").hidden || ev.ctrlKey || ev.metaKey || ev.altKey) return;
