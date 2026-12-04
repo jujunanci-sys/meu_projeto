@@ -447,7 +447,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
       <input id="busca" type="search" placeholder="Buscar lugar, rua ou ZIP" aria-label="Buscar">
     </div>
     <div class="seg" role="group" aria-label="Organizar">
-      <button type="button" data-v="grupos" aria-pressed="true">Por região</button>
+      <button type="button" data-v="grupos" aria-pressed="true">Roteiros</button>
       <button type="button" data-v="lista" aria-pressed="false">Lista</button>
       <button type="button" data-v="mapa" aria-pressed="false">Mapa</button>
     </div>
@@ -459,7 +459,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 44</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 45</p>
     </footer>
   </section>
 </div></div>
@@ -644,7 +644,10 @@ const kmEntre=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,
 const geo=p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)?{lat:p.lat,lon:p.lon}:geoZip(p.zip);
 const distOf=p=>{const g=geo(p);return g?kmEntre(ORIG,g):null};
 const fmtKm=d=>d<2?"bem perto":`≈ ${Math.round(d)} km · ${Math.round(d/1.609)} mi`;
-const RAIO=10;
+/* roteiro: só entram juntos lugares que ficam perto de TODOS os outros do mesmo grupo
+   (no máximo PERTO km entre quaisquer dois), para dar para fazer tudo no mesmo passeio */
+const PERTO=4;
+const fmtTrecho=d=>d<1?`${Math.max(50,Math.round(d*20)*50)} m`:`${d.toFixed(1).replace(".",",")} km`;
 /* cada região (lugares perto uns dos outros) tem sua cor, da mais perto para a mais longe da partida */
 const PALETA=["#6B256F","#93B4DB","#194B32","#D0E4AE","#35122E"];
 /* traço legível sobre cada cor da paleta: claro nas escuras, preto nas claras */
@@ -659,28 +662,32 @@ function prepCores(){if(coresDe===places)return;coresDe=places;coresMapa=new Map
 function corDe(p){prepCores();return coresMapa.get(p.id)||PALETA[0]}
 function corRegiao(G){prepCores();return coresRegiao.get(G.m[0].id)||corDe(G.m[0])}
 function agrupar(list,semCor){
-  const com=list.filter(geo).sort((a,b)=>distOf(a)-distOf(b)),sem=list.filter(p=>!geo(p)),gs=[];
-  for(const p of com){
-    const g=geo(p);let alvo=null,melhor=RAIO;
-    for(const G of gs){const d=kmEntre(G.c,g);if(d<=melhor){melhor=d;alvo=G}}
-    if(alvo){alvo.m.push(p);const n=alvo.m.length;alvo.c={lat:alvo.c.lat+(g.lat-alvo.c.lat)/n,lon:alvo.c.lon+(g.lon-alvo.c.lon)/n}}
-    else gs.push({c:g,m:[p]});
+  const com=list.filter(geo).sort((a,b)=>distOf(a)-distOf(b)),sem=list.filter(p=>!geo(p));
+  /* junta sempre os dois grupos mais próximos, medindo pelo par de lugares mais distante entre eles */
+  const pts=com.map(geo),D=pts.map(a=>pts.map(b=>kmEntre(a,b)));
+  let cl=com.map((p,i)=>[i]);
+  for(;;){
+    let best=null,bd=PERTO;
+    for(let i=0;i<cl.length;i++)for(let j=i+1;j<cl.length;j++){
+      let mx=0;for(const x of cl[i])for(const y of cl[j])if(D[x][y]>mx)mx=D[x][y];
+      if(mx<=bd){bd=mx;best=[i,j]}
+    }
+    if(!best)break;
+    cl[best[0]]=cl[best[0]].concat(cl[best[1]]);cl.splice(best[1],1);
   }
-  /* uma cidade aparece numa região só: grupos com a mesma cidade principal viram um */
-  const principal=G=>{const cont={};G.m.forEach(p=>{const c=(p.cidade||"").trim().toLowerCase();if(c)cont[c]=(cont[c]||0)+1});return Object.keys(cont).sort((a,b)=>cont[b]-cont[a])[0]||""};
-  for(let i=0;i<gs.length;i++){const ci=principal(gs[i]);if(!ci)continue;
-    for(let j=gs.length-1;j>i;j--)if(principal(gs[j])===ci){gs[i].m.push(...gs[j].m);gs.splice(j,1)}
-    const cs=gs[i].m.map(geo);gs[i].c={lat:cs.reduce((x,y)=>x+y.lat,0)/cs.length,lon:cs.reduce((x,y)=>x+y.lon,0)/cs.length}}
+  const gs=cl.map(ix=>{let mx=0;for(const x of ix)for(const y of ix)if(D[x][y]>mx)mx=D[x][y];return{m:ix.map(i=>com[i]),span:mx}});
   for(const G of gs){
     const pend=G.m.filter(p=>!p.visitado),vis=G.m.filter(p=>p.visitado),ordem=[];let at=ORIG;
     while(pend.length){let i=0;pend.forEach((p,j)=>{if(kmEntre(at,geo(p))<kmEntre(at,geo(pend[i])))i=j});at=geo(pend[i]);ordem.push(pend.splice(i,1)[0])}
     G.m=[...ordem,...vis.sort((a,b)=>distOf(a)-distOf(b))];
+    G.trecho={};ordem.forEach((p,i)=>{if(i)G.trecho[p.id]=kmEntre(geo(ordem[i-1]),geo(p))});
     G.d=Math.min(...G.m.map(distOf));
     const cont={};G.m.forEach(p=>{const c=(p.cidade||"").trim();if(c)cont[c]=(cont[c]||0)+1});
     const cs=Object.keys(cont).sort((a,b)=>cont[b]-cont[a]);
-    G.nome=cs.length?cs[0]+(cs.length>1?" e arredores":""):"Região do ZIP "+String(G.m[0].zip).slice(0,5);
+    G.lugar=cs.length?cs[0]:"ZIP "+String(G.m[0].zip).slice(0,5);
   }
   gs.sort((a,b)=>a.d-b.d);
+  gs.forEach((G,i)=>G.nome=`Roteiro ${i+1} · ${G.lugar}`);
   if(!semCor)for(const G of gs)G.cor=corRegiao(G);
   return{gs,sem};
 }
@@ -1112,10 +1119,10 @@ function render(){queueMicrotask(drawDet);
   else if(view==="grupos"){
     const{gs,sem}=agrupar(v);
     $("list").innerHTML=gs.map(G=>{const u=rotaGrupo(G.m),n=G.m.filter(p=>!p.visitado).length;return `
-      <section class="grp"><div class="ghead"><div><h2><i class="rdot" style="--c:${G.cor}"></i>${esc(G.nome)}</h2><p>${G.m.length} ${G.m.length===1?"lugar":"lugares"} · ${fmtKm(G.d)} da partida</p></div>
+      <section class="grp"><div class="ghead"><div><h2><i class="rdot" style="--c:${G.cor}"></i>${esc(G.nome)}</h2><p>${G.m.length} ${G.m.length===1?"lugar":"lugares"}${G.m.length>1?` · todos a até ${fmtTrecho(G.span)} um do outro`:""} · ${fmtKm(G.d)} da partida</p></div>
       ${u?`<a href="${u}" target="_blank" rel="noopener">${n>1?`Rota com os ${Math.min(n,10)}`:"Rota"}</a>`:""}</div>
-      <div class="cards">${G.m.map(card).join("")}</div></section>`}).join("")+
-      (sem.length?`<section class="grp"><div class="ghead"><div><h2>Sem localização</h2><p>Adicione o ZIP code da Flórida para agrupar estes lugares.</p></div></div><div class="cards">${sem.map(card).join("")}</div></section>`:"");
+      <div class="cards">${G.m.map(p=>card(p,false,G.trecho[p.id])).join("")}</div></section>`}).join("")+
+      (sem.length?`<section class="grp"><div class="ghead"><div><h2>Sem localização</h2><p>Adicione o ZIP code da Flórida para pôr estes lugares num roteiro.</p></div></div><div class="cards">${sem.map(p=>card(p)).join("")}</div></section>`:"");
   }
   else if(view==="mapa"){
     const sem=v.filter(p=>!geo(p)).length;
@@ -1133,7 +1140,7 @@ function render(){queueMicrotask(drawDet);
     $("mapBottom").innerHTML=infoRota+(mapSel&&v.some(p=>p.id===mapSel)?`<div class="mapsel">${card(v.find(p=>p.id===mapSel))}</div>`:`<p class="maphint">Toque num alfinete para ver o lugar.</p>`);
     drawMap();
   }
-  else $("list").innerHTML=`<div class="cards">${v.map(card).join("")}</div>`;
+  else $("list").innerHTML=`<div class="cards">${v.map(p=>card(p)).join("")}</div>`;
   if(view!=="mapa"&&lmap){lmap.remove();lmap=null}
   document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view));
   drawDial();
@@ -1277,14 +1284,14 @@ $("list").addEventListener("submit",enviarLoja);$("det").addEventListener("submi
 const filtrarLojas=e=>{const el=e.target.closest(".lfiltro");if(!el||!perto[el.dataset.id])return;perto[el.dataset.id].f=el.value;const pos=el.selectionStart;render();queueMicrotask(()=>{const n=document.querySelector(`.lfiltro[data-id="${CSS.escape(el.dataset.id)}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}})};
 $("list").addEventListener("input",filtrarLojas);$("det").addEventListener("input",filtrarLojas);
 
-function card(p,cheio){cheio=cheio===true;const c=catOf(p),k=keyOf(c),d=distOf(p);return `
+function card(p,cheio,trecho){cheio=cheio===true;const c=catOf(p),k=keyOf(c),d=distOf(p);return `
     <article class="cardp${p.visitado?" done":""}${cheio?" aberto":" cor"}"${cheio?"":` style="--tile:${corDe(p)};--tink:${traco(corDe(p))}"`}>
       <div class="ctop">
         <div class="cat" style="--c:${corDe(p)}"><svg viewBox="0 0 20 20" fill="none" stroke="${traco(corDe(p))}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg></div>
         ${canWrite?`<button type="button" class="tog" data-a="vis" data-id="${esc(p.id)}" aria-label="${p.visitado?"Desmarcar visita":"Marcar como visitado"}" aria-pressed="${!!p.visitado}">${p.visitado?CHECK:""}</button>`:""}
       </div>
       <div class="cbody">
-        <div class="ccat">${esc(c)}${d!=null?` · <span class="km">${fmtKm(d)}</span>`:""}</div>
+        <div class="ccat">${esc(c)}${trecho!=null?` · <span class="km">${fmtTrecho(trecho)} da parada anterior</span>`:d!=null?` · <span class="km">${fmtKm(d)}</span>`:""}</div>
         <h3><button type="button" class="abre" data-a="abre" data-id="${esc(p.id)}" aria-haspopup="dialog">${esc(p.nome)}</button></h3>
         <p class="addr">${esc(addr(p))}</p>
         ${p.prioridade===2?'<span class="prio hot">Quero muito ir</span>':p.prioridade===0?'<span class="prio">Se der tempo</span>':""}
