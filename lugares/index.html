@@ -472,7 +472,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 51</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 52</p>
     </footer>
   </section>
 </div></div>
@@ -531,9 +531,37 @@ $("origem").textContent=ORIGEM;
 $("origemLink").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(ORIGEM);
 
 /* tipos de compra (só para lugares da categoria Compras); um lugar pode ter mais de um */
-const TIPOS_COMPRA=["Roupa","Sapato","Vinil"];
+const TIPOS_COMPRA=["Roupa","Sapato","Vinil","Esporte","Eletrônicos e games","Beleza e perfume","Bolsas e acessórios","Joias e relógios","Brinquedos","Casa","Livros","Doces e chocolates","Mercado e farmácia","Loja de departamento","Souvenir"];
+/* tipo pela categoria da loja no mapa (grupo ou tipo que a busca de lojas por perto mostra) */
+const TIPO_POR_LOJA={"Roupas":["Roupa"],"Calçados":["Sapato"],"Música":["Vinil"],"Esportes":["Esporte"],"Aventura":["Esporte"],"Eletrônicos":["Eletrônicos e games"],"Celulares":["Eletrônicos e games"],
+  "Informática":["Eletrônicos e games"],"Games":["Eletrônicos e games"],"Beleza":["Beleza e perfume"],"Cosméticos":["Beleza e perfume"],"Perfumaria":["Beleza e perfume"],"Bolsas":["Bolsas e acessórios"],
+  "Acessórios":["Bolsas e acessórios"],"Ótica":["Bolsas e acessórios"],"Joias":["Joias e relógios"],"Relógios":["Joias e relógios"],"Brinquedos":["Brinquedos"],"Bebê":["Brinquedos"],"Crianças":["Brinquedos"],
+  "Casa":["Casa"],"Móveis":["Casa"],"Livraria":["Livros"],"Doces":["Doces e chocolates"],"Chocolates":["Doces e chocolates"],"Mercado":["Mercado e farmácia"],"Conveniência":["Mercado e farmácia"],
+  "Farmácia":["Mercado e farmácia"],"Loja de departamentos":["Loja de departamento"],"Departamento":["Loja de departamento"],"Variedades":["Loja de departamento"],"Presentes":["Souvenir"]};
+/* tipo pelo nome de marcas conhecidas */
+const TIPO_POR_MARCA=[
+  [/nike|adidas|puma|under armour|reebok|new balance|asics|columbia|north face|oakley|dick'?s sporting|lululemon/i,["Esporte","Roupa","Sapato"]],
+  [/skechers|converse|vans|crocs|foot ?locker|steve madden|famous footwear|\bdsw\b|timberland|\bugg\b|clarks|birkenstock|journeys/i,["Sapato"]],
+  [/levi|\bgap\b|old navy|banana republic|tommy|calvin klein|ralph lauren|\bpolo\b|abercrombie|hollister|american eagle|aeropostale|j\.? ?crew|zara|h ?& ?m|forever 21|guess|lacoste|carter'?s|oshkosh|uniqlo|urban outfitters|express|ann taylor|\bloft\b|hanes|champion|aeropostale/i,["Roupa"]],
+  [/coach|michael kors|kate spade|tory burch|vera bradley|samsonite|tumi|ray-?ban|sunglass hut|fossil/i,["Bolsas e acessórios"]],
+  [/pandora|swarovski|kay jewel|zales|tiffany|invicta|movado/i,["Joias e relógios"]],
+  [/sephora|ulta|bath ?& ?body|victoria'?s secret|\bmac\b|perfumania|fragrance|l'occitane|kiehl|\blush\b/i,["Beleza e perfume"]],
+  [/\bapple\b(?!bee)|best ?buy|gamestop|microsoft|samsung|bose|\bsony\b/i,["Eletrônicos e games"]],
+  [/disney store|lego|toys|build-?a-?bear|five below|world of disney/i,["Brinquedos"]],
+  [/target|walmart|macy|\bross\b|t\.? ?j\.? ?maxx|marshalls|burlington|nordstrom|saks|bloomingdale|kohl|jcpenney|dillard|costco|sam'?s club|century 21/i,["Loja de departamento"]],
+  [/barnes|books/i,["Livros"]],[/hershey|m ?& ?m|ghirardelli|lindt|godiva|sugar|candy|chocolate/i,["Doces e chocolates"]],
+  [/publix|walgreens|\bcvs\b|whole foods|trader joe|aldi|winn-?dixie/i,["Mercado e farmácia"]],
+  [/vinyl|record|disco|music|guitar center/i,["Vinil"]],[/homegoods|home goods|bed bath|williams-?sonoma|pottery barn|crate|ikea|kitchen/i,["Casa"]],
+  [/souvenir|gift shop|world'?s largest|ron jon|presentes/i,["Souvenir"]]];
+function tiposAuto(p){const out=new Set();
+  const de=(n,t)=>{for(const x of TIPO_POR_LOJA[t]||[])out.add(x);for(const[re,ts]of TIPO_POR_MARCA)if(re.test(n||""))ts.forEach(x=>out.add(x))};
+  if(catOf(p)==="Compras")de(p.nome,"");
+  for(const l of p.lojas||[])de(l.n,l.t);
+  return out}
 let tiposSel=[];
-const tiposOf=p=>catOf(p)==="Compras"&&Array.isArray(p.tipos)?TIPOS_COMPRA.filter(t=>p.tipos.includes(t)):[];
+/* tipos do lugar: os que você marcou + os que o app deduz das lojas dele e do nome */
+const tiposOf=p=>{const a=tiposAuto(p);if(catOf(p)==="Compras"&&Array.isArray(p.tipos))p.tipos.forEach(t=>a.add(t));return TIPOS_COMPRA.filter(t=>a.has(t))};
+const tiposMarcados=p=>catOf(p)==="Compras"&&Array.isArray(p.tipos)?TIPOS_COMPRA.filter(t=>p.tipos.includes(t)):[];
 function drawTipos(){
   $("fTiposBox").hidden=cat!=="Compras";
   $("fTipos").innerHTML=TIPOS_COMPRA.map(t=>`<button type="button" class="pill" data-t="${esc(t)}" aria-pressed="${tiposSel.includes(t)}">${esc(t)}</button>`).join("");
@@ -650,6 +678,7 @@ $("form").addEventListener("submit",async e=>{
   if(cat==="Compras"&&tiposSel.length)p.tipos=TIPOS_COMPRA.filter(t=>tiposSel.includes(t));
   if(old?.lojas)p.lojas=old.lojas;
   if(old?.roteiro)p.roteiro=old.roteiro;
+  if(old?.junto)p.junto=old.junto;
   if(picked&&picked.sig===assin()){p.lat=picked.lat;p.lon=picked.lon}
   try{await store.put(p);closeSheet()}
   catch(er){$("err").hidden=false;$("err").textContent=er?.code==="quota_exceeded"?"A lista está cheia. Apague alguns lugares para adicionar outros.":"O lugar não foi salvo. Verifique a conexão e tente de novo."}
@@ -657,7 +686,7 @@ $("form").addEventListener("submit",async e=>{
 function edit(id){
   const p=places.find(x=>x.id===id);if(!p)return;
   resetForm();editing=id;$("fNome").value=p.nome;$("fEnd").value=p.endereco;$("fNum").value=p.numero||"";$("fZip").value=p.zip||"";$("fCidade").value=p.cidade||"";
-  cat=catOf(p);tiposSel=tiposOf(p);drawCats();$("fPri").value=String(p.prioridade??1);$("fNotas").value=p.notas||"";
+  cat=catOf(p);tiposSel=tiposMarcados(p);drawCats();$("fPri").value=String(p.prioridade??1);$("fNotas").value=p.notas||"";
   if(Number.isFinite(p.lat)&&Number.isFinite(p.lon)){picked={lat:p.lat,lon:p.lon,sig:assin(),km:kmEntre(ORIG,p)};showPicked()}
   $("formTitle").textContent="Editar lugar";$("fSalvar").textContent="Salvar alterações";openSheet();
 }
@@ -710,7 +739,7 @@ function traco(c){const m=/^#([0-9a-f]{6})$/i.exec(String(c));if(!m)return"#111"
 /* cada região tem uma cor da paleta, e todos os lugares dela usam essa mesma cor */
 let coresDe=null,coresMapa=new Map(),coresRegiao=new Map();
 /* recalcula as cores sempre que muda algum lugar (entra, sai, muda de endereço), mesmo que a lista seja a mesma */
-const assinCores=()=>places.map(p=>{const g=geo(p);return p.id+(g?":"+g.lat+","+g.lon:"")+(p.cidade||"")+(p.visitado?"v":"")+"#"+rotDe(p)}).join("|");
+const assinCores=()=>places.map(p=>{const g=geo(p);return p.id+(g?":"+g.lat+","+g.lon:"")+(p.cidade||"")+(p.visitado?"v":"")+"#"+rotDe(p)+"^"+(p.junto||"")}).join("|");
 function prepCores(){const sg=assinCores();if(coresDe===sg)return;coresDe=sg;coresMapa=new Map();coresRegiao=new Map();const N=PALETA.length;
   const{gs,sem}=agrupar(places,true);
   gs.forEach((G,i)=>{const c=corN(i);coresRegiao.set(G.m[0].id,c);G.m.forEach(q=>coresMapa.set(q.id,c))});
@@ -722,7 +751,7 @@ function corN(i){if(i<PALETA.length)return PALETA[i];const k=i-PALETA.length,h=(
 function corDe(p){prepCores();return coresMapa.get(p.id)||PALETA[0]}
 function corRegiao(G){prepCores();return coresRegiao.get(G.m[0].id)||corDe(G.m[0])}
 function agrupar(list,semCor){
-  const todos=list.filter(geo).sort((a,b)=>distOf(a)-distOf(b)),sem=list.filter(p=>!geo(p)),com=todos.filter(p=>!outletDe(p)&&!rotDe(p));
+  const todos=list.filter(geo).sort((a,b)=>distOf(a)-distOf(b)),sem=list.filter(p=>!geo(p)),filhoDe=p=>!rotDe(p)&&p.junto&&p.junto!==p.id&&todos.some(q=>q.id===p.junto)?p.junto:null,filhos=todos.filter(filhoDe),livres=todos.filter(p=>!filhoDe(p)),com=livres.filter(p=>!outletDe(p)&&!rotDe(p));
   /* junta sempre os dois grupos mais próximos, medindo pelo par de lugares mais distante entre eles */
   const pts=com.map(geo),D=pts.map(a=>pts.map(b=>kmEntre(a,b)));
   let cl=com.map((p,i)=>[i]);
@@ -736,12 +765,15 @@ function agrupar(list,semCor){
     cl[best[0]]=cl[best[0]].concat(cl[best[1]]);cl.splice(best[1],1);
   }
   const gs=cl.map(ix=>{let mx=0;for(const x of ix)for(const y of ix)if(D[x][y]>mx)mx=D[x][y];return{m:ix.map(i=>com[i]),span:mx}});
-  for(const o of OUTLETS){const m=todos.filter(p=>outletDe(p)===o);if(!m.length)continue;
+  for(const o of OUTLETS){const m=livres.filter(p=>outletDe(p)===o);if(!m.length)continue;
     let mx=0;for(const a of m)for(const b of m){const d=kmEntre(geo(a),geo(b));if(d>mx)mx=d}gs.push({m,span:mx,outlet:o})}
   /* roteiros criados por você: os lugares marcados ficam juntos, perto ou longe */
-  const meus=[...new Set(todos.map(rotDe).filter(Boolean))];
-  for(const r of meus){const m=todos.filter(p=>rotDe(p)===r);
+  const meus=[...new Set(livres.map(rotDe).filter(Boolean))];
+  for(const r of meus){const m=livres.filter(p=>rotDe(p)===r);
     let mx=0;for(const a of m)for(const b of m){const d=kmEntre(geo(a),geo(b));if(d>mx)mx=d}gs.push({m,span:mx,meu:r})}
+  /* cada loja adicionada pela busca de lojas por perto vai para o roteiro do lugar de onde veio */
+  for(const f of filhos){let pai=f.junto,G=null;for(let k=0;k<5&&!G;k++){G=gs.find(g=>g.m.some(q=>q.id===pai));if(!G)pai=todos.find(q=>q.id===pai)?.junto}
+    if(G){G.m.push(f);for(const q of G.m){const d=kmEntre(geo(q),geo(f));if(d>G.span)G.span=d}}else gs.push({m:[f],span:0})}
   for(const G of gs){
     const pend=G.m.filter(p=>!p.visitado),vis=G.m.filter(p=>p.visitado),ordem=[];let at=ORIG;
     while(pend.length){let i=0;pend.forEach((p,j)=>{if(kmEntre(at,geo(p))<kmEntre(at,geo(pend[i])))i=j});at=geo(pend[i]);ordem.push(pend.splice(i,1)[0])}
@@ -1088,7 +1120,7 @@ let view="grupos";try{{const v=localStorage.getItem("lugares-vista");view=v==="l
 
 /* ---------- busca de endereços (como no app de compras): Photon enquanto digita, Nominatim de reserva ---------- */
 const PHOTON="https://photon.komoot.io",NOMI="https://nominatim.openstreetmap.org";
-function tiposPorOsm(v){return{clothes:["Roupa"],fashion:["Roupa"],boutique:["Roupa"],shoes:["Sapato"],music:["Vinil"]}[v]||[]}
+function tiposPorOsm(v){return{clothes:["Roupa"],fashion:["Roupa"],boutique:["Roupa"],shoes:["Sapato"],music:["Vinil"]}[v]||TIPO_POR_LOJA[TIPOS[v]]||TIPO_POR_LOJA[GRUPO[v]]||[]}
 function catPorTipo(k,v){
   const em=l=>l.split(" ").includes(v||"");
   if(em("theme_park water_park"))return "Parque temático";
@@ -1446,7 +1478,17 @@ const acaoCard=async e=>{
     const i=+b.dataset.i,L=p?.lojas||[];
     if(a==="lv"&&L[i])await salvarLojas(p,L.map((l,j)=>j===i?{...l,v:!l.v}:l));
     if(a==="ldel"&&L[i])await salvarLojas(p,L.filter((_,j)=>j!==i));
-    if(a==="padd"&&perto[id]?.list?.[i]){const x=perto[id].list[i];if(!L.some(l=>l.n.toLowerCase()===x.n.toLowerCase()))await salvarLojas(p,[...L,{n:x.n,t:x.t||x.g||"",v:false}])}
+    if(a==="padd"&&perto[id]?.list?.[i]){const x=perto[id].list[i];if(!L.some(l=>l.n.toLowerCase()===x.n.toLowerCase())){
+      await salvarLojas(p,[...L,{n:x.n,t:x.t||x.g||"",v:false}]);
+      /* a loja também entra no roteiro do lugar, como uma parada com rota própria */
+      if(Number.isFinite(x.la)&&Number.isFinite(x.lo)&&!places.some(q=>q.junto===p.id&&q.nome.toLowerCase()===x.n.toLowerCase())){
+        const comer=x.g==="Comer",ts=[...new Set([...(TIPO_POR_LOJA[x.t]||[]),...(TIPO_POR_LOJA[x.g]||[]),...TIPO_POR_MARCA.filter(([re])=>re.test(x.n+" "+(x.b||""))).flatMap(([,t])=>t)])];
+        const novo={id:"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nome:x.n,endereco:p.endereco,numero:p.numero||"",zip:p.zip||"",cidade:p.cidade||"",
+          categoria:comer?"Restaurante":"Compras",prioridade:1,notas:`Loja perto de ${p.nome}${x.t?" · "+x.t:""}`,visitado:false,criado:Date.now(),lat:x.la,lon:x.lo,junto:p.id};
+        if(!comer&&ts.length)novo.tipos=TIPOS_COMPRA.filter(t=>ts.includes(t));
+        if(p.roteiro)novo.roteiro=p.roteiro;
+        await store.put(novo);
+      }}}
     if(a==="edit"){fecharDet(true);edit(id)}
     if(a==="del"){confirmDel=id;render()}
     if(a==="no"){confirmDel=null;render()}
@@ -1492,7 +1534,7 @@ $("importar").addEventListener("change",async e=>{
     const id=typeof x.id==="string"&&/^[A-Za-z0-9_-]{1,60}$/.test(x.id)?x.id:"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     const p={id,nome,endereco,numero:str(x.numero,20),zip:str(x.zip,10),cidade:str(x.cidade,80),categoria:catOf({categoria:str(x.categoria,60)}),
       prioridade:[0,1,2].includes(x.prioridade)?x.prioridade:1,notas:str(x.notas,1000),visitado:x.visitado===true,criado:Number.isFinite(x.criado)?x.criado:Date.now()};
-    {const r=str(x.roteiro,40);if(r)p.roteiro=r}
+    {const r=str(x.roteiro,40);if(r)p.roteiro=r;const j=str(x.junto,60);if(/^[A-Za-z0-9_-]+$/.test(j))p.junto=j}
     if(Array.isArray(x.tipos)){const t=TIPOS_COMPRA.filter(y=>x.tipos.includes(y));if(t.length)p.tipos=t}
     if(Array.isArray(x.lojas))p.lojas=x.lojas.slice(0,100).map(l=>({n:str(l?.n,80),t:str(l?.t,40),v:l?.v===true})).filter(l=>l.n);
     if(Number.isFinite(x.lat)&&Number.isFinite(x.lon)&&Math.abs(x.lat)<=90&&Math.abs(x.lon)<=180){p.lat=x.lat;p.lon=x.lon}
