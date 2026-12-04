@@ -544,6 +544,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .nav.solid{background:color-mix(in srgb,var(--sky) 70%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
 dialog.sheet::backdrop{background:rgba(21,22,28,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .note,.card,.btn.tinted{box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 18px 30px -22px rgba(40,35,25,.55)}
+#upd button,#upd a{border:0;background:none;color:var(--link);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0 0 0 8px}
+#upd button:disabled{color:var(--ink2);text-decoration:none;cursor:default}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -594,7 +596,7 @@ dialog.sheet::backdrop{background:rgba(21,22,28,.28);-webkit-backdrop-filter:blu
     <p class="foot" id="dataMsg">Use antes de apagar o ícone do app ou para passar sua lista para outro celular. A cópia inclui fotos e preços.</p>
     <input type="file" id="importFile" accept="application/json,.json" hidden>
   </details>
-  <p class="foot center"><span class="ver">Versão 43</span></p>
+  <p class="foot center"><span class="ver">Versão 44</span><span id="upd"></span></p>
 </main>
 <!-- aba Lugares desativada: os lugares agora ficam no app Lugares para Visitar -->
 <main class="app" id="tabLugares" hidden>
@@ -2150,6 +2152,30 @@ addEventListener("online",plHint); addEventListener("offline",plHint);
 render(); renderPlaces(); plHint();
 /* aba Lugares desativada: não busca a partida nem os minutos de carro ao abrir */
 { let t0="compras"; try{const h=location.hash.slice(1); t0=TABS.includes(h)?h:(localStorage.getItem(TAB_KEY)||"compras")}catch(e){} showTab(t0); }
+/* botão de atualizar: busca a versão publicada no GitHub e recarrega o app com ela;
+   dentro do Claude o app não alcança o GitHub, então vira um link para a versão de lá */
+(()=>{
+  const SITE="https://jujunanci-sys.github.io/meu_projeto/lista-de-compras/";
+  const box=document.getElementById("upd"); if(!box)return;
+  const atual=+((document.querySelector(".ver")?.textContent.match(/\d+/)||[0])[0]);
+  if(window.claude||!/^https?:$/.test(location.protocol)||!location.hostname.endsWith("github.io")){
+    box.innerHTML=`<a href="${SITE}" target="_blank" rel="noopener noreferrer">Abrir a versão do GitHub</a>`; return }
+  box.innerHTML='<button type="button" id="updBtn">Atualizar app</button>';
+  const b=document.getElementById("updBtn"), volta=t=>{b.disabled=false;b.textContent=t;setTimeout(()=>{b.textContent="Atualizar app"},4000)};
+  b.addEventListener("click",async()=>{
+    if(!navigator.onLine){volta("Sem internet");return}
+    b.disabled=true; b.textContent="Procurando…";
+    try{
+      const r=await fetch("index.html?u="+Date.now(),{cache:"no-store"}); if(!r.ok)throw new Error("rede");
+      const m=(await r.text()).match(/Versão (\d+)/), nova=m?+m[1]:0;
+      if(nova&&nova<=atual){volta(`Já está na versão mais nova (${atual})`);return}
+      b.textContent=nova?`Atualizando para a versão ${nova}…`:"Atualizando…";
+      try{const reg=await navigator.serviceWorker?.getRegistration(); if(reg)await reg.update()}catch(e){}
+      try{const ks=await caches.keys(); await Promise.all(ks.filter(k=>k.startsWith("lista-compras-")).map(k=>caches.delete(k)))}catch(e){}
+      location.replace(location.pathname+"?atualizado="+Date.now()+location.hash);
+    }catch(e){volta("Não deu para atualizar. Tente de novo")}
+  });
+})();
 if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
   try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 }
