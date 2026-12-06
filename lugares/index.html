@@ -52,7 +52,9 @@ textarea{min-height:80px;resize:vertical}
 .pill i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .pill[aria-pressed=true]{background:var(--solid);color:var(--onsolid)}
 .sort{flex:0 0 auto;width:auto;border-radius:999px;background:var(--card);font-size:14px;padding:9px 14px;min-height:40px}
-.seg{display:inline-flex;gap:2px;background:var(--card);border-radius:999px;padding:4px;margin-bottom:12px}
+.seg{display:inline-flex;gap:2px;background:var(--card);border-radius:999px;padding:4px;margin-bottom:12px;max-width:100%;overflow-x:auto;scrollbar-width:none;box-sizing:border-box}
+.seg::-webkit-scrollbar{display:none}
+.seg button{white-space:nowrap;flex:none}
 .seg button{font:500 14px Inter,sans-serif;border:0;border-radius:999px;padding:8px 16px;min-height:36px;background:transparent;color:var(--mut);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--solid);color:var(--onsolid)}
 .grp{margin-bottom:32px}
@@ -190,6 +192,10 @@ label{display:block;font-size:13px;font-weight:500;color:var(--mut);margin:14px 
 .auto .rotdica{flex-basis:100%;margin:0}
 .autobtn{width:100%;min-height:48px;justify-content:center;display:flex;align-items:center;border:0;border-radius:999px;background:var(--solid);color:var(--onsolid);font:600 15px Inter,sans-serif;cursor:pointer}
 .autobtn:disabled{opacity:.7}
+.limpa{border:2px solid var(--hair);background:transparent;color:var(--ink);min-height:40px;padding:0 14px;border-radius:999px;font:600 13px Inter,sans-serif;cursor:pointer}
+.rotbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.jtopo{margin:0 4px 12px}
+.pessoa .dsub a{color:var(--ink)}
 .autotg{display:flex;align-items:center;gap:10px;border:0;background:none;padding:6px 0;min-height:44px;font:500 14px Inter,sans-serif;color:var(--ink);cursor:pointer;text-align:left}
 .autotg i{width:22px;height:22px;flex:none;border-radius:7px;border:2px solid var(--hair);display:grid;place-items:center;font:700 14px Inter,sans-serif;font-style:normal}
 .autotg[aria-pressed=true] i{background:var(--solid);border-color:var(--solid);color:var(--onsolid)}
@@ -216,7 +222,7 @@ label{display:block;font-size:13px;font-weight:500;color:var(--mut);margin:14px 
 .dlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .dlist li{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border-radius:18px}
 .dlist li.feito{opacity:.55}
-.dlist .dn{flex:1;min-width:0;text-align:left;border:0;background:none;padding:0;color:var(--ink);cursor:pointer;font:inherit}
+.dlist .dn{flex:1;min-width:0;text-align:left;border:0;background:none;padding:0;color:var(--ink);cursor:pointer;font:inherit;text-decoration:none}
 .dlist .dn b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dlist .dn small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dlist .dord{font:600 12px Inter,sans-serif;color:var(--mut);min-width:16px;text-align:center}
@@ -529,6 +535,8 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
       <button type="button" data-v="lista" aria-pressed="false">Lista</button>
       <button type="button" data-v="mapa" aria-pressed="false">Mapa</button>
       <button type="button" data-v="dias" aria-pressed="false">Dias</button>
+      <button type="button" data-v="pessoas" aria-pressed="false" hidden>Pessoas</button>
+      <button type="button" data-v="juntos" aria-pressed="false" hidden>Juntos</button>
     </div>
     <div id="list"></div>
     <footer class="rodape">
@@ -540,7 +548,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · <span class="ver">Versão 66</span></p>
+      <p class="note"><span id="modo">Carregando…</span> · <span class="ver">Versão 67</span></p>
       <p class="note"><span id="upd"></span></p>
     </footer>
   </section>
@@ -679,7 +687,8 @@ function status(){
   else if(n)$("modo").textContent="Sincronizando "+n+(n===1?" alteração…":" alterações…");
   else $("modo").textContent=synced?(vgCod?"Viagem compartilhada · tudo sincronizado":"Salvo na nuvem · também funciona offline"):"Conectando…";
 }
-function refresh(){places=applyPend(server??lsGet(CACHE,[]));render();status()}
+let vLista=[];
+function refresh(){const l=applyPend(server??lsGet(CACHE,[]));if(vgCod)vLista=l;else places=l;render();status()}
 function queue(id,o){pend[id]=o;lsSet(PEND,pend);refresh();flush()}
 async function flush(){
   if(flushing||!col||!navigator.onLine)return;flushing=true;
@@ -689,7 +698,9 @@ async function flush(){
       if(o.op==="del")await col.doc(id).delete();else{const{id:_,...body}=o.p;await col.doc(id).set(body)}
       if(pend[id]===o){delete pend[id];lsSet(PEND,pend)}
     }
-  }catch(e){if(e?.code==="quota_exceeded")$("modo").textContent="A lista está cheia. Apague alguns lugares."}
+    /* o que entrou na fila enquanto enviava vai em seguida */
+    if(Object.keys(pend).length)setTimeout(flush,0);
+  }catch(e){if(e?.code==="quota_exceeded")$("modo").textContent="A lista está cheia. Apague alguns lugares.";else setTimeout(flush,5000)}
   finally{flushing=false;status()}
 }
 
@@ -803,10 +814,12 @@ const AREAS=[["Magic Kingdom",28.4177,-81.5812],["Epcot",28.3747,-81.5494],["Hol
   ["Busch Gardens",28.0372,-82.4194],["Downtown Tampa",27.9506,-82.4572],["Clearwater Beach",27.9770,-82.8270],["Daytona Beach",29.2108,-81.0228]];
 /* nomes que você deu aos roteiros automáticos (os criados por você guardam o nome nos próprios lugares) */
 const RNOMES="lugares-nomes-roteiro";
-function rnLer(){let c={};try{c=JSON.parse(localStorage.getItem(RNOMES)||"{}")||{}}catch(e){}
+/* os roteiros da viagem compartilhada (abas Juntos e Dias) guardam os nomes à parte, iguais para todos */
+const RNOMES_V="lugares-nomes-roteiro-viagem";
+function rnLer(f){let c={};try{c=JSON.parse(localStorage.getItem(f==="v"?RNOMES_V:RNOMES)||"{}")||{}}catch(e){}
   for(const k in c){if(typeof c[k]==="string")c[k]={n:c[k],ids:[]};if(!c[k]||!c[k].n)delete c[k]}return c}
-function rnGravar(c){try{localStorage.setItem(RNOMES,JSON.stringify(c))}catch(e){}metaSync()}
-function rnSalvar(k,v){const c=rnLer();if(v)c[k]={...(c[k]||{ids:[]}),n:v};else delete c[k];rnGravar(c)}
+function rnGravar(c,f){try{localStorage.setItem(f==="v"?RNOMES_V:RNOMES,JSON.stringify(c))}catch(e){}if(f==="v")metaSync()}
+function rnSalvar(k,v,f){const c=rnLer(f);if(v)c[k]={...(c[k]||{ids:[]}),n:v};else delete c[k];rnGravar(c,f)}
 function nomeArea(G){
   const cs=G.m.map(geo),c={lat:cs.reduce((a,x)=>a+x.lat,0)/cs.length,lon:cs.reduce((a,x)=>a+x.lon,0)/cs.length};
   let best=null,bd=3.5;for(const[n,lat,lon]of AREAS){const d=kmEntre(c,{lat,lon});if(d<bd){bd=d;best=n}}
@@ -832,7 +845,7 @@ function corN(i){if(i<PALETA.length)return PALETA[i];const k=i-PALETA.length,h=(
   return "#"+f(0)+f(8)+f(4)}
 function corDe(p){prepCores();return coresMapa.get(p.id)||PALETA[0]}
 function corRegiao(G){prepCores();return coresRegiao.get(G.m[0].id)||corDe(G.m[0])}
-function agrupar(list,semCor){
+function agrupar(list,semCor,fonte){
   const todos=list.filter(geo).sort((a,b)=>distOf(a)-distOf(b)),sem=list.filter(p=>!geo(p)),filhoDe=p=>!rotDe(p)&&p.junto&&p.junto!==p.id&&todos.some(q=>q.id===p.junto)?p.junto:null,filhos=todos.filter(filhoDe),livres=todos.filter(p=>!filhoDe(p)),com=livres.filter(p=>!outletDe(p)&&!rotDe(p));
   /* junta sempre os dois grupos mais próximos, medindo pelo par de lugares mais distante entre eles */
   const pts=com.map(geo),D=pts.map(a=>pts.map(b=>kmEntre(a,b)));
@@ -869,7 +882,7 @@ function agrupar(list,semCor){
   gs.sort((a,b)=>a.d-b.d);
   /* o nome de cada roteiro é definido uma vez e depois só muda quando você renomeia:
      o app guarda o nome com os lugares do roteiro e o reencontra mesmo se o roteiro ganhar ou perder lugares */
-  const rn=rnLer(),tudo=list.length===places.length,usados=new Set(),sobra=new Set(Object.keys(rn));let mudou=false;
+  const rn=fonte==="x"?{}:rnLer(fonte),tudo=fonte==="x"?false:list.length===(fonte==="v"?vLista:places).length,usados=new Set(),sobra=new Set(Object.keys(rn));let mudou=false;
   gs.forEach(G=>{const area=G.meu||G.outlet?"":nomeArea(G);
     G.chave=G.meu?"m:"+G.meu:G.outlet?"o:"+G.outlet.chave:area?"a:"+area:"p:"+G.m.map(p=>p.id).sort()[0];G.area=area});
   /* primeiro os roteiros que já têm nome guardado com a mesma chave */
@@ -884,7 +897,7 @@ function agrupar(list,semCor){
   for(const G of gs.filter(G=>G.semNome)){const pri=(G.m.find(p=>!p.visitado)||G.m[0]).nome;let n=G.outlet?G.outlet.titulo:G.area||pri;
     if(usados.has(n))n=n===pri?`${n} e arredores`:`${n} · ${pri}`;for(let k=2;usados.has(n);k++)n=n.replace(/ \d+$/,"")+" "+k;
     usados.add(n);G.nome=n;if(tudo){rn[G.chave]={n,ids:G.m.map(p=>p.id).sort()};mudou=true}}
-  if(mudou)rnGravar(rn);
+  if(mudou)rnGravar(rn,fonte);
   if(!semCor)for(const G of gs)G.cor=corRegiao(G);
   const faltam=OUTLETS.filter(o=>!places.some(p=>outletDe(p)===o));
   return{gs,sem,faltam};
@@ -1213,7 +1226,7 @@ function botaoMapa(z,btn){
 }
 const mapRO=new ResizeObserver(()=>{if(lmap)lmap.invalidateSize();else drawMap()});
 function pickPin(id){mapSel=mapSel===id?null:id;if(mapSel)tracarRota(mapSel);else render()}
-let view="grupos";try{{const v=localStorage.getItem("lugares-vista");view=v==="lista"||v==="mapa"||v==="dias"?v:"grupos"}}catch(e){}
+let view="grupos";try{{const v=localStorage.getItem("lugares-vista");view=["lista","mapa","dias","pessoas","juntos"].includes(v)?v:"grupos"}}catch(e){}
 
 /* ---------- busca de endereços (como no app de compras): Photon enquanto digita, Nominatim de reserva ---------- */
 const PHOTON="https://photon.komoot.io",NOMI="https://nominatim.openstreetmap.org";
@@ -1313,12 +1326,17 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&detId)fecharDet()})
 function render(){queueMicrotask(drawDet);
   const total=places.length;
   const v=visible();
+  if((view==="pessoas"||view==="juntos")&&!vgCod)view="grupos";
+  document.querySelectorAll('.seg [data-v="pessoas"],.seg [data-v="juntos"]').forEach(b=>b.hidden=!vgCod);
   if(view==="mapa"&&total&&v.length);else if(lmap){lmap.remove();lmap=null}
-  if(!total)$("list").innerHTML=`<div class="empty"><b>Sua lista está vazia</b><p>Toque em “Adicionar lugar” para salvar o primeiro endereço.</p></div>`;
+  if(vgCod&&view==="dias")$("list").innerHTML=htmlDias(vLista);
+  else if(view==="pessoas")$("list").innerHTML=htmlPessoas();
+  else if(view==="juntos")$("list").innerHTML=htmlJuntos();
+  else if(!total)$("list").innerHTML=`<div class="empty"><b>Sua lista está vazia</b><p>Toque em “Adicionar lugar” para salvar o primeiro endereço.</p></div>`;
   else if(!v.length)$("list").innerHTML=`<div class="empty"><b>Nada encontrado</b><p>Tente outra palavra na busca.</p></div>`;
   else if(view==="grupos"){
     const{gs,sem,faltam}=agrupar(v);
-    const painel=!canWrite?"":!criarRot?`<div class="rotbar"><button type="button" class="gadd" data-a="rotNovo">+ Criar roteiro</button></div>`
+    const painel=!canWrite?"":!criarRot?`<div class="rotbar"><button type="button" class="gadd" data-a="rotNovo">+ Criar roteiro</button><button type="button" class="pill limpa" data-limpa="rot">Limpar roteiros</button></div>`
       :`<section class="rotpan" aria-label="${criarRot.orig?"Editar roteiro":"Criar roteiro"}"><h2>${criarRot.orig?"Editar roteiro":"Novo roteiro"}</h2>
       <label for="rotNome">Nome do roteiro</label><input id="rotNome" maxlength="40" placeholder="Ex.: Dia de compras" value="${esc(criarRot.nome)}">
       <p class="rotdica">Marque os lugares deste roteiro (${criarRot.sel.size} ${criarRot.sel.size===1?"marcado":"marcados"}). Eles saem dos roteiros automáticos.</p>
@@ -1544,7 +1562,7 @@ async function renomearRot(k,nome){
     if(nome!==orig&&places.some(p=>rotDe(p)===nome)){err("Já existe um roteiro com esse nome.");return}
     renRot=null;try{for(const p of places.filter(p=>rotDe(p)===orig))if(nome!==orig)await store.put({...p,roteiro:nome})}
     catch(er){$("modo").textContent="A alteração não foi salva. Tente de novo."}render();return}
-  renRot=null;rnSalvar(k,nome);render()}
+  renRot=null;rnSalvar(k,nome,view==="juntos"?"v":"");render()}
 $("list").addEventListener("submit",e=>{const fm=e.target.closest(".rotren");if(!fm)return;e.preventDefault();renomearRot(fm.dataset.k,$("renNome").value)});
 $("list").addEventListener("keydown",e=>{if(e.key==="Escape"&&e.target.id==="renNome"){e.stopPropagation();renRot=null;render()}});
 async function acaoRoteiro(a,b){
@@ -1625,6 +1643,9 @@ $("det").addEventListener("change",async e=>{const inp=e.target.closest("[data-f
   desenharFotos()});
 
 /* ---------- exportar / importar ---------- */
+/* a aba Dias (e o texto do WhatsApp) usam a lista da viagem quando há viagem compartilhada */
+const L=()=>vgCod?vLista:places,S=()=>vgCod?vStore:store,FV=()=>vgCod?"v":"";
+const mapsDe=p=>{const g=geo(p),e=addr(p);return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(e?p.nome+", "+e:g?g.lat+","+g.lon:p.nome)};
 /* ---------- montar os dias automaticamente ----------
    tempo estimado de cada lugar; um dia comporta umas 9 h (chegada e volta, 4 h) */
 let autoRefaz=false,autoMsg="",autoDesfaz=null;
@@ -1641,8 +1662,8 @@ function horasBase(c,n){
 function centro(m){const g=m.map(geo).filter(Boolean);return g.length?{lat:g.reduce((a,x)=>a+x.lat,0)/g.length,lon:g.reduce((a,x)=>a+x.lon,0)/g.length}:null}
 function planejarDias(refaz){
   const dias=vgDias();if(!dias.length)return null;
-  const tem=new Set(dias),fixos=refaz?[]:places.filter(p=>tem.has(p.dia)&&!p.visitado);
-  const cand=places.filter(p=>!p.visitado&&geo(p)&&(refaz||!tem.has(p.dia)));
+  const tem=new Set(dias),fixos=refaz?[]:L().filter(p=>tem.has(p.dia)&&!p.visitado);
+  const cand=L().filter(p=>!p.visitado&&geo(p)&&(refaz||!tem.has(p.dia)));
   const ult=dias.length-1,cap=dias.map((d,i)=>(i===0||i===ult)&&dias.length>2?3:9),usado=dias.map(()=>0),parque=dias.map(()=>false),pos=dias.map(()=>[]);
   for(const p of fixos){const i=dias.indexOf(p.dia);usado[i]+=horasDe(p);if(catOf(p)==="Parque temático")parque[i]=true;pos[i].push(p)}
   const ids=new Set(cand.map(p=>p.id)),plano=new Map(),blocos=[];
@@ -1652,7 +1673,7 @@ function planejarDias(refaz){
   parques.forEach((p,k)=>{if(!livres.length)return;const j=Math.min(livres.length-1,Math.floor((k+.5)*livres.length/parques.length));
     const i=livres.splice(j,1)[0];plano.set(p.id,dias[i]);parque[i]=true;usado[i]+=10;pos[i].push(p)});
   /* os outros lugares vão em blocos: cada roteiro vira um bloco (dividido se passar de 9 h) */
-  for(const G of agrupar(places,true).gs){const m=G.m.filter(p=>ids.has(p.id)&&catOf(p)!=="Parque temático");let b=[],h=0;
+  for(const G of agrupar(L(),true,FV()).gs){const m=G.m.filter(p=>ids.has(p.id)&&catOf(p)!=="Parque temático");let b=[],h=0;
     for(const p of m){const x=horasDe(p);if(b.length&&h+x+estrada(geo(b[0]))>9){blocos.push({m:b,h:Math.min(9,h+estrada(centro(b)))});b=[];h=0}b.push(p);h+=x}
     if(b.length)blocos.push({m:b,h:Math.min(9,h+estrada(centro(b)))})}
   blocos.sort((a,b)=>b.h-a.h);
@@ -1668,14 +1689,14 @@ function planejarDias(refaz){
       if(k<0){sobra.push(p);continue}plano.set(p.id,dias[k]);usado[k]+=x;pos[k].push(p)}continue}
     for(const p of B.m)plano.set(p.id,dias[best]);usado[best]+=custoB;pos[best].push(...B.m)}
   /* lojas adicionadas pela busca vão no mesmo dia do lugar de onde vieram */
-  for(const p of places)if(ids.has(p.id)&&p.junto&&plano.has(p.junto))plano.set(p.id,plano.get(p.junto));
-  return{plano,sobra,dias:new Set(plano.values()).size,semLocal:places.filter(p=>!p.visitado&&!geo(p)&&(refaz||!tem.has(p.dia))).length}}
+  for(const p of L())if(ids.has(p.id)&&p.junto&&plano.has(p.junto))plano.set(p.id,plano.get(p.junto));
+  return{plano,sobra,dias:new Set(plano.values()).size,semLocal:L().filter(p=>!p.visitado&&!geo(p)&&(refaz||!tem.has(p.dia))).length}}
 async function montarDias(){
   const r=planejarDias(autoRefaz);if(!r)return;
   if(!r.plano.size){autoMsg="Não há lugares para distribuir"+(autoRefaz?".":": todos já estão num dia. Ligue “Refazer também o que já tem dia” para montar de novo.");autoDesfaz=null;render();return}
   if(autoRefaz&&!confirm("Refazer todos os dias? O que você já tinha colocado nos dias vai ser reorganizado."))return;
-  autoDesfaz=places.filter(p=>r.plano.has(p.id)).map(p=>({id:p.id,dia:p.dia||""}));
-  try{for(const p of places){const d=r.plano.get(p.id);if(d&&d!==p.dia)await store.put({...p,dia:d})}}catch(e){$("modo").textContent="A alteração não foi salva. Tente de novo."}
+  autoDesfaz=L().filter(p=>r.plano.has(p.id)).map(p=>({id:p.id,dia:p.dia||""}));
+  try{for(const p of L()){const d=r.plano.get(p.id);if(d&&d!==p.dia)await S().put({...p,dia:d})}}catch(e){$("modo").textContent="A alteração não foi salva. Tente de novo."}
   autoMsg=`Pronto: ${r.plano.size} ${r.plano.size===1?"lugar distribuído":"lugares distribuídos"} em ${r.dias} ${r.dias===1?"dia":"dias"}.`+
     (r.sobra.length?` ${r.sobra.length} não ${r.sobra.length===1?"coube":"couberam"} nos dias (${r.sobra.slice(0,3).map(p=>p.nome).join(", ")}${r.sobra.length>3?"…":""}).`:"")+
     (r.semLocal?` ${r.semLocal} sem localização ficaram de fora.`:"");
@@ -1684,7 +1705,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-auto
   if(a==="refaz"){autoRefaz=!autoRefaz;render();return}
   if(a==="vai"){b.disabled=true;b.textContent="Montando…";await montarDias();return}
   if(a==="desfaz"&&autoDesfaz){const l=autoDesfaz;autoDesfaz=null;
-    try{for(const x of l){const p=places.find(q=>q.id===x.id);if(!p||(p.dia||"")===x.dia)continue;if(x.dia)await store.put({...p,dia:x.dia});else{const{dia:_,...q}=p;await store.put(q)}}}catch(er){}
+    try{for(const x of l){const p=L().find(q=>q.id===x.id);if(!p||(p.dia||"")===x.dia)continue;if(x.dia)await S().put({...p,dia:x.dia});else{const{dia:_,...q}=p;await S().put(q)}}}catch(er){}
     autoMsg="Desfeito: os dias voltaram como estavam.";render()}});
 /* ---------- dias da viagem: cada lugar pode ter um dia (p.dia = "AAAA-MM-DD") ---------- */
 const VIAGEM="lugares-viagem";
@@ -1700,66 +1721,69 @@ function ordenaDia(m){const pend=m.filter(p=>!p.visitado&&geo(p)),out=[];let at=
   return[...out,...m.filter(p=>!p.visitado&&!geo(p)),...m.filter(p=>p.visitado)]}
 function htmlDias(v){
   const dias=vgDias(),{ini,fim}=vgLer(),tem=new Set(dias);
-  const datas=`<section class="vgdatas"><h2>Datas da viagem</h2><p class="rotdica">Escolha a ida e a volta. Depois coloque cada roteiro ou lugar num dia.</p>
+  const datas=`<section class="vgdatas"><h2>Datas da viagem</h2><p class="rotdica">${vgCod?"Combinado com todos da viagem compartilhada. ":""}Escolha a ida e a volta. Depois coloque cada roteiro ou lugar num dia.</p>
     <div class="vgcampos">${[["vgIni","Chegada",ini,""],["vgFim","Volta",fim,ini]].map(([id,t,val,min])=>`<label class="vgc" for="${id}"><span class="vgl">${t}</span>
       <span class="vgbox"><span class="vgval">${val?`${val.slice(8)}/${val.slice(5,7)}/${val.slice(0,4)}`:"Escolher"}</span><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12" rx="2.5"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg>
       <input type="date" id="${id}" value="${esc(val)}"${min?` min="${esc(min)}"`:""} aria-label="${t}"></span></label>`).join("")}</div>
     ${dias.length?`<p class="rotdica vgtot">${dias.length} ${dias.length===1?"dia":"dias"} de viagem</p>`:""}
     ${dias.length&&canWrite?`<div class="auto"><button type="button" class="gadd autobtn" data-auto="vai">✨ Montar os dias automaticamente</button>
+      <button type="button" class="pill limpa" data-limpa="dias">Limpar dias</button>
       <button type="button" class="autotg" data-auto="refaz" aria-pressed="${autoRefaz}"><i aria-hidden="true">${autoRefaz?"✓":""}</i>Refazer também o que já tem dia</button>
       <p class="rotdica">Junta todos os roteiros${vgCod?" da viagem compartilhada":""}: cada parque ganha um dia só dele, roteiros perto um do outro ficam no mesmo dia (até umas 9 h), sobram dias livres espalhados para descansar e a chegada e a volta ficam leves.</p>
       ${autoMsg?`<p class="automsg" role="status">${esc(autoMsg)}${autoDesfaz?` <button type="button" class="linkbtn" data-auto="desfaz">Desfazer</button>`:""}</p>`:""}</div>`:""}${window.claude?"":`<button type="button" class="pill vgsbtn" data-vgs="abre">${vgCod?"👥 Viagem compartilhada":"👥 Compartilhar viagem"}</button>`}</section>`;
   if(!dias.length)return datas;
-  const{gs}=agrupar(places,true),rotDeP=new Map();gs.forEach(G=>G.m.forEach(p=>rotDeP.set(p.id,G)));
+  const{gs}=agrupar(L(),!vgCod,FV()),rotDeP=new Map();gs.forEach(G=>G.m.forEach(p=>rotDeP.set(p.id,G)));
   const ids=new Set(v.map(p=>p.id));
   const opts=(atual,vazio)=>`<option value="">${vazio}</option>`+dias.map((d,i)=>`<option value="${d}"${d===atual?" selected":""}>Dia ${i+1} · ${d.slice(8)}/${d.slice(5,7)}</option>`).join("");
-  const linha=(p,n)=>{const G=rotDeP.get(p.id);return `<li class="${p.visitado?"feito":""}">${n?`<span class="dord">${n}</span>`:""}<i class="rdot" style="--c:${corDe(p)}"></i>
-    <button type="button" class="dn" data-a="abre" data-id="${esc(p.id)}"><b>${esc(p.nome)}${p.visitado?" ✓":""}</b><small>${esc([G?.nome,addr(p)].filter(Boolean).join(" · "))}</small></button>
+  const linha=(p,n)=>{const G=rotDeP.get(p.id),meu=places.some(q=>q.id===p.id),sub=esc([G?.nome,vgCod&&p.autorNome?"👤 "+p.autorNome:"",addr(p)].filter(Boolean).join(" · "));
+    return `<li class="${p.visitado?"feito":""}">${n?`<span class="dord">${n}</span>`:""}<i class="rdot" style="--c:${G?.cor||corDe(p)}"></i>
+    ${meu?`<button type="button" class="dn" data-a="abre" data-id="${esc(p.id)}"><b>${esc(p.nome)}${p.visitado?" ✓":""}</b><small>${sub}</small></button>`
+      :`<a class="dn" href="${esc(mapsDe(p))}" target="_blank" rel="noopener"><b>${esc(p.nome)}${p.visitado?" ✓":""}</b><small>${sub}</small></a>`}
     ${canWrite?`<select class="dsel" data-dia="${esc(p.id)}" aria-label="Dia de ${esc(p.nome)}">${opts(tem.has(p.dia)?p.dia:"",tem.has(p.dia)?"Tirar do dia":"Escolher dia")}</select>`:""}</li>`};
-  const corpo=dias.map((d,i)=>{const m=ordenaDia(places.filter(p=>p.dia===d&&ids.has(p.id))),u=rotaGrupo(m),n=m.filter(p=>!p.visitado).length;
+  const corpo=dias.map((d,i)=>{const m=ordenaDia(L().filter(p=>p.dia===d&&ids.has(p.id))),u=rotaGrupo(m),n=m.filter(p=>!p.visitado).length;
     const rots=[...new Set(m.map(p=>rotDeP.get(p.id)?.nome).filter(Boolean))];
     const livres=gs.filter(G=>G.m.some(p=>p.dia!==d));
     return `<section class="grp"><div class="ghead"><div><h2>Dia ${i+1} · ${esc(fmtDia(d))}</h2><p>${m.length?`${m.length} ${m.length===1?"lugar":"lugares"}${rots.length?" · "+esc(rots.join(", ")):""}`:"Nada planejado ainda"}</p></div>
       ${u?`<a href="${u}" target="_blank" rel="noopener">${n>1?`Rota com os ${Math.min(n,10)}`:"Rota"}</a>`:""}</div>
       ${m.length?`<ol class="dlist">${m.map((p,k)=>linha(p,p.visitado?0:k+1)).join("")}</ol>`:""}
       ${canWrite&&livres.length?`<div class="dadd"><select class="dsel" data-diarot="${d}" aria-label="Pôr um roteiro no dia ${i+1}"><option value="">+ Pôr um roteiro neste dia</option>${livres.map(G=>`<option value="${esc(G.chave)}">${esc(G.nome)} (${G.m.length})</option>`).join("")}</select></div>`:""}</section>`}).join("");
-  const sem=places.filter(p=>!tem.has(p.dia)&&ids.has(p.id)),porRot=new Map();
+  const sem=L().filter(p=>!tem.has(p.dia)&&ids.has(p.id)),porRot=new Map();
   for(const p of sem){const G=rotDeP.get(p.id),k=G?G.chave:"";if(!porRot.has(k))porRot.set(k,{G,m:[]});porRot.get(k).m.push(p)}
   const semHtml=sem.length?`<section class="grp"><div class="ghead"><div><h2>Ainda sem dia</h2><p>${sem.length} ${sem.length===1?"lugar":"lugares"} · escolha o dia de um roteiro inteiro ou de cada lugar</p></div></div>
     ${[...porRot.values()].map(({G,m})=>`<div class="dsub"><i class="rdot" style="--c:${G?.cor||"var(--mut)"}"></i>${esc(G?G.nome:"Sem localização")}${canWrite&&G?`<select class="dsel" data-diarotsem="${esc(G.chave)}" aria-label="Dia do roteiro ${esc(G.nome)}">${opts("","Pôr o roteiro no dia…")}</select>`:""}</div>
       <ul class="dlist">${m.map(p=>linha(p,0)).join("")}</ul>`).join("")}</section>`:"";
   return datas+corpo+semHtml}
-async function porNoDia(lista,dia){try{for(const p of lista){if((p.dia||"")===dia)continue;if(dia)await store.put({...p,dia});else{const{dia:_,...q}=p;await store.put(q)}}}
+async function porNoDia(lista,dia){try{for(const p of lista){if((p.dia||"")===dia)continue;if(dia)await S().put({...p,dia});else{const{dia:_,...q}=p;await S().put(q)}}}
   catch(e){$("modo").textContent="A alteração não foi salva. Tente de novo."}render()}
 $("list").addEventListener("change",e=>{const t=e.target;
   if(t.id==="vgIni"||t.id==="vgFim"){const v=vgLer();v[t.id==="vgIni"?"ini":"fim"]=t.value;if(v.fim&&v.ini&&v.fim<v.ini)v.fim=v.ini;
     try{localStorage.setItem(VIAGEM,JSON.stringify(v))}catch(er){}metaSync();render();return}
-  if(t.dataset.dia!==undefined){const p=places.find(x=>x.id===t.dataset.dia);if(!p)return;
-    porNoDia([p,...places.filter(q=>q.junto===p.id&&(q.dia||"")===(p.dia||""))],t.value);return}
+  if(t.dataset.dia!==undefined){const p=L().find(x=>x.id===t.dataset.dia);if(!p)return;
+    porNoDia([p,...L().filter(q=>q.junto===p.id&&(q.dia||"")===(p.dia||""))],t.value);return}
   const k=t.dataset.diarot||t.dataset.diarotsem;if(k===undefined)return;
   const dia=t.dataset.diarot||t.value,chave=t.dataset.diarot?t.value:k;if(!dia||!chave)return;
-  const G=agrupar(places,true).gs.find(G=>G.chave===chave);if(G)porNoDia(G.m,dia)});
+  const G=agrupar(L(),true,FV()).gs.find(G=>G.chave===chave);if(G)porNoDia(G.m,dia)});
 /* texto para WhatsApp: lugares e endereços separados por roteiro (*negrito* e _itálico_ do WhatsApp) */
 const zapOp={links:true,vis:false,dia:true};
 function textoZap(){
   const linha=(p,i)=>{const end=addr(p),g=geo(p),c=catOf(p);
     return [`${i}. *${p.nome}*${c&&c!=="Outro"?` _(${c})_`:""}${p.visitado?" ✅":""}`,end?`   ${end}`:"",
       zapOp.links&&(end||g)?`   https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(end?p.nome+", "+end:g.lat+","+g.lon)}`:""].filter(Boolean).join("\n")};
-  const lista=places.filter(p=>zapOp.vis||!p.visitado),dias=vgDias();
+  const lista=L().filter(p=>zapOp.vis||!p.visitado),dias=vgDias();
   if(zapOp.dia&&dias.length&&lista.some(p=>dias.includes(p.dia))){
     const blocos=[];dias.forEach((d,i)=>{const m=ordenaDia(lista.filter(p=>p.dia===d));if(m.length)blocos.push(`*📅 Dia ${i+1} · ${fmtDia(d)}*\n`+m.map((p,k)=>linha(p,k+1)).join("\n"))});
     const fora=lista.filter(p=>!dias.includes(p.dia));if(fora.length)blocos.push("*📍 Ainda sem dia*\n"+fora.map((p,k)=>linha(p,k+1)).join("\n"));
     const nd=dias.filter(d=>lista.some(p=>p.dia===d)).length;
     return `*Roteiro da viagem* 🌴\n_${lista.length} ${lista.length===1?"lugar":"lugares"} em ${nd} ${nd===1?"dia":"dias"}_\n\n`+blocos.join("\n\n")}
-  const{gs,sem}=agrupar(lista,true);
+  const{gs,sem}=agrupar(lista,true,FV());
   const blocos=gs.map(G=>`*📍 ${G.nome}*\n`+G.m.map((p,i)=>linha(p,i+1)).join("\n"));
   if(sem.length)blocos.push("*📍 Sem roteiro*\n"+sem.map((p,i)=>linha(p,i+1)).join("\n"));
   const n=gs.reduce((a,G)=>a+G.m.length,0)+sem.length;
   return `*Lugares para visitar* 🌴\n_${n} ${n===1?"lugar":"lugares"} em ${gs.length} ${gs.length===1?"roteiro":"roteiros"}_\n\n`+blocos.join("\n\n")}
 function abrirZap(){const el=$("zap"),t=textoZap();
   el.hidden=false;el.innerHTML=`<div class="panel zapp" role="dialog" aria-modal="true" aria-labelledby="zapT"><div class="dhead"><button type="button" class="close" data-z="fecha" aria-label="Fechar">✕</button></div>
-    <h2 id="zapT">Texto para WhatsApp</h2><p class="rotdica">Lugares e endereços separados por ${zapOp.dia&&places.some(p=>vgDias().includes(p.dia))?"dia":"roteiro"}. Você pode editar o texto antes de enviar.</p>
-    <div class="zapops"><button type="button" class="pill" data-z="links" aria-pressed="${zapOp.links}">Link do mapa</button><button type="button" class="pill" data-z="vis" aria-pressed="${zapOp.vis}">Incluir visitados</button>${vgDias().length&&places.some(p=>vgDias().includes(p.dia))?`<button type="button" class="pill" data-z="dia" aria-pressed="${zapOp.dia}">Separar por dia</button>`:""}</div>
+    <h2 id="zapT">Texto para WhatsApp</h2><p class="rotdica">Lugares e endereços separados por ${zapOp.dia&&L().some(p=>vgDias().includes(p.dia))?"dia":"roteiro"}. Você pode editar o texto antes de enviar.</p>
+    <div class="zapops"><button type="button" class="pill" data-z="links" aria-pressed="${zapOp.links}">Link do mapa</button><button type="button" class="pill" data-z="vis" aria-pressed="${zapOp.vis}">Incluir visitados</button>${vgDias().length&&L().some(p=>vgDias().includes(p.dia))?`<button type="button" class="pill" data-z="dia" aria-pressed="${zapOp.dia}">Separar por dia</button>`:""}</div>
     <textarea class="zaptxt" id="zapTxt" aria-label="Texto para WhatsApp">${esc(t)}</textarea>
     <div class="zapacts"><a class="gadd" id="zapAbrir" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Abrir no WhatsApp</a><button type="button" class="pill" data-z="copia">Copiar texto</button><span class="rotdica" id="zapMsg" role="status"></span></div></div>`;
   setTimeout(()=>el.querySelector(".close")?.focus(),30)}
@@ -1820,8 +1844,21 @@ const FBV="https://www.gstatic.com/firebasejs/10.12.2/";
 let metaRef=null,metaFs=null,metaVindo=false,metaT=0;
 function metaSync(){if(!vgCod||!metaRef||metaVindo)return;clearTimeout(metaT);
   metaT=setTimeout(()=>{const{ini,fim}=vgLer();metaFs.setDoc(metaRef,{ini,fim,rn:rnLer(),em:Date.now()},{merge:true}).catch(()=>{})},700)}
+/* quem é você na viagem: um código deste aparelho e o nome que aparece para os outros */
+const VEU="lugares-viagem-eu",VNOME="lugares-viagem-nome";
+const EU=(()=>{try{let e=localStorage.getItem(VEU);if(!e){e="u"+Math.random().toString(36).slice(2,12);localStorage.setItem(VEU,e)}return e}catch(er){return"u"}})();
+const meuNome=()=>{try{return localStorage.getItem(VNOME)||""}catch(e){return""}};
+/* a sua lista pessoal vai sozinha para a viagem, com o seu nome; o dia de cada lugar fica só na viagem */
+const espelho=p=>{const{dia:_,...q}=p,v=vLista.find(x=>x.id===p.id);return{...q,...(v?.dia?{dia:v.dia}:{}),autor:EU,autorNome:meuNome()||"Sem nome"}};
+const vStore={async put(p){queue(p.id,{op:"put",p})},async del(id){queue(id,{op:"del"})}};
+let conciliado=false;
+function conciliar(){if(conciliado)return;conciliado=true;
+  const srv=new Map((server||[]).map(p=>[p.id,p])),meus=new Set(places.map(p=>p.id)),sem=o=>{const{dia:_,...q}=o;return JSON.stringify(q)};
+  for(const p of places){const e=espelho(p),a=srv.get(p.id);if(!a||sem(a)!==sem(e))queue(p.id,{op:"put",p:e})}
+  for(const a of server||[])if(a.autor===EU&&!meus.has(a.id))queue(a.id,{op:"del"})}
 async function startViagem(){
-  store={async put(p){queue(p.id,{op:"put",p})},async del(id){queue(id,{op:"del"})}};
+  places=local.load();
+  store={async put(p){await local.put(p);queue(p.id,{op:"put",p:espelho(p)})},async del(id){await local.del(id);if(vLista.some(x=>x.id===id&&x.autor===EU))queue(id,{op:"del"})}};
   refresh();
   let fa,fu,fs;
   try{[fa,fu,fs]=await Promise.all([import(FBV+"firebase-app.js"),import(FBV+"firebase-auth.js"),import(FBV+"firebase-firestore.js")])}
@@ -1834,14 +1871,13 @@ async function startViagem(){
     col={doc:id=>({set:b=>fs.setDoc(fs.doc(ref,id),b),delete:()=>fs.deleteDoc(fs.doc(ref,id))})};
     const t=setTimeout(()=>{if(!synced)$("modo").textContent="Viagem compartilhada · sem conexão, mostrando a cópia do aparelho"},10000);
     fs.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
-      /* sem internet o Firebase pode responder vazio do próprio cache: nesse caso fica a cópia do aparelho */
       if(snap.metadata.fromCache&&!snap.docs.length&&(lsGet(CACHE,[])||[]).length)return;
       server=snap.docs.map(d=>({id:d.id,...d.data()}));lsSet(CACHE,server);
-      if(!snap.metadata.fromCache){clearTimeout(t);synced=true;flush()}
+      if(!snap.metadata.fromCache){clearTimeout(t);synced=true;refresh();conciliar();flush()}
       refresh()},e=>{clearTimeout(t);$("modo").textContent="Não foi possível abrir a viagem compartilhada ("+(e.code||"erro")+"). Mostrando a cópia do aparelho."});
     metaFs=fs;metaRef=fs.doc(db,"viagens",vgCod,"meta","geral");
     fs.onSnapshot(metaRef,snap=>{const d=snap.data();if(!d){metaSync();return}metaVindo=true;
-      try{if(d.ini!==undefined)localStorage.setItem(VIAGEM,JSON.stringify({ini:d.ini||"",fim:d.fim||""}));if(d.rn&&typeof d.rn==="object")localStorage.setItem(RNOMES,JSON.stringify(d.rn))}catch(e){}
+      try{if(d.ini!==undefined)localStorage.setItem(VIAGEM,JSON.stringify({ini:d.ini||"",fim:d.fim||""}));if(d.rn&&typeof d.rn==="object")localStorage.setItem(RNOMES_V,JSON.stringify(d.rn))}catch(e){}
       render();metaVindo=false});
     addEventListener("online",()=>{status();flush()});addEventListener("offline",status);
     if(lsGet("lugares-viagem-subir",false)){localStorage.removeItem("lugares-viagem-subir");metaSync()}
@@ -1850,30 +1886,28 @@ async function startViagem(){
 const novoCod=()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);return[...a].map(x=>"abcdefghijkmnpqrstuvwxyz23456789"[x%32]).join("")};
 const linkViagem=c=>location.origin+location.pathname+"?viagem="+c;
 const codDe=t=>{t=String(t||"").trim();const m=t.match(/[?&]viagem=([a-z0-9]{12,40})/i);const c=(m?m[1]:t).toLowerCase();return /^[a-z0-9]{12,40}$/.test(c)?c:""};
-/* entra (ou cria) a viagem: a lista atual do aparelho pode ir junto; o app recarrega já conectado */
-function entrarViagem(c,levar,criar){
-  const lista=levar?local.load():[];
-  try{localStorage.setItem(VCOD,c);
-    if(lista.length){const pk="lugares-viagem-pend-"+c,pp=lsGet(pk,{});for(const p of lista)pp[p.id]={op:"put",p};lsSet(pk,pp)}
-    if(criar)localStorage.setItem("lugares-viagem-subir","true")}catch(e){}
+function pedirNome(){const n=(prompt("Seu nome na viagem (aparece para os outros):",meuNome())||"").trim().slice(0,30);if(n)try{localStorage.setItem(VNOME,n)}catch(e){}return n||meuNome()}
+/* entra (ou cria) a viagem: os seus lugares entram sozinhos, com o seu nome; o app recarrega já conectado */
+function entrarViagem(c,criar){if(!meuNome()&&!pedirNome())try{localStorage.setItem(VNOME,"Sem nome")}catch(e){}
+  try{localStorage.setItem(VCOD,c);if(criar)localStorage.setItem("lugares-viagem-subir","true")}catch(e){}
   location.replace(location.pathname)}
-/* sair: os lugares da viagem compartilhada são apagados deste aparelho e volta a lista que você tinha antes de entrar */
-function sairViagem(){const n=Object.keys(pend).length,antes=local.load().length;
-  if(!confirm((n?`Ainda há ${n} ${n===1?"alteração":"alterações"} sem enviar, que vão se perder. `:"")+"Sair desta viagem? Os lugares da viagem compartilhada serão apagados deste aparelho"+
-    (antes?` e volta a sua lista de antes (${antes} ${antes===1?"lugar":"lugares"}).`:".")+" Para os outros, a viagem continua igual."))return;
-  try{localStorage.removeItem(CACHE);localStorage.removeItem(PEND);localStorage.removeItem(VCOD)}catch(e){}
+/* sair: a viagem some deste aparelho e fica só a sua lista pessoal */
+function sairViagem(){const n=Object.keys(pend).length;
+  if(!confirm((n?`Ainda há ${n} ${n===1?"alteração":"alterações"} sem enviar, que vão se perder. `:"")+"Sair desta viagem? Os lugares da viagem compartilhada serão apagados deste aparelho e fica só a sua lista. Para os outros, a viagem continua igual."))return;
+  try{for(const k of[CACHE,PEND,VCOD,RNOMES_V])localStorage.removeItem(k)}catch(e){}
   try{indexedDB.databases?.().then(l=>l.filter(d=>/firestore/i.test(d.name||"")).forEach(d=>indexedDB.deleteDatabase(d.name))).catch(()=>{})}catch(e){}
   setTimeout(()=>location.replace(location.pathname),300)}
 function abrirVgs(msg){const el=$("vgs");el.hidden=false;
   const corpo=vgCod?`<h2 id="vgsT">Viagem compartilhada</h2>
-    <p class="rotdica">${esc($("modo").textContent)}. Todos com o convite veem e editam os mesmos lugares, roteiros, dias e datas.</p>
+    <p class="rotdica">${esc($("modo").textContent)}. Os seus lugares entram sozinhos na viagem. Veja os de cada pessoa na aba <b>Pessoas</b> e todos juntos na aba <b>Juntos</b>; a aba <b>Dias</b> é combinada com todos.</p>
+    <p class="rotdica">Seu nome: <b>${esc(meuNome()||"Sem nome")}</b> · <button type="button" class="linkbtn" data-vgs="nome">Mudar</button></p>
     <label class="vgl" for="vgsLink">Convite</label><input id="vgsLink" readonly value="${esc(linkViagem(vgCod))}">
     <div class="linha"><a class="gadd" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Entra na nossa viagem no Aí: "+linkViagem(vgCod))}">Convidar pelo WhatsApp</a><button type="button" class="pill" data-vgs="copia">Copiar convite</button></div>
-    <p class="rotdica">Código: <span class="cod">${esc(vgCod)}</span></p><hr><button type="button" class="sair" data-vgs="sair">Sair desta viagem</button><p class="rotdica">Ao sair, os lugares da viagem são apagados deste aparelho e volta a lista que você tinha antes.</p>`
+    <p class="rotdica">Código: <span class="cod">${esc(vgCod)}</span></p><hr><button type="button" class="sair" data-vgs="sair">Sair desta viagem</button>
+    <p class="rotdica">Ao sair, os lugares da viagem são apagados deste aparelho e fica só a sua lista.</p>`
    :`<h2 id="vgsT">Viagem compartilhada</h2>
-    <p class="rotdica">Junte várias pessoas numa lista só. Lugares, roteiros, dias e datas ficam iguais para todos e se atualizam na hora, até sem internet (sincroniza quando ela volta).</p>
-    <div class="linha"><button type="button" class="gadd" data-vgs="cria">Criar viagem compartilhada</button></div>
-    <p class="rotdica">${places.length===1?"O seu lugar vai":`Os seus ${places.length} lugares vão`} junto para a viagem.</p><hr>
+    <p class="rotdica">Junte várias pessoas numa viagem. A sua aba Roteiros continua só sua; os seus lugares entram sozinhos na viagem com o seu nome, e aparecem as abas <b>Pessoas</b> (cada um separado) e <b>Juntos</b> (todos misturados). Os dias são combinados com todos.</p>
+    <div class="linha"><button type="button" class="gadd" data-vgs="cria">Criar viagem compartilhada</button></div><hr>
     <label class="vgl" for="vgsCod">Recebeu um convite?</label><input id="vgsCod" placeholder="Cole o link ou o código" autocomplete="off" autocapitalize="off">
     <div class="linha"><button type="button" class="pill" data-vgs="entra">Entrar na viagem</button></div>`;
   el.innerHTML=`<div class="panel vgsp" role="dialog" aria-modal="true" aria-labelledby="vgsT"><div class="dhead"><button type="button" class="close" data-vgs="fecha" aria-label="Fechar">✕</button></div>${corpo}<p class="rotdica" id="vgsMsg" role="status">${esc(msg||"")}</p></div>`;
@@ -1882,9 +1916,10 @@ function fecharVgs(){$("vgs").hidden=true;$("vgs").innerHTML=""}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-vgs]");if(!b){if(e.target.id==="vgs")fecharVgs();return}const a=b.dataset.vgs;
   if(a==="abre"){abrirVgs();return}
   if(a==="fecha"){fecharVgs();return}
-  if(a==="cria"){entrarViagem(novoCod(),true,true);return}
+  if(a==="cria"){if(!pedirNome())return;entrarViagem(novoCod(),true);return}
   if(a==="entra"){const c=codDe($("vgsCod").value);if(!c){$("vgsMsg").textContent="Esse convite não parece certo. Cole o link inteiro que você recebeu.";return}
-    entrarViagem(c,places.length&&confirm(`Levar também ${places.length===1?"o seu lugar":`os seus ${places.length} lugares`} para a viagem? Toque em Cancelar para entrar só com a lista da viagem.`),false);return}
+    if(!pedirNome())return;entrarViagem(c,false);return}
+  if(a==="nome"){const ant=meuNome(),n=pedirNome();if(n&&n!==ant){for(const p of places)queue(p.id,{op:"put",p:espelho(p)})}abrirVgs(n!==ant?"Nome atualizado.":"");return}
   if(a==="copia"){let ok=false;try{await navigator.clipboard.writeText($("vgsLink").value);ok=true}catch(er){try{$("vgsLink").select();ok=document.execCommand("copy")}catch(e2){}}
     $("vgsMsg").textContent=ok?"Convite copiado.":"Selecione o convite e copie.";return}
   if(a==="sair")sairViagem()});
@@ -1893,9 +1928,44 @@ if(window.claude){const b=$("vgsBtn");if(b)b.hidden=true}
 /* abriu um convite (…?viagem=código) */
 {const c=codDe(new URLSearchParams(location.search).get("viagem")||"");
   if(c&&!window.claude){if(c===vgCod)history.replaceState(null,"",location.pathname);
-    else{const n=local.load().length,troca=vgCod?"Você vai sair da viagem atual e entrar na do convite. ":"";
-      if(confirm(troca+"Entrar na viagem compartilhada do convite?"))entrarViagem(c,!vgCod&&n>0&&confirm(`Levar também ${n===1?"o seu lugar":`os seus ${n} lugares`} para a viagem? Toque em Cancelar para entrar só com a lista da viagem.`),false);
+    else{const troca=vgCod?"Você vai sair da viagem atual e entrar na do convite. ":"";
+      if(confirm(troca+"Entrar na viagem compartilhada do convite? Os seus lugares entram nela com o seu nome.")&&pedirNome())entrarViagem(c,false);
       else history.replaceState(null,"",location.pathname)}}}
+
+/* ---------- abas Pessoas e Juntos ---------- */
+const linhaV=(p,G)=>`<li class="${p.visitado?"feito":""}"><i class="rdot" style="--c:${G?.cor||"var(--mut)"}"></i>
+  <a class="dn" href="${esc(mapsDe(p))}" target="_blank" rel="noopener"><b>${esc(p.nome)}${p.visitado?" ✓":""}</b><small>${esc([view==="juntos"?"👤 "+(p.autorNome||"Sem nome"):"",p.dia&&vgDias().includes(p.dia)?"Dia "+(vgDias().indexOf(p.dia)+1):"",addr(p)].filter(Boolean).join(" · "))}</small></a></li>`;
+const vazioV=t=>`<div class="empty"><b>${t}</b><p>Os lugares de cada pessoa aparecem aqui assim que ela entra na viagem.</p></div>`;
+function htmlPessoas(){if(!vLista.length)return vazioV("A viagem ainda não tem lugares");
+  const por=new Map();for(const p of vLista){const k=p.autor||"?";if(!por.has(k))por.set(k,[]);por.get(k).push(p)}
+  const ordem=[...por.keys()].sort((a,b)=>(b===EU)-(a===EU)||(por.get(a)[0].autorNome||"").localeCompare(por.get(b)[0].autorNome||"","pt"));
+  return ordem.map(k=>{const m=por.get(k),nome=k===EU?`${meuNome()||"Você"} (você)`:(m[0].autorNome||"Sem nome"),{gs,sem}=agrupar(m,false,"x");
+    return `<section class="grp pessoa"><div class="ghead"><div><h2>👤 ${esc(nome)}</h2><p>${m.length} ${m.length===1?"lugar":"lugares"} · ${gs.length} ${gs.length===1?"roteiro":"roteiros"}</p></div></div>
+      ${gs.map(G=>{const u=rotaGrupo(G.m);return `<div class="dsub"><i class="rdot" style="--c:${G.cor}"></i>${esc(G.nome)}${u?` · <a href="${u}" target="_blank" rel="noopener">Rota</a>`:""}</div><ul class="dlist">${G.m.map(p=>linhaV(p,G)).join("")}</ul>`}).join("")}
+      ${sem.length?`<div class="dsub">Sem localização</div><ul class="dlist">${sem.map(p=>linhaV(p,null)).join("")}</ul>`:""}</section>`}).join("")}
+function htmlJuntos(){if(!vLista.length)return vazioV("A viagem ainda não tem lugares");
+  const{gs,sem}=agrupar(vLista,false,"v"),gente=new Set(vLista.map(p=>p.autor||"?")).size;
+  return `<p class="rotdica jtopo">${vLista.length} lugares de ${gente} ${gente===1?"pessoa":"pessoas"}, juntos por proximidade.</p>`+gs.map(G=>{const u=rotaGrupo(G.m),n=G.m.filter(p=>!p.visitado).length;
+    const quem=[...new Set(G.m.map(p=>p.autor===EU?"você":(p.autorNome||"Sem nome")))];
+    return `<section class="grp"><div class="ghead"><div>${renRot===G.chave&&view==="juntos"?`<form class="rotren" data-k="${esc(G.chave)}"><i class="rdot" style="--c:${G.cor}"></i><input id="renNome" maxlength="40" value="${esc(G.nome)}" aria-label="Novo nome do roteiro"><button type="submit" class="gadd">Salvar</button><button type="button" class="x" data-a="rotRenX">Cancelar</button><p class="rotdica rerr" id="renErr" hidden></p></form>`
+      :`<h2><i class="rdot" style="--c:${G.cor}"></i>${esc(G.nome)}${canWrite&&!G.meu?`<button type="button" class="ren" data-a="rotRen" data-k="${esc(G.chave)}" aria-label="Renomear ${esc(G.nome)}" title="Renomear"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3.5l3 3L7 16H4v-3z"/></svg></button>`:""}</h2>`}
+      <p>${G.m.length} ${G.m.length===1?"lugar":"lugares"} · de ${esc(quem.join(", "))}</p></div>
+      ${u?`<a href="${u}" target="_blank" rel="noopener">${n>1?`Rota com os ${Math.min(n,10)}`:"Rota"}</a>`:""}</div>
+      <ul class="dlist">${G.m.map(p=>linhaV(p,G)).join("")}</ul></section>`}).join("")+
+    (sem.length?`<section class="grp"><div class="ghead"><div><h2>Sem localização</h2></div></div><ul class="dlist">${sem.map(p=>linhaV(p,null)).join("")}</ul></section>`:"")}
+
+/* ---------- limpar roteiros e limpar dias ---------- */
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-limpa]");if(!b)return;
+  if(b.dataset.limpa==="rot"){const n=places.filter(p=>rotDe(p)).length;
+    if(!confirm(`Limpar os roteiros? ${n?`Os ${n} ${n===1?"lugar sai":"lugares saem"} dos roteiros criados por você e `:""}os nomes que você deu voltam a ser automáticos. Os lugares continuam na lista.`))return;
+    try{localStorage.removeItem(RNOMES)}catch(er){}
+    try{for(const p of places.filter(p=>rotDe(p))){const{roteiro:_,...q}=p;await store.put(q)}}catch(er){}
+    criarRot=null;renRot=null;render();return}
+  if(b.dataset.limpa==="dias"){const l=L().filter(p=>p.dia);if(!l.length)return;
+    if(!confirm(`Limpar os dias? ${l.length} ${l.length===1?"lugar sai":"lugares saem"} dos dias${vgCod?" para todos da viagem":""}. As datas da viagem continuam.`))return;
+    autoDesfaz=l.map(p=>({id:p.id,dia:p.dia}));
+    try{for(const p of l){const{dia:_,...q}=p;await S().put(q)}}catch(er){}
+    autoMsg=`Dias limpos: ${l.length} ${l.length===1?"lugar voltou":"lugares voltaram"} para “Ainda sem dia”.`;render()}});
 
 /* ---------- atualizar o app: busca a versão publicada no GitHub e recarrega com ela ---------- */
 {const SITE="https://jujunanci-sys.github.io/meu_projeto/lugares/",box=$("upd"),aviso=$("novaVer");
