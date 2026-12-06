@@ -186,6 +186,15 @@ label{display:block;font-size:13px;font-weight:500;color:var(--mut);margin:14px 
 .vgbox input{position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0;padding:0;border:0;opacity:0;-webkit-appearance:none;appearance:none;font-size:16px;cursor:pointer}
 .vgbox:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 .vgtot{margin:10px 0 0}
+#upd button,#novaVer button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;cursor:pointer}
+#upd button{border:2px solid var(--hair);background:transparent;color:var(--ink)}
+#upd button:disabled{opacity:.7}
+#upd a{color:var(--ink);font-weight:600}
+.novaver{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap;padding:8px 8px 8px 16px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--solid);color:var(--onsolid);font:500 14px Inter,sans-serif}
+.novaver[hidden]{display:none}
+.novaver span{flex:1;min-width:0}
+.novaver button{border:0;background:var(--onsolid);color:var(--solid);white-space:nowrap;flex:none}
+.novaver .x{background:transparent;color:var(--onsolid);min-height:44px;min-width:44px;padding:0}
 .vgsbtn{display:flex;width:100%;justify-content:center;align-items:center;margin-top:12px;min-height:44px;border:2px solid var(--hair);background:transparent}
 .vgsp h2{margin:0 0 6px}.vgsp .rotdica{margin:0 0 12px}
 .vgsp input{width:100%;box-sizing:border-box;min-height:46px;font:inherit;font-size:16px;padding:8px 14px;border:0;border-radius:14px;background:var(--field);color:var(--ink)}
@@ -490,6 +499,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
 .cards .cardp .ccat{order:2;font-size:12.5px}
 </style>
 
+<div class="novaver" id="novaVer" hidden></div>
 <div class="pad"><div class="wrap layout">
   <aside class="side">
     <svg class="estrela-eco" viewBox="0 0 100 100" aria-hidden="true"><path d="M60.4 1.1Q51.5 48.2 90.8 33.5Q52.4 50.1 91.5 72.1Q51.1 52.1 43.6 95.6Q48.5 51.9 3.6 68.7Q47.6 49.8 16.1 28.8Q49.1 47.8 60.4 1.1Z"/></svg>
@@ -521,7 +531,8 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 63</p>
+      <p class="note"><span id="modo">Carregando…</span> · <span class="ver">Versão 64</span></p>
+      <p class="note"><span id="upd"></span></p>
     </footer>
   </section>
 </div></div>
@@ -1807,6 +1818,32 @@ if(window.claude){const b=$("vgsBtn");if(b)b.hidden=true}
     else{const n=local.load().length,troca=vgCod?"Você vai sair da viagem atual e entrar na do convite. ":"";
       if(confirm(troca+"Entrar na viagem compartilhada do convite?"))entrarViagem(c,!vgCod&&n>0&&confirm(`Levar também ${n===1?"o seu lugar":`os seus ${n} lugares`} para a viagem? Toque em Cancelar para entrar só com a lista da viagem.`),false);
       else history.replaceState(null,"",location.pathname)}}}
+
+/* ---------- atualizar o app: busca a versão publicada no GitHub e recarrega com ela ---------- */
+{const SITE="https://jujunanci-sys.github.io/meu_projeto/lugares/",box=$("upd"),aviso=$("novaVer");
+  const atual=+((document.querySelector(".ver")?.textContent.match(/\d+/)||[0])[0]);
+  const online=/^https?:$/.test(location.protocol)&&(location.hostname.endsWith("github.io")||location.hostname==="localhost")&&!window.claude;
+  if(location.search.includes("atualizado="))history.replaceState(null,"",location.pathname+location.hash);
+  const versaoPublicada=async()=>{const r=await fetch("index.html?u="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("rede");const m=(await r.text()).match(/Versão (\d+)/);return m?+m[1]:0};
+  async function atualizar(b){
+    const volta=t=>{b.disabled=false;b.textContent=t;setTimeout(()=>{b.textContent="Atualizar app"},4000)};
+    if(!navigator.onLine){volta("Sem internet");return}
+    b.disabled=true;b.textContent="Procurando…";
+    try{const nova=await versaoPublicada();
+      if(nova&&nova<=atual&&b.id==="updBtn"){volta(`Já está na versão mais nova (${atual})`);return}
+      b.textContent=nova?`Atualizando para a versão ${nova}…`:"Atualizando…";
+      try{const reg=await navigator.serviceWorker?.getRegistration();if(reg)await reg.update()}catch(e){}
+      try{const ks=await caches.keys();await Promise.all(ks.filter(k=>/^lugares-v\d+$/.test(k)).map(k=>caches.delete(k)))}catch(e){}
+      location.replace(location.pathname+"?atualizado="+Date.now()+location.hash);
+    }catch(e){volta("Não deu para atualizar. Tente de novo")}}
+  if(box){if(!online)box.innerHTML=`<a href="${SITE}" target="_blank" rel="noopener noreferrer">Abrir a versão do GitHub</a>`;
+    else{box.innerHTML='<button type="button" id="updBtn">Atualizar app</button>';$("updBtn").addEventListener("click",e=>atualizar(e.currentTarget))}}
+  /* ao abrir (e ao voltar para o app), avisa no topo se já existe versão nova */
+  async function confere(){if(!online||!navigator.onLine||!aviso)return;try{const nova=await versaoPublicada();
+    if(nova>atual){aviso.hidden=false;aviso.innerHTML=`<span>Versão ${nova} disponível</span><button type="button" id="novaBtn">Atualizar</button><button type="button" class="x" id="novaX" aria-label="Agora não">✕</button>`;
+      $("novaBtn").addEventListener("click",e=>atualizar(e.currentTarget));$("novaX").addEventListener("click",()=>{aviso.hidden=true})}}catch(e){}}
+  confere();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&aviso.hidden)confere()});
+}
 
 render();
 start();
