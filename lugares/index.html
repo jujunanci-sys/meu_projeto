@@ -172,7 +172,13 @@ label{display:block;font-size:13px;font-weight:500;color:var(--mut);margin:14px 
 .save{width:100%;margin-top:20px;min-height:58px;border:0;border-radius:999px;background:var(--solid);color:var(--onsolid);font:400 17px "Newsreader",Georgia,serif;cursor:pointer}
 .err{color:var(--red);font-size:14px;margin-top:10px;font-weight:500}
 .note{font-size:13px;color:var(--mut);margin:14px 0 0;text-align:center}
-.io{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.io{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.zapbtn{display:inline-flex;align-items:center;gap:6px}
+.zapp h2{margin:0 0 6px}.zapp .rotdica{margin:0 0 12px}
+.zapops{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.zaptxt{width:100%;min-height:42svh;box-sizing:border-box;font:14px/1.45 ui-monospace,Menlo,monospace;padding:12px;border:1px solid var(--line,#ccc);border-radius:14px;background:var(--card);color:var(--ink);resize:vertical}
+.zapacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.zapacts .gadd{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
 .io .pill{border:2px solid var(--hair);background:transparent}
 .io .pill:hover{border-color:var(--ink)}
 .iomsg{color:var(--ink);font-weight:500}
@@ -205,7 +211,7 @@ label{display:block;font-size:13px;font-weight:500;color:var(--mut);margin:14px 
 .rotren .rotdica{flex-basis:100%;margin:0}
 .rotmeu{font-size:13px;color:var(--mut);margin:-6px 4px 12px}
 .rotmeu button{border:0;background:none;padding:4px 2px;font:600 13px Inter,sans-serif;color:var(--ink);text-decoration:underline;cursor:pointer}
-.ghead .gadd,.rotbar .gadd,.rotacts .gadd{font:600 14px Inter,sans-serif;border:0;border-radius:999px;padding:10px 16px;min-height:40px;background:var(--solid);color:var(--onsolid);white-space:nowrap;cursor:pointer}
+.ghead .gadd,.rotbar .gadd,.rotacts .gadd,.zapacts .gadd{font:600 14px Inter,sans-serif;border:0;border-radius:999px;padding:10px 16px;min-height:40px;background:var(--solid);color:var(--onsolid);white-space:nowrap;cursor:pointer}
 .cacts a,.cacts button,.cacts .lbtn{min-height:40px;flex:0 0 auto}
 .cacts .sp{flex:1}
 .cacts button.ic{width:36px;padding:0;justify-content:center;border-radius:50%}
@@ -474,12 +480,13 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
     <div id="list"></div>
     <footer class="rodape">
       <div class="io">
+        <button type="button" class="pill zapbtn" id="zapBtn"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16l1-3.2A6.5 6.5 0 1 1 7.4 15z"/></svg>Texto para WhatsApp</button>
         <button type="button" class="pill" id="exportar">Exportar lista</button>
         <button type="button" class="pill" id="importarBtn">Importar lista</button>
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 58</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 59</p>
     </footer>
   </section>
 </div></div>
@@ -487,6 +494,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
 <div class="dock"><button type="button" id="abrir"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg>Adicionar lugar</button></div>
 
 <div class="sheet det" id="det" hidden></div>
+<div class="sheet det" id="zap" hidden></div>
 <div class="sheet" id="sheet" hidden>
   <form class="panel" id="form" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="formTitle">
     <div class="phead"><h2 id="formTitle">Novo lugar</h2><button type="button" class="close" id="fechar" aria-label="Fechar">×</button></div>
@@ -1555,6 +1563,33 @@ $("det").addEventListener("change",async e=>{const inp=e.target.closest("[data-f
   desenharFotos()});
 
 /* ---------- exportar / importar ---------- */
+/* texto para WhatsApp: lugares e endereços separados por roteiro (*negrito* e _itálico_ do WhatsApp) */
+const zapOp={links:true,vis:false};
+function textoZap(){
+  const linha=(p,i)=>{const end=addr(p),g=geo(p),c=catOf(p);
+    return [`${i}. *${p.nome}*${c&&c!=="Outro"?` _(${c})_`:""}${p.visitado?" ✅":""}`,end?`   ${end}`:"",
+      zapOp.links&&(end||g)?`   https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(end?p.nome+", "+end:g.lat+","+g.lon)}`:""].filter(Boolean).join("\n")};
+  const lista=places.filter(p=>zapOp.vis||!p.visitado),{gs,sem}=agrupar(lista,true);
+  const blocos=gs.map(G=>`*📍 ${G.nome}*\n`+G.m.map((p,i)=>linha(p,i+1)).join("\n"));
+  if(sem.length)blocos.push("*📍 Sem roteiro*\n"+sem.map((p,i)=>linha(p,i+1)).join("\n"));
+  const n=gs.reduce((a,G)=>a+G.m.length,0)+sem.length;
+  return `*Lugares para visitar* 🌴\n_${n} ${n===1?"lugar":"lugares"} em ${gs.length} ${gs.length===1?"roteiro":"roteiros"}_\n\n`+blocos.join("\n\n")}
+function abrirZap(){const el=$("zap"),t=textoZap();
+  el.hidden=false;el.innerHTML=`<div class="panel zapp" role="dialog" aria-modal="true" aria-labelledby="zapT"><div class="dhead"><button type="button" class="close" data-z="fecha" aria-label="Fechar">✕</button></div>
+    <h2 id="zapT">Texto para WhatsApp</h2><p class="rotdica">Lugares e endereços separados por roteiro. Você pode editar o texto antes de enviar.</p>
+    <div class="zapops"><button type="button" class="pill" data-z="links" aria-pressed="${zapOp.links}">Link do mapa</button><button type="button" class="pill" data-z="vis" aria-pressed="${zapOp.vis}">Incluir visitados</button></div>
+    <textarea class="zaptxt" id="zapTxt" aria-label="Texto para WhatsApp">${esc(t)}</textarea>
+    <div class="zapacts"><a class="gadd" id="zapAbrir" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Abrir no WhatsApp</a><button type="button" class="pill" data-z="copia">Copiar texto</button><span class="rotdica" id="zapMsg" role="status"></span></div></div>`;
+  setTimeout(()=>el.querySelector(".close")?.focus(),30)}
+function fecharZap(){$("zap").hidden=true;$("zap").innerHTML="";$("zapBtn").focus()}
+$("zapBtn").addEventListener("click",abrirZap);
+$("zap").addEventListener("input",e=>{if(e.target.id==="zapTxt")$("zapAbrir").href="https://wa.me/?text="+encodeURIComponent(e.target.value)});
+$("zap").addEventListener("click",async e=>{if(e.target.id==="zap"){fecharZap();return}const b=e.target.closest("[data-z]");if(!b)return;const z=b.dataset.z;
+  if(z==="fecha"){fecharZap();return}
+  if(z==="links"||z==="vis"){zapOp[z]=!zapOp[z];abrirZap();return}
+  if(z==="copia"){const t=$("zapTxt").value;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(er){try{$("zapTxt").select();ok=document.execCommand("copy")}catch(e2){}}
+    $("zapMsg").textContent=ok?"Copiado! Cole no WhatsApp.":"Não deu para copiar. Selecione o texto e copie."}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("zap").hidden)fecharZap()});
 const ioMsg=t=>{$("ioMsg").hidden=!t;$("ioMsg").textContent=t||""};
 $("exportar").addEventListener("click",async()=>{
   if(!places.length){ioMsg("A lista está vazia. Não há nada para exportar.");return}
