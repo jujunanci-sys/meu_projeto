@@ -1,5 +1,5 @@
 // Service worker do app "Lá": guarda o app no aparelho para abrir sem internet.
-const VERSAO = "lugares-v62";
+const VERSAO = "lugares-v63";
 const APP = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "mapa-fl.js"];
 
 self.addEventListener("install", e => {
@@ -19,7 +19,7 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   const mesmoSite = url.origin === location.origin;
-  const fonte = /(fonts\.(googleapis|gstatic)\.com|cdnjs\.cloudflare\.com|tile\.openstreetmap\.org|tile-[abc]\.openstreetmap\.fr|server\.arcgisonline\.com)$/.test(url.hostname);
+  const fonte = /(fonts\.(googleapis|gstatic)\.com|www\.gstatic\.com|cdnjs\.cloudflare\.com|tile\.openstreetmap\.org|tile-[abc]\.openstreetmap\.fr|server\.arcgisonline\.com)$/.test(url.hostname);
   if (!mesmoSite && !fonte) return;
 
   // Rede primeiro (pega atualizações), cópia salva quando estiver offline.

@@ -186,6 +186,15 @@ label{display:block;font-size:13px;font-weight:500;color:var(--mut);margin:14px 
 .vgbox input{position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0;padding:0;border:0;opacity:0;-webkit-appearance:none;appearance:none;font-size:16px;cursor:pointer}
 .vgbox:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 .vgtot{margin:10px 0 0}
+.vgsbtn{display:flex;width:100%;justify-content:center;align-items:center;margin-top:12px;min-height:44px;border:2px solid var(--hair);background:transparent}
+.vgsp h2{margin:0 0 6px}.vgsp .rotdica{margin:0 0 12px}
+.vgsp input{width:100%;box-sizing:border-box;min-height:46px;font:inherit;font-size:16px;padding:8px 14px;border:0;border-radius:14px;background:var(--field);color:var(--ink)}
+.vgsp .linha{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.vgsp .linha .gadd,.vgsp .linha .pill{min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+.vgsp .gadd{background:var(--solid);color:var(--onsolid);border:0;border-radius:999px;padding:0 18px;font:600 14px Inter,sans-serif;cursor:pointer}
+.vgsp .cod{font:600 15px ui-monospace,Menlo,monospace;letter-spacing:.04em}
+.vgsp hr{border:0;border-top:1px solid var(--hair);margin:16px 0}
+.vgsp .sair{border:0;background:none;color:var(--mut);text-decoration:underline;font:600 13px Inter,sans-serif;padding:8px 0;cursor:pointer}
 .dlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .dlist li{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border-radius:18px}
 .dlist li.feito{opacity:.55}
@@ -506,12 +515,13 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
     <footer class="rodape">
       <div class="io">
         <button type="button" class="pill zapbtn" id="zapBtn"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16l1-3.2A6.5 6.5 0 1 1 7.4 15z"/></svg>Texto para WhatsApp</button>
+        <button type="button" class="pill" id="vgsBtn" data-vgs="abre">👥 Viagem compartilhada</button>
         <button type="button" class="pill" id="exportar">Exportar lista</button>
         <button type="button" class="pill" id="importarBtn">Importar lista</button>
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 62</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 63</p>
     </footer>
   </section>
 </div></div>
@@ -520,6 +530,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
 
 <div class="sheet det" id="det" hidden></div>
 <div class="sheet det" id="zap" hidden></div>
+<div class="sheet det" id="vgs" hidden></div>
 <div class="sheet" id="sheet" hidden>
   <form class="panel" id="form" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="formTitle">
     <div class="phead"><h2 id="formTitle">Novo lugar</h2><button type="button" class="close" id="fechar" aria-label="Fechar">×</button></div>
@@ -629,7 +640,10 @@ function useLocal(){store=local;places=local.load();$("modo").textContent="Salvo
 
 /* nuvem com cópia no aparelho: a lista abre do cache e as mudanças feitas sem
    internet ficam numa fila, enviada quando a conexão volta */
-const CACHE="lugares-cache-v1",PEND="lugares-pendentes-v1";
+const VCOD="lugares-viagem-codigo";
+const vgCod=(()=>{try{const c=localStorage.getItem(VCOD)||"";return /^[a-z0-9]{12,40}$/.test(c)?c:""}catch(e){return""}})();
+/* numa viagem compartilhada, a cópia no aparelho e a fila de alterações são só daquela viagem */
+const CACHE=vgCod?"lugares-viagem-cache-"+vgCod:"lugares-cache-v1",PEND=vgCod?"lugares-viagem-pend-"+vgCod:"lugares-pendentes-v1";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"null")??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let pend=lsGet(PEND,{}),server=null,col=null,flushing=false,synced=false;
@@ -643,7 +657,7 @@ function status(){
   if(!canWrite){$("modo").textContent="Somente leitura";return}
   if(!navigator.onLine)$("modo").textContent="Offline · "+(n?n+(n===1?" alteração aguardando":" alterações aguardando")+" internet":"mostrando a cópia salva no aparelho");
   else if(n)$("modo").textContent="Sincronizando "+n+(n===1?" alteração…":" alterações…");
-  else $("modo").textContent=synced?"Salvo na nuvem · também funciona offline":"Conectando…";
+  else $("modo").textContent=synced?(vgCod?"Viagem compartilhada · tudo sincronizado":"Salvo na nuvem · também funciona offline"):"Conectando…";
 }
 function refresh(){places=applyPend(server??lsGet(CACHE,[]));render();status()}
 function queue(id,o){pend[id]=o;lsSet(PEND,pend);refresh();flush()}
@@ -660,6 +674,7 @@ async function flush(){
 }
 
 async function start(){
+  if(vgCod&&!window.claude){registerOffline();startViagem();return}
   const db=window.claude?.use?await window.claude.use("db").catch(()=>null):null;
   if(!db){useLocal();registerOffline();return}
   store={async put(p){queue(p.id,{op:"put",p})},async del(id){queue(id,{op:"del"})}};
@@ -770,7 +785,7 @@ const AREAS=[["Magic Kingdom",28.4177,-81.5812],["Epcot",28.3747,-81.5494],["Hol
 const RNOMES="lugares-nomes-roteiro";
 function rnLer(){let c={};try{c=JSON.parse(localStorage.getItem(RNOMES)||"{}")||{}}catch(e){}
   for(const k in c){if(typeof c[k]==="string")c[k]={n:c[k],ids:[]};if(!c[k]||!c[k].n)delete c[k]}return c}
-function rnGravar(c){try{localStorage.setItem(RNOMES,JSON.stringify(c))}catch(e){}}
+function rnGravar(c){try{localStorage.setItem(RNOMES,JSON.stringify(c))}catch(e){}metaSync()}
 function rnSalvar(k,v){const c=rnLer();if(v)c[k]={...(c[k]||{ids:[]}),n:v};else delete c[k];rnGravar(c)}
 function nomeArea(G){
   const cs=G.m.map(geo),c={lat:cs.reduce((a,x)=>a+x.lat,0)/cs.length,lon:cs.reduce((a,x)=>a+x.lon,0)/cs.length};
@@ -1608,7 +1623,7 @@ function htmlDias(v){
     <div class="vgcampos">${[["vgIni","Chegada",ini,""],["vgFim","Volta",fim,ini]].map(([id,t,val,min])=>`<label class="vgc" for="${id}"><span class="vgl">${t}</span>
       <span class="vgbox"><span class="vgval">${val?`${val.slice(8)}/${val.slice(5,7)}/${val.slice(0,4)}`:"Escolher"}</span><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12" rx="2.5"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg>
       <input type="date" id="${id}" value="${esc(val)}"${min?` min="${esc(min)}"`:""} aria-label="${t}"></span></label>`).join("")}</div>
-    ${dias.length?`<p class="rotdica vgtot">${dias.length} ${dias.length===1?"dia":"dias"} de viagem</p>`:""}</section>`;
+    ${dias.length?`<p class="rotdica vgtot">${dias.length} ${dias.length===1?"dia":"dias"} de viagem</p>`:""}${window.claude?"":`<button type="button" class="pill vgsbtn" data-vgs="abre">${vgCod?"👥 Viagem compartilhada":"👥 Compartilhar viagem"}</button>`}</section>`;
   if(!dias.length)return datas;
   const{gs}=agrupar(places,true),rotDeP=new Map();gs.forEach(G=>G.m.forEach(p=>rotDeP.set(p.id,G)));
   const ids=new Set(v.map(p=>p.id));
@@ -1633,7 +1648,7 @@ async function porNoDia(lista,dia){try{for(const p of lista){if((p.dia||"")===di
   catch(e){$("modo").textContent="A alteração não foi salva. Tente de novo."}render()}
 $("list").addEventListener("change",e=>{const t=e.target;
   if(t.id==="vgIni"||t.id==="vgFim"){const v=vgLer();v[t.id==="vgIni"?"ini":"fim"]=t.value;if(v.fim&&v.ini&&v.fim<v.ini)v.fim=v.ini;
-    try{localStorage.setItem(VIAGEM,JSON.stringify(v))}catch(er){}render();return}
+    try{localStorage.setItem(VIAGEM,JSON.stringify(v))}catch(er){}metaSync();render();return}
   if(t.dataset.dia!==undefined){const p=places.find(x=>x.id===t.dataset.dia);if(!p)return;
     porNoDia([p,...places.filter(q=>q.junto===p.id&&(q.dia||"")===(p.dia||""))],t.value);return}
   const k=t.dataset.diarot||t.dataset.diarotsem;if(k===undefined)return;
@@ -1712,6 +1727,86 @@ $("importar").addEventListener("change",async e=>{
   }
   ioMsg(`Importação concluída: ${novos} ${novos===1?"lugar novo":"lugares novos"}, ${atual} ${atual===1?"atualizado":"atualizados"}${ign?`, ${ign} ignorado${ign===1?"":"s"} (sem nome ou rua)`:""}.`);
 });
+
+/* ---------- viagem compartilhada (Firebase): todos com o mesmo código veem e editam a mesma lista ---------- */
+const FB={apiKey:"AIzaSyCHLtnYwIRA4r4ZyOQJoTr36UJHVJ7ZWqU",authDomain:"ai-viagem.firebaseapp.com",projectId:"ai-viagem",
+  storageBucket:"ai-viagem.firebasestorage.app",messagingSenderId:"597083133015",appId:"1:597083133015:web:b3556b18be4549d53abf12"};
+const FBV="https://www.gstatic.com/firebasejs/10.12.2/";
+let metaRef=null,metaFs=null,metaVindo=false,metaT=0;
+function metaSync(){if(!vgCod||!metaRef||metaVindo)return;clearTimeout(metaT);
+  metaT=setTimeout(()=>{const{ini,fim}=vgLer();metaFs.setDoc(metaRef,{ini,fim,rn:rnLer(),em:Date.now()},{merge:true}).catch(()=>{})},700)}
+async function startViagem(){
+  store={async put(p){queue(p.id,{op:"put",p})},async del(id){queue(id,{op:"del"})}};
+  refresh();
+  let fa,fu,fs;
+  try{[fa,fu,fs]=await Promise.all([import(FBV+"firebase-app.js"),import(FBV+"firebase-auth.js"),import(FBV+"firebase-firestore.js")])}
+  catch(e){$("modo").textContent="Viagem compartilhada · sem conexão, mostrando a cópia do aparelho";addEventListener("online",()=>location.reload(),{once:true});return}
+  try{
+    const app=fa.initializeApp(FB);
+    await fu.signInAnonymously(fu.getAuth(app));
+    let db;try{db=fs.initializeFirestore(app,{localCache:fs.persistentLocalCache(),ignoreUndefinedProperties:true})}catch(e){db=fs.initializeFirestore(app,{ignoreUndefinedProperties:true})}
+    const ref=fs.collection(db,"viagens",vgCod,"lugares");
+    col={doc:id=>({set:b=>fs.setDoc(fs.doc(ref,id),b),delete:()=>fs.deleteDoc(fs.doc(ref,id))})};
+    const t=setTimeout(()=>{if(!synced)$("modo").textContent="Viagem compartilhada · sem conexão, mostrando a cópia do aparelho"},10000);
+    fs.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
+      /* sem internet o Firebase pode responder vazio do próprio cache: nesse caso fica a cópia do aparelho */
+      if(snap.metadata.fromCache&&!snap.docs.length&&(lsGet(CACHE,[])||[]).length)return;
+      server=snap.docs.map(d=>({id:d.id,...d.data()}));lsSet(CACHE,server);
+      if(!snap.metadata.fromCache){clearTimeout(t);synced=true;flush()}
+      refresh()},e=>{clearTimeout(t);$("modo").textContent="Não foi possível abrir a viagem compartilhada ("+(e.code||"erro")+"). Mostrando a cópia do aparelho."});
+    metaFs=fs;metaRef=fs.doc(db,"viagens",vgCod,"meta","geral");
+    fs.onSnapshot(metaRef,snap=>{const d=snap.data();if(!d){metaSync();return}metaVindo=true;
+      try{if(d.ini!==undefined)localStorage.setItem(VIAGEM,JSON.stringify({ini:d.ini||"",fim:d.fim||""}));if(d.rn&&typeof d.rn==="object")localStorage.setItem(RNOMES,JSON.stringify(d.rn))}catch(e){}
+      render();metaVindo=false});
+    addEventListener("online",()=>{status();flush()});addEventListener("offline",status);
+    if(lsGet("lugares-viagem-subir",false)){localStorage.removeItem("lugares-viagem-subir");metaSync()}
+  }catch(e){$("modo").textContent="Não foi possível entrar na viagem compartilhada ("+(e?.code||"erro")+"). Verifique a internet."}
+}
+const novoCod=()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);return[...a].map(x=>"abcdefghijkmnpqrstuvwxyz23456789"[x%32]).join("")};
+const linkViagem=c=>location.origin+location.pathname+"?viagem="+c;
+const codDe=t=>{t=String(t||"").trim();const m=t.match(/[?&]viagem=([a-z0-9]{12,40})/i);const c=(m?m[1]:t).toLowerCase();return /^[a-z0-9]{12,40}$/.test(c)?c:""};
+/* entra (ou cria) a viagem: a lista atual do aparelho pode ir junto; o app recarrega já conectado */
+function entrarViagem(c,levar,criar){
+  const lista=levar?local.load():[];
+  try{localStorage.setItem(VCOD,c);
+    if(lista.length){const pk="lugares-viagem-pend-"+c,pp=lsGet(pk,{});for(const p of lista)pp[p.id]={op:"put",p};lsSet(pk,pp)}
+    if(criar)localStorage.setItem("lugares-viagem-subir","true")}catch(e){}
+  location.replace(location.pathname)}
+function sairViagem(){const n=Object.keys(pend).length;
+  if(!confirm((n?`Ainda há ${n} ${n===1?"alteração":"alterações"} sem enviar. `:"")+"Sair desta viagem? Uma cópia da lista fica neste aparelho, mas ela não vai mais se atualizar com as outras pessoas."))return;
+  try{localStorage.setItem(LS,JSON.stringify(places));localStorage.removeItem(VCOD)}catch(e){}location.replace(location.pathname)}
+function abrirVgs(msg){const el=$("vgs");el.hidden=false;
+  const corpo=vgCod?`<h2 id="vgsT">Viagem compartilhada</h2>
+    <p class="rotdica">${esc($("modo").textContent)}. Todos com o convite veem e editam os mesmos lugares, roteiros, dias e datas.</p>
+    <label class="vgl" for="vgsLink">Convite</label><input id="vgsLink" readonly value="${esc(linkViagem(vgCod))}">
+    <div class="linha"><a class="gadd" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Entra na nossa viagem no Aí: "+linkViagem(vgCod))}">Convidar pelo WhatsApp</a><button type="button" class="pill" data-vgs="copia">Copiar convite</button></div>
+    <p class="rotdica">Código: <span class="cod">${esc(vgCod)}</span></p><hr><button type="button" class="sair" data-vgs="sair">Sair desta viagem</button>`
+   :`<h2 id="vgsT">Viagem compartilhada</h2>
+    <p class="rotdica">Junte várias pessoas numa lista só. Lugares, roteiros, dias e datas ficam iguais para todos e se atualizam na hora, até sem internet (sincroniza quando ela volta).</p>
+    <div class="linha"><button type="button" class="gadd" data-vgs="cria">Criar viagem compartilhada</button></div>
+    <p class="rotdica">${places.length===1?"O seu lugar vai":`Os seus ${places.length} lugares vão`} junto para a viagem.</p><hr>
+    <label class="vgl" for="vgsCod">Recebeu um convite?</label><input id="vgsCod" placeholder="Cole o link ou o código" autocomplete="off" autocapitalize="off">
+    <div class="linha"><button type="button" class="pill" data-vgs="entra">Entrar na viagem</button></div>`;
+  el.innerHTML=`<div class="panel vgsp" role="dialog" aria-modal="true" aria-labelledby="vgsT"><div class="dhead"><button type="button" class="close" data-vgs="fecha" aria-label="Fechar">✕</button></div>${corpo}<p class="rotdica" id="vgsMsg" role="status">${esc(msg||"")}</p></div>`;
+  setTimeout(()=>el.querySelector(".close")?.focus(),30)}
+function fecharVgs(){$("vgs").hidden=true;$("vgs").innerHTML=""}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-vgs]");if(!b){if(e.target.id==="vgs")fecharVgs();return}const a=b.dataset.vgs;
+  if(a==="abre"){abrirVgs();return}
+  if(a==="fecha"){fecharVgs();return}
+  if(a==="cria"){entrarViagem(novoCod(),true,true);return}
+  if(a==="entra"){const c=codDe($("vgsCod").value);if(!c){$("vgsMsg").textContent="Esse convite não parece certo. Cole o link inteiro que você recebeu.";return}
+    entrarViagem(c,places.length&&confirm(`Levar também ${places.length===1?"o seu lugar":`os seus ${places.length} lugares`} para a viagem? Toque em Cancelar para entrar só com a lista da viagem.`),false);return}
+  if(a==="copia"){let ok=false;try{await navigator.clipboard.writeText($("vgsLink").value);ok=true}catch(er){try{$("vgsLink").select();ok=document.execCommand("copy")}catch(e2){}}
+    $("vgsMsg").textContent=ok?"Convite copiado.":"Selecione o convite e copie.";return}
+  if(a==="sair")sairViagem()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("vgs").hidden)fecharVgs()});
+if(window.claude){const b=$("vgsBtn");if(b)b.hidden=true}
+/* abriu um convite (…?viagem=código) */
+{const c=codDe(new URLSearchParams(location.search).get("viagem")||"");
+  if(c&&!window.claude){if(c===vgCod)history.replaceState(null,"",location.pathname);
+    else{const n=local.load().length,troca=vgCod?"Você vai sair da viagem atual e entrar na do convite. ":"";
+      if(confirm(troca+"Entrar na viagem compartilhada do convite?"))entrarViagem(c,!vgCod&&n>0&&confirm(`Levar também ${n===1?"o seu lugar":`os seus ${n} lugares`} para a viagem? Toque em Cancelar para entrar só com a lista da viagem.`),false);
+      else history.replaceState(null,"",location.pathname)}}}
 
 render();
 start();
