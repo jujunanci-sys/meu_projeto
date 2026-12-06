@@ -531,10 +531,10 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
       <input id="busca" type="search" placeholder="Buscar lugar, rua ou ZIP" aria-label="Buscar">
     </div>
     <div class="seg" role="group" aria-label="Organizar">
-      <button type="button" data-v="grupos" aria-pressed="true">Roteiros</button>
+      <button type="button" data-v="grupos" aria-pressed="true">Lugares</button>
       <button type="button" data-v="lista" aria-pressed="false">Lista</button>
       <button type="button" data-v="mapa" aria-pressed="false">Mapa</button>
-      <button type="button" data-v="dias" aria-pressed="false">Dias</button>
+      <button type="button" data-v="dias" aria-pressed="false">Roteiro</button>
       <button type="button" data-v="pessoas" aria-pressed="false" hidden>Pessoas</button>
       <button type="button" data-v="juntos" aria-pressed="false" hidden>Juntos</button>
     </div>
@@ -548,7 +548,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · <span class="ver">Versão 68</span></p>
+      <p class="note"><span id="modo">Carregando…</span> · <span class="ver">Versão 69</span></p>
       <p class="note"><span id="upd"></span></p>
     </footer>
   </section>
@@ -1901,14 +1901,14 @@ function sairViagem(){const n=Object.keys(pend).length;
   setTimeout(()=>location.replace(location.pathname),300)}
 function abrirVgs(msg){const el=$("vgs");el.hidden=false;
   const corpo=vgCod?`<h2 id="vgsT">Viagem compartilhada</h2>
-    <p class="rotdica">${esc($("modo").textContent)}. Os seus lugares entram sozinhos na viagem. Veja os de cada pessoa na aba <b>Pessoas</b> e todos juntos na aba <b>Juntos</b>; a aba <b>Dias</b> é combinada com todos.</p>
+    <p class="rotdica">${esc($("modo").textContent)}. Os seus lugares entram sozinhos na viagem. Veja os de cada pessoa na aba <b>Pessoas</b> e todos juntos na aba <b>Juntos</b>; a aba <b>Roteiro</b> é combinada com todos.</p>
     <p class="rotdica">Seu nome: <b>${esc(meuNome()||"Sem nome")}</b> · <button type="button" class="linkbtn" data-vgs="nome">Mudar</button></p>
     <label class="vgl" for="vgsLink">Convite</label><input id="vgsLink" readonly value="${esc(linkViagem(vgCod))}">
     <div class="linha"><a class="gadd" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Entra na nossa viagem no Aí: "+linkViagem(vgCod))}">Convidar pelo WhatsApp</a><button type="button" class="pill" data-vgs="copia">Copiar convite</button></div>
     <p class="rotdica">Código: <span class="cod">${esc(vgCod)}</span></p><hr><button type="button" class="sair" data-vgs="sair">Sair desta viagem</button>
     <p class="rotdica">Ao sair, os lugares da viagem são apagados deste aparelho e fica só a sua lista.</p>`
    :`<h2 id="vgsT">Viagem compartilhada</h2>
-    <p class="rotdica">Junte várias pessoas numa viagem. A sua aba Roteiros continua só sua; os seus lugares entram sozinhos na viagem com o seu nome, e aparecem as abas <b>Pessoas</b> (cada um separado) e <b>Juntos</b> (todos misturados). Os dias são combinados com todos.</p>
+    <p class="rotdica">Junte várias pessoas numa viagem. A sua aba Lugares continua só sua; os seus lugares entram sozinhos na viagem com o seu nome, e aparecem as abas <b>Pessoas</b> (cada um separado) e <b>Juntos</b> (todos misturados). O roteiro por dia é combinado com todos.</p>
     <div class="linha"><button type="button" class="gadd" data-vgs="cria">Criar viagem compartilhada</button></div><hr>
     <label class="vgl" for="vgsCod">Recebeu um convite?</label><input id="vgsCod" placeholder="Cole o link ou o código" autocomplete="off" autocapitalize="off">
     <div class="linha"><button type="button" class="pill" data-vgs="entra">Entrar na viagem</button></div>`;
