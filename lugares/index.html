@@ -504,7 +504,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 60</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 61</p>
     </footer>
   </section>
 </div></div>
@@ -1585,7 +1585,9 @@ $("det").addEventListener("change",async e=>{const inp=e.target.closest("[data-f
 /* ---------- exportar / importar ---------- */
 /* ---------- dias da viagem: cada lugar pode ter um dia (p.dia = "AAAA-MM-DD") ---------- */
 const VIAGEM="lugares-viagem";
-function vgLer(){try{const v=JSON.parse(localStorage.getItem(VIAGEM)||"{}")||{};return{ini:v.ini||"",fim:v.fim||""}}catch(e){return{ini:"",fim:""}}}
+/* datas da viagem: chegada 17/12/2026 e volta 06/01/2027 (dá para mudar na aba Dias) */
+const VG_PADRAO={ini:"2026-12-17",fim:"2027-01-06"};
+function vgLer(){try{const v=JSON.parse(localStorage.getItem(VIAGEM)||"null");return v?{ini:v.ini||"",fim:v.fim||""}:{...VG_PADRAO}}catch(e){return{...VG_PADRAO}}}
 function vgDias(){const{ini,fim}=vgLer();if(!/^\d{4}-\d{2}-\d{2}$/.test(ini))return[];const f=/^\d{4}-\d{2}-\d{2}$/.test(fim)&&fim>=ini?fim:ini,out=[];
   let d=new Date(ini+"T12:00:00");for(let k=0;k<60;k++){const iso=d.toISOString().slice(0,10);out.push(iso);if(iso>=f)break;d.setDate(d.getDate()+1)}return out}
 const fmtDia=iso=>new Date(iso+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"short",day:"numeric",month:"short"}).replace(/\./g,"");
