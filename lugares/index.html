@@ -566,7 +566,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div></details>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · <span class="ver">Versão 73</span></p>
+      <p class="note"><span id="modo">Carregando…</span> · <span class="ver">Versão 74</span></p>
       <p class="note"><span id="upd"></span></p>
     </footer>
   </section>
@@ -1670,7 +1670,7 @@ let autoRefaz=false,autoMsg="",autoDesfaz=null,iaMsg="";
 /* regras de agência: outlet e parque = um dia inteiro só deles; shopping 3 a 5 h; atração 1 a 3 h;
    restaurantes entram no almoço e no jantar, perto do que se visita no dia */
 const ehOutlet=p=>catOf(p)==="Compras"&&/outlet/i.test(p.nome||"");
-const ehCheio=p=>catOf(p)==="Parque temático"||ehOutlet(p);
+const ehCheio=p=>catOf(p)==="Parque temático";
 const ehRest=p=>catOf(p)==="Restaurante";
 function horasDe(p){const c=catOf(p),n=(p.nome||"").toLowerCase();
   if(c==="Parque temático")return 10;
@@ -1684,42 +1684,48 @@ function horasBase(c,n){
   if(c==="Compras")return /mall|shopping|premium|springs|plaza|galleria|millenia|market|center|centre/.test(n)?4:1.5;
   return{"Restaurante":1.25,"Natureza / Praia":3,"Passeio / Ponto turístico":2,"Museu / Cultura":2}[c]||1.5}
 function centro(m){const g=m.map(geo).filter(Boolean);return g.length?{lat:g.reduce((a,x)=>a+x.lat,0)/g.length,lon:g.reduce((a,x)=>a+x.lon,0)/g.length}:null}
+/* monta pela proximidade, sem supor quanto tempo se passa em cada loja:
+   lugares perto um do outro ficam no mesmo dia; parque temático tem um dia só dele;
+   no máximo um outlet por dia; até 6 lugares por dia (3 na chegada e na volta); restaurantes não contam */
+const MAXDIA=6;
+/* nenhum lugar do dia fica a mais de 12 km de outro do mesmo dia */
+/* (longe do hotel, numa viagem de um dia, vale uma distância maior: 40% da distância até lá) */
+const raio=(g,h)=>Math.max(12,.4*Math.min(kmEntre(ORIG,g),kmEntre(ORIG,h)));
+const longe=(a,b)=>a.some(p=>geo(p)&&b.some(q=>geo(q)&&kmEntre(geo(p),geo(q))>raio(geo(p),geo(q))));
 function planejarDias(refaz){
   const dias=vgDias();if(!dias.length)return null;
   const tem=new Set(dias),fixos=refaz?[]:L().filter(p=>tem.has(p.dia)&&!p.visitado);
   const cand=L().filter(p=>!p.visitado&&geo(p)&&(refaz||!tem.has(p.dia)));
-  const ult=dias.length-1,cap=dias.map((d,i)=>(i===0||i===ult)&&dias.length>2?3:9),usado=dias.map(()=>0),parque=dias.map(()=>false),pos=dias.map(()=>[]);
-  for(const p of fixos){const i=dias.indexOf(p.dia);if(!ehRest(p))usado[i]+=horasDe(p);if(ehCheio(p))parque[i]=true;pos[i].push(p)}
+  const ult=dias.length-1,cap=dias.map((d,i)=>(i===0||i===ult)&&dias.length>2?3:MAXDIA),usado=dias.map(()=>0),parque=dias.map(()=>false),outl=dias.map(()=>false),pos=dias.map(()=>[]);
+  for(const p of fixos){const i=dias.indexOf(p.dia);if(!ehRest(p))usado[i]++;if(ehCheio(p))parque[i]=true;if(ehOutlet(p))outl[i]=true;pos[i].push(p)}
   const ids=new Set(cand.map(p=>p.id)),plano=new Map(),blocos=[];
-  /* parques e outlets: um por dia (dia inteiro), espalhados pelos dias do meio da viagem;
-     intercalados para não emendar parque com parque nem outlet com outlet */
-  const pq=cand.filter(p=>catOf(p)==="Parque temático"),ot=cand.filter(ehOutlet),parques=[];
-  for(let k=0;k<Math.max(pq.length,ot.length);k++){if(pq[k])parques.push(pq[k]);if(ot[k])parques.push(ot[k])}
+  /* parques: um por dia, espalhados pelos dias do meio da viagem */
+  const parques=cand.filter(ehCheio);
   const livres=dias.map((d,i)=>i).filter(i=>!parque[i]&&usado[i]===0&&(dias.length<=2||(i>0&&i<ult)));
   parques.forEach((p,k)=>{if(!livres.length)return;const j=Math.min(livres.length-1,Math.floor((k+.5)*livres.length/parques.length));
-    const i=livres.splice(j,1)[0];plano.set(p.id,dias[i]);parque[i]=true;usado[i]+=horasDe(p)+estrada(geo(p));pos[i].push(p)});
-  /* os outros lugares vão em blocos: cada roteiro vira um bloco (dividido se passar de 9 h) */
-  for(const G of agrupar(L(),true,FV()).gs){const m=G.m.filter(p=>ids.has(p.id)&&!ehCheio(p)&&!ehRest(p));let b=[],h=0;
-    for(const p of m){const x=horasDe(p);if(b.length&&h+x+estrada(geo(b[0]))>9){blocos.push({m:b,h:Math.min(9,h+estrada(centro(b)))});b=[];h=0}b.push(p);h+=x}
-    if(b.length)blocos.push({m:b,h:Math.min(9,h+estrada(centro(b)))})}
-  blocos.sort((a,b)=>b.h-a.h);
+    const i=livres.splice(j,1)[0];plano.set(p.id,dias[i]);parque[i]=true;usado[i]=cap[i];pos[i].push(p)});
+  /* cada roteiro (lugares perto um do outro) vira um bloco; divide se passar do máximo do dia, se um lugar ficar a mais de 8 km dos outros ou se tiver dois outlets */
+  for(const G of agrupar(L(),true,FV()).gs){const m=ordenaDia(G.m.filter(p=>ids.has(p.id)&&!ehCheio(p)&&!ehRest(p)));let b=[];
+    for(const p of m){if(b.length&&(b.length>=MAXDIA||kmEntre(centro(b),geo(p))>raio(centro(b),geo(p))*2/3||(ehOutlet(p)&&b.some(ehOutlet)))){blocos.push(b);b=[]}b.push(p)}
+    if(b.length)blocos.push(b)}
+  blocos.sort((a,b)=>b.length-a.length);
   const sobra=[];
-  const pora=B=>{const c=centro(B.m);let best=-1,bs=-1e9,custoB=B.h;
-    dias.forEach((d,i)=>{if(parque[i])return;const cc=centro(pos[i]),km=cc&&c?kmEntre(cc,c):null;
-      /* juntando com o que já está perto no mesmo dia, a estrada não conta de novo */
-      const custo=pos[i].length&&km<=10?Math.max(0,B.h-estrada(c)):B.h;if(usado[i]+custo>cap[i])return;
-      /* perto do que já está no dia vale mais; depois, dia vazio; longe (>15 km) vale menos */
+  const pora=B=>{const c=centro(B),temO=B.some(ehOutlet),n=B.filter(p=>!ehRest(p)).length;let best=-1,bs=-1e9;
+    dias.forEach((d,i)=>{if(parque[i]||usado[i]+n>cap[i]||(temO&&outl[i]))return;const cc=centro(pos[i]),km=cc&&c?kmEntre(cc,c):null;
+      /* perto do que já está no dia vale mais (até 10 km); depois, dia vazio; longe não junta */
+      if(pos[i].length&&(km>raio(cc,c)*5/6||longe(pos[i],B)))return;
       const ocup=j=>j>=0&&j<dias.length&&(parque[j]||pos[j].length>0)?1:0;
-      const sc=pos[i].length?(km<=10?100-km:-50-km):20-3*(ocup(i-1)+ocup(i+1))-i*.01;if(sc>bs){bs=sc;best=i;custoB=custo}});
-    if(best<0){/* não coube inteiro: tenta lugar por lugar */for(const p of B.m){const x=horasDe(p)+estrada(geo(p));let k=-1;dias.forEach((d,i)=>{if(!parque[i]&&usado[i]+x<=cap[i]&&(k<0||usado[i]<usado[k]))k=i});
-      if(k<0){sobra.push(p);continue}plano.set(p.id,dias[k]);usado[k]+=x;pos[k].push(p)}return}
-    for(const p of B.m)plano.set(p.id,dias[best]);usado[best]+=custoB;pos[best].push(...B.m)};
+      const sc=pos[i].length?100-km/raio(cc,c)*10:20-3*(ocup(i-1)+ocup(i+1))-i*.01;if(sc>bs){bs=sc;best=i}});
+    if(best<0){/* não coube inteiro: tenta lugar por lugar, no dia mais perto que tiver espaço */
+      for(const p of B){const g=geo(p),w=ehRest(p)?0:1;let k=-1,kk=1e9;dias.forEach((d,i)=>{if(parque[i]||usado[i]+w>cap[i]||(ehOutlet(p)&&outl[i]))return;const cc=centro(pos[i]),km=cc?kmEntre(cc,g):50;if(km<kk){kk=km;k=i}});
+        if(k<0){sobra.push(p);continue}plano.set(p.id,dias[k]);usado[k]+=w;if(ehOutlet(p))outl[k]=true;pos[k].push(p)}return}
+    for(const p of B)plano.set(p.id,dias[best]);usado[best]+=n;if(temO)outl[best]=true;pos[best].push(...B)};
   for(const B of blocos)pora(B);
-  /* restaurantes: no dia em que já se passa perto (até 25 km), no máximo almoço e jantar */
+  /* restaurantes: no dia em que já se passa perto (até 10 km), no máximo dois por dia */
   const nR=dias.map((d,i)=>pos[i].filter(ehRest).length);
-  for(const p of cand.filter(p=>ehRest(p)&&!parques.includes(p))){const g=geo(p);let k=-1,kk=1e9;
+  for(const p of cand.filter(ehRest)){const g=geo(p);let k=-1,kk=1e9;
     dias.forEach((d,i)=>{const ms=pos[i].filter(q=>!ehRest(q)&&geo(q));if(!ms.length||nR[i]>=2)return;const km=Math.min(...ms.map(q=>kmEntre(geo(q),g)));if(km<kk){kk=km;k=i}});
-    if(k>=0&&kk<=25){plano.set(p.id,dias[k]);nR[k]++;pos[k].push(p)}else pora({m:[p],h:horasDe(p)+estrada(g)})}
+    if(k>=0&&kk<=10){plano.set(p.id,dias[k]);nR[k]++;pos[k].push(p)}else pora([p])}
   /* lojas adicionadas pela busca vão no mesmo dia do lugar de onde vieram */
   for(const p of L())if(ids.has(p.id)&&p.junto&&plano.has(p.junto))plano.set(p.id,plano.get(p.junto));
   return{plano,sobra,dias:new Set(plano.values()).size,semLocal:L().filter(p=>!p.visitado&&!geo(p)&&(refaz||!tem.has(p.dia))).length}}
@@ -1729,15 +1735,12 @@ async function montarDias(){
   if(autoRefaz&&!confirm("Refazer todos os dias? O que você já tinha colocado nos dias vai ser reorganizado."))return;
   autoDesfaz=L().filter(p=>r.plano.has(p.id)).map(p=>({id:p.id,dia:p.dia||""}));
   const Lp=L().map(p=>r.plano.has(p.id)?{...p,dia:r.plano.get(p.id)}:p),ds=vgDias();
-  const ags=ds.map((d,i)=>({i,a:agenda(Lp.filter(p=>p.dia===d))})),cheios=ags.filter(x=>x.a.pesado).map(x=>"Dia "+(x.i+1));
-  const livresN=ags.filter(x=>!x.a.it.length).length,nOut=Lp.filter(p=>ehOutlet(p)&&!p.visitado&&ds.includes(p.dia)).length,cf=conferir(L());
+  const livresN=ds.filter(d=>!Lp.some(p=>p.dia===d&&!p.visitado)).length,cf=conferir(L());
   try{for(const p of L()){const d=r.plano.get(p.id);if(d&&d!==p.dia)await S().put({...p,dia:d})}}catch(e){$("modo").textContent="A alteração não foi salva. Tente de novo."}
   autoMsg=`Pronto: ${r.plano.size} ${r.plano.size===1?"lugar distribuído":"lugares distribuídos"} em ${r.dias} ${r.dias===1?"dia":"dias"}.`+
     (r.sobra.length?` ${r.sobra.length} não ${r.sobra.length===1?"coube":"couberam"} nos dias (${r.sobra.slice(0,3).map(p=>p.nome).join(", ")}${r.sobra.length>3?"…":""}).`:"")+
     (r.semLocal?` ${r.semLocal} sem localização ficaram de fora.`:"")+
-    (nOut?` ${nOut} ${nOut===1?"outlet ficou com um dia inteiro":"outlets ficaram com um dia inteiro cada"}.`:"")+
     (livresN?` ${livresN} ${livresN===1?"dia livre":"dias livres"} para descansar.`:"")+
-    (cheios.length?` Mais carregado${cheios.length>1?"s":""}: ${cheios.slice(0,4).join(", ")}.`:"")+
     (cf.inc.length?` Confira o endereço de ${cf.inc.length===1?cf.inc[0].nome:cf.inc.length+" lugares"} (incompleto).`:"")+
     (cf.dup.length?` Possível repetido: ${cf.dup.slice(0,2).join(", ")}.`:"");
   render()}
@@ -1940,21 +1943,19 @@ function ordenaDia(m){const pend=m.filter(p=>!p.visitado&&geo(p)),out=[];let at=
 const minEntre=(a,b)=>{if(!a||!b)return 0;const km=kmEntre(a,b)*1.3,v=km<8?30:km<30?45:75;return Math.round(km/v*60/5)*5+5};
 const hm=m=>{m=Math.round(m);return String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
 const durH=m=>{m=Math.round(m);return m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+String(m%60).padStart(2,"0"):"")};
-const SAIDA=9*60;
 /* o dia na ordem: saída do hotel às 9h, do mais perto para o mais perto, almoço por volta de 12h e jantar às 19h */
 function agenda(m){
   const ok=m.filter(p=>!p.visitado&&geo(p)),R=ok.filter(ehRest),V=ordenaDia(ok.filter(p=>!ehRest(p))).filter(p=>!p.visitado&&geo(p));
-  const it=[];let t=SAIDA,at=ORIG,almoco=false;
-  const vai=(p,tipo)=>{const v=minEntre(at,geo(p));if(tipo==="almoço")t=Math.max(t,12*60-v);if(tipo==="jantar")t=Math.max(t,19*60-v);
-    t+=v;const fica=tipo==="almoço"||tipo==="jantar"?75:tipo==="pausa"?45:Math.round(horasDe(p)*60);it.push({p,chega:t,fica,v,tipo});t+=fica;at=geo(p)};
+  const it=[];let at=ORIG;
+  const vai=(p,tipo)=>{it.push({p,v:minEntre(at,geo(p)),tipo});at=geo(p)};
   const pegaR=()=>{let i=0;R.forEach((p,j)=>{if(kmEntre(at,geo(p))<kmEntre(at,geo(R[i])))i=j});return R.splice(i,1)[0]};
-  for(const p of V){if(!almoco&&R.length&&t>=11.5*60&&horasDe(p)<7){vai(pegaR(),"almoço");almoco=true}vai(p,"")}
-  if(R.length&&!almoco&&t<=15*60){vai(pegaR(),"almoço");almoco=true}
-  const ativo=t+(it.length?minEntre(at,ORIG):0);
-  if(R.length)vai(pegaR(),"jantar");
-  while(R.length)vai(pegaR(),"pausa");
-  const volta=it.length?minEntre(at,ORIG):0;
-  return{it,fim:t+volta,volta,pesado:!it.some(x=>!x.tipo&&horasDe(x.p)>=7)&&(ativo>20*60||ativo-SAIDA>11*60),resto:[...m.filter(p=>!p.visitado&&!geo(p)),...m.filter(p=>p.visitado)]}}
+  const meio=Math.ceil(V.length/2);
+  V.forEach((p,k)=>{if(k===meio&&R.length>1)vai(pegaR(),"almoço");vai(p,"")});
+  if(R.length)vai(pegaR(),R.length>1||it.some(x=>x.tipo)?"jantar":"refeição");
+  while(R.length)vai(pegaR(),"refeição");
+  const volta=it.length?minEntre(at,ORIG):0,carro=it.reduce((a,x)=>a+x.v,0)+volta;
+  const cid=Object.entries(ok.reduce((o,p)=>{const c=(p.cidade||"").trim();if(c)o[c]=(o[c]||0)+1;return o},{})).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  return{it,volta,carro,regiao:cid.slice(0,2).join(" e "),resto:[...m.filter(p=>!p.visitado&&!geo(p)),...m.filter(p=>p.visitado)]}}
 const ordemDia=m=>{const a=agenda(m);return[...a.it.map(x=>x.p),...a.resto]};
 /* conferências: endereço incompleto e possíveis repetidos */
 const normN=t=>(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
@@ -1971,7 +1972,7 @@ function htmlDias(v){
     ${dias.length&&canWrite?`<div class="auto"><button type="button" class="gadd autobtn" data-auto="vai">✨ Montar os dias automaticamente</button>
       <button type="button" class="pill limpa" data-limpa="dias">Limpar dias</button>
       <button type="button" class="autotg" data-auto="refaz" aria-pressed="${autoRefaz}"><i aria-hidden="true">${autoRefaz?"✓":""}</i>Refazer também o que já tem dia</button>
-      <p class="rotdica">Monta como uma agência${vgCod?", com todos da viagem compartilhada":""}: cada parque e cada outlet ganham um dia inteiro só deles; lugares perto um do outro ficam no mesmo dia, sem cruzar a cidade (até umas 9 h com a estrada); shopping ~4 h, atração ~2 h; restaurantes entram no almoço e no jantar perto do que você visita; a chegada e a volta ficam leves e sobram dias livres para descansar. Cada dia mostra a saída às 9h, o horário em cada lugar, quanto tempo ficar e o tempo de carro.</p>
+      <p class="rotdica">Junta os lugares pela proximidade${vgCod?", com todos da viagem compartilhada":""}: o que fica perto um do outro vai no mesmo dia, sem cruzar a cidade. Cada parque temático ganha um dia só dele, cada dia tem no máximo um outlet e até ${MAXDIA} lugares, e os restaurantes entram no dia em que você passa perto. Em cada dia, a ordem vai do mais perto para o mais perto, com o tempo de carro entre um e outro.</p>
       ${autoMsg?`<p class="automsg" role="status">${esc(autoMsg)}${autoDesfaz?` <button type="button" class="linkbtn" data-auto="desfaz">Desfazer</button>`:""}</p>`:""}
       <button type="button" class="pill iabtn" data-auto="ia">🤖 Copiar pedido para uma IA</button>
       <p class="rotdica">Copia o pedido de roteiro profissional com todos os ${vgCod?"lugares da viagem":"seus lugares"}, endereços e datas. Cole no Claude ou no ChatGPT para receber o roteiro com tabelas por dia, horários de funcionamento e reservas.</p>
@@ -1981,7 +1982,7 @@ function htmlDias(v){
   const ids=new Set(v.map(p=>p.id));
   const opts=(atual,vazio)=>`<option value="">${vazio}</option>`+dias.map((d,i)=>`<option value="${d}"${d===atual?" selected":""}>Dia ${i+1} · ${d.slice(8)}/${d.slice(5,7)}</option>`).join("");
   const linha=(p,n,x)=>{const G=rotDeP.get(p.id),meu=places.some(q=>q.id===p.id),sub=esc([G?.nome,vgCod&&p.autorNome?"👤 "+p.autorNome:"",addr(p)].filter(Boolean).join(" · "));
-    const hr=x?`<small class="dhora"><b>${hm(x.chega)}</b>${x.tipo?" · "+(x.tipo==="almoço"?"🍽️ almoço":x.tipo==="jantar"?"🍽️ jantar":"☕ pausa"):""} · fica ${durH(x.fica)}${x.v?` · 🚗 ${durH(x.v)}`:""}</small>`:"";
+    const hr=x?`<small class="dhora">${x.tipo?"🍽️ "+x.tipo+" · ":""}🚗 ${durH(x.v)} ${n===1?"do hotel":"do anterior"}</small>`:"";
     return `<li class="${p.visitado?"feito":""}">${n?`<span class="dord">${n}</span>`:""}<i class="rdot" style="--c:${G?.cor||corDe(p)}"></i>
     ${meu?`<button type="button" class="dn" data-a="abre" data-id="${esc(p.id)}"><b>${esc(p.nome)}${p.visitado?" ✓":""}</b>${hr}<small>${sub}</small></button>`
       :`<a class="dn" href="${esc(mapsDe(p))}" target="_blank" rel="noopener"><b>${esc(p.nome)}${p.visitado?" ✓":""}</b>${hr}<small>${sub}</small></a>`}
@@ -1989,7 +1990,7 @@ function htmlDias(v){
   const corpo=dias.map((d,i)=>{const ag=agenda(L().filter(p=>p.dia===d&&ids.has(p.id))),info=new Map(ag.it.map(x=>[x.p.id,x])),m=[...ag.it.map(x=>x.p),...ag.resto],u=rotaGrupo(m),n=m.filter(p=>!p.visitado).length;
     const rots=[...new Set(m.map(p=>rotDeP.get(p.id)?.nome).filter(Boolean))];
     const livres=gs.filter(G=>G.m.some(p=>p.dia!==d));
-    return `<section class="grp"><div class="ghead"><div><h2>Dia ${i+1} · ${esc(fmtDia(d))}</h2><p>${m.length?`${m.length} ${m.length===1?"lugar":"lugares"}${rots.length?" · "+esc(rots.join(", ")):""}`:"Nada planejado ainda · dia livre"}</p>${ag.it.length?`<p class="dagenda">Saída ${hm(SAIDA)} · volta ao hotel ~${hm(ag.fim)}${ag.pesado?` · <b>dia carregado</b>`:""}${ag.it.some(x=>x.tipo==="almoço")||ag.it.some(x=>x.p&&horasDe(x.p)>=7)?"":" · almoço livre ~12:30"}</p>`:""}</div>
+    return `<section class="grp"><div class="ghead"><div><h2>Dia ${i+1} · ${esc(fmtDia(d))}</h2><p>${m.length?`${m.length} ${m.length===1?"lugar":"lugares"}${rots.length?" · "+esc(rots.join(", ")):""}`:"Nada planejado ainda · dia livre"}</p>${ag.it.length?`<p class="dagenda">${ag.regiao?esc(ag.regiao)+" · ":""}🚗 ~${durH(ag.carro)} de carro no dia, com a volta ao hotel</p>`:""}</div>
       ${u?`<a href="${u}" target="_blank" rel="noopener">${n>1?`Rota com os ${Math.min(n,10)}`:"Rota"}</a>`:""}</div>
       ${m.length?`<ol class="dlist">${m.map((p,k)=>linha(p,p.visitado?0:k+1,info.get(p.id))).join("")}</ol>`:""}
       ${canWrite&&livres.length?`<div class="dadd"><select class="dsel" data-diarot="${d}" aria-label="Pôr um roteiro no dia ${i+1}"><option value="">+ Pôr um roteiro neste dia</option>${livres.map(G=>`<option value="${esc(G.chave)}">${esc(G.nome)} (${G.m.length})</option>`).join("")}</select></div>`:""}</section>`}).join("");
