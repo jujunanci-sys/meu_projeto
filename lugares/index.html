@@ -566,7 +566,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div></details>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · <span class="ver">Versão 74</span></p>
+      <p class="note"><span id="modo">Carregando…</span> · <span class="ver">Versão 75</span></p>
       <p class="note"><span id="upd"></span></p>
     </footer>
   </section>
@@ -1972,11 +1972,9 @@ function htmlDias(v){
     ${dias.length&&canWrite?`<div class="auto"><button type="button" class="gadd autobtn" data-auto="vai">✨ Montar os dias automaticamente</button>
       <button type="button" class="pill limpa" data-limpa="dias">Limpar dias</button>
       <button type="button" class="autotg" data-auto="refaz" aria-pressed="${autoRefaz}"><i aria-hidden="true">${autoRefaz?"✓":""}</i>Refazer também o que já tem dia</button>
-      <p class="rotdica">Junta os lugares pela proximidade${vgCod?", com todos da viagem compartilhada":""}: o que fica perto um do outro vai no mesmo dia, sem cruzar a cidade. Cada parque temático ganha um dia só dele, cada dia tem no máximo um outlet e até ${MAXDIA} lugares, e os restaurantes entram no dia em que você passa perto. Em cada dia, a ordem vai do mais perto para o mais perto, com o tempo de carro entre um e outro.</p>
+      
       ${autoMsg?`<p class="automsg" role="status">${esc(autoMsg)}${autoDesfaz?` <button type="button" class="linkbtn" data-auto="desfaz">Desfazer</button>`:""}</p>`:""}
-      <button type="button" class="pill iabtn" data-auto="ia">🤖 Copiar pedido para uma IA</button>
-      <p class="rotdica">Copia o pedido de roteiro profissional com todos os ${vgCod?"lugares da viagem":"seus lugares"}, endereços e datas. Cole no Claude ou no ChatGPT para receber o roteiro com tabelas por dia, horários de funcionamento e reservas.</p>
-      ${iaMsg?`<p class="automsg" role="status">${esc(iaMsg)}</p>`:""}</div>`:""}${window.claude?"":`<button type="button" class="pill vgsbtn" data-vgs="abre">${vgCod?"👥 Viagem compartilhada":"👥 Compartilhar viagem"}</button>`}</section>`;
+</div>`:""}${window.claude?"":`<button type="button" class="pill vgsbtn" data-vgs="abre">${vgCod?"👥 Viagem compartilhada":"👥 Compartilhar viagem"}</button>`}</section>`;
   if(!dias.length)return datas;
   const{gs}=agrupar(L(),!vgCod,FV()),rotDeP=new Map();gs.forEach(G=>G.m.forEach(p=>rotDeP.set(p.id,G)));
   const ids=new Set(v.map(p=>p.id));
