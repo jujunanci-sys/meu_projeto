@@ -186,6 +186,15 @@ label{display:block;font-size:13px;font-weight:500;color:var(--mut);margin:14px 
 .vgbox input{position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0;padding:0;border:0;opacity:0;-webkit-appearance:none;appearance:none;font-size:16px;cursor:pointer}
 .vgbox:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 .vgtot{margin:10px 0 0}
+.auto{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.auto .rotdica{flex-basis:100%;margin:0}
+.autobtn{width:100%;min-height:48px;justify-content:center;display:flex;align-items:center;border:0;border-radius:999px;background:var(--solid);color:var(--onsolid);font:600 15px Inter,sans-serif;cursor:pointer}
+.autobtn:disabled{opacity:.7}
+.autotg{display:flex;align-items:center;gap:10px;border:0;background:none;padding:6px 0;min-height:44px;font:500 14px Inter,sans-serif;color:var(--ink);cursor:pointer;text-align:left}
+.autotg i{width:22px;height:22px;flex:none;border-radius:7px;border:2px solid var(--hair);display:grid;place-items:center;font:700 14px Inter,sans-serif;font-style:normal}
+.autotg[aria-pressed=true] i{background:var(--solid);border-color:var(--solid);color:var(--onsolid)}
+.automsg{flex-basis:100%;margin:0;padding:10px 12px;border-radius:14px;background:var(--field);font-size:14px;color:var(--ink)}
+.automsg .linkbtn{font-weight:600}
 #upd button,#novaVer button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;cursor:pointer}
 #upd button{border:2px solid var(--hair);background:transparent;color:var(--ink)}
 #upd button:disabled{opacity:.7}
@@ -531,7 +540,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · <span class="ver">Versão 64</span></p>
+      <p class="note"><span id="modo">Carregando…</span> · <span class="ver">Versão 65</span></p>
       <p class="note"><span id="upd"></span></p>
     </footer>
   </section>
@@ -1616,6 +1625,67 @@ $("det").addEventListener("change",async e=>{const inp=e.target.closest("[data-f
   desenharFotos()});
 
 /* ---------- exportar / importar ---------- */
+/* ---------- montar os dias automaticamente ----------
+   tempo estimado de cada lugar; um dia comporta umas 9 h (chegada e volta, 4 h) */
+let autoRefaz=false,autoMsg="",autoDesfaz=null;
+function horasDe(p){const c=catOf(p),n=(p.nome||"").toLowerCase();
+  if(c==="Parque temático")return 10;
+  /* atrações que ocupam o dia todo, e o tempo de estrada para o que fica longe da partida */
+  if(/kennedy|space center|busch gardens|legoland|discovery cove|volcano bay|aquatica|typhoon lagoon|blizzard beach|gatorland|clearwater/.test(n))return 8;
+  return horasBase(c,n)}
+/* tempo de estrada (ida e volta) para o que fica longe da partida: conta uma vez por dia */
+const estrada=g=>{const km=g?kmEntre(ORIG,g):0;return km>60?3:km>30?1.5:0};
+function horasBase(c,n){
+  if(c==="Compras")return /outlet|mall|shopping|premium|springs|plaza|galleria|millenia/.test(n)?4:1.5;
+  return{"Restaurante":1.5,"Natureza / Praia":3,"Passeio / Ponto turístico":2.5,"Museu / Cultura":2.5}[c]||1.5}
+function centro(m){const g=m.map(geo).filter(Boolean);return g.length?{lat:g.reduce((a,x)=>a+x.lat,0)/g.length,lon:g.reduce((a,x)=>a+x.lon,0)/g.length}:null}
+function planejarDias(refaz){
+  const dias=vgDias();if(!dias.length)return null;
+  const tem=new Set(dias),fixos=refaz?[]:places.filter(p=>tem.has(p.dia)&&!p.visitado);
+  const cand=places.filter(p=>!p.visitado&&geo(p)&&(refaz||!tem.has(p.dia)));
+  const ult=dias.length-1,cap=dias.map((d,i)=>(i===0||i===ult)&&dias.length>2?3:9),usado=dias.map(()=>0),parque=dias.map(()=>false),pos=dias.map(()=>[]);
+  for(const p of fixos){const i=dias.indexOf(p.dia);usado[i]+=horasDe(p);if(catOf(p)==="Parque temático")parque[i]=true;pos[i].push(p)}
+  const ids=new Set(cand.map(p=>p.id)),plano=new Map(),blocos=[];
+  /* parques: um por dia, espalhados pelos dias do meio da viagem */
+  const parques=cand.filter(p=>catOf(p)==="Parque temático");
+  const livres=dias.map((d,i)=>i).filter(i=>!parque[i]&&usado[i]===0&&(dias.length<=2||(i>0&&i<ult)));
+  parques.forEach((p,k)=>{if(!livres.length)return;const j=Math.min(livres.length-1,Math.floor((k+.5)*livres.length/parques.length));
+    const i=livres.splice(j,1)[0];plano.set(p.id,dias[i]);parque[i]=true;usado[i]+=10;pos[i].push(p)});
+  /* os outros lugares vão em blocos: cada roteiro vira um bloco (dividido se passar de 9 h) */
+  for(const G of agrupar(places,true).gs){const m=G.m.filter(p=>ids.has(p.id)&&catOf(p)!=="Parque temático");let b=[],h=0;
+    for(const p of m){const x=horasDe(p);if(b.length&&h+x+estrada(geo(b[0]))>9){blocos.push({m:b,h:Math.min(9,h+estrada(centro(b)))});b=[];h=0}b.push(p);h+=x}
+    if(b.length)blocos.push({m:b,h:Math.min(9,h+estrada(centro(b)))})}
+  blocos.sort((a,b)=>b.h-a.h);
+  const sobra=[];
+  for(const B of blocos){const c=centro(B.m);let best=-1,bs=-1e9,custoB=B.h;
+    dias.forEach((d,i)=>{if(parque[i])return;const cc=centro(pos[i]),km=cc&&c?kmEntre(cc,c):null;
+      /* juntando com o que já está perto no mesmo dia, a estrada não conta de novo */
+      const custo=pos[i].length&&km<=10?Math.max(0,B.h-estrada(c)):B.h;if(usado[i]+custo>cap[i])return;
+      /* perto do que já está no dia vale mais; depois, dia vazio; longe (>15 km) vale menos */
+      const ocup=j=>j>=0&&j<dias.length&&(parque[j]||pos[j].length>0)?1:0;
+      const sc=pos[i].length?(km<=10?100-km:-50-km):20-3*(ocup(i-1)+ocup(i+1))-i*.01;if(sc>bs){bs=sc;best=i;custoB=custo}});
+    if(best<0){/* não coube inteiro: tenta lugar por lugar */for(const p of B.m){const x=horasDe(p)+estrada(geo(p));let k=-1;dias.forEach((d,i)=>{if(!parque[i]&&usado[i]+x<=cap[i]&&(k<0||usado[i]<usado[k]))k=i});
+      if(k<0){sobra.push(p);continue}plano.set(p.id,dias[k]);usado[k]+=x;pos[k].push(p)}continue}
+    for(const p of B.m)plano.set(p.id,dias[best]);usado[best]+=custoB;pos[best].push(...B.m)}
+  /* lojas adicionadas pela busca vão no mesmo dia do lugar de onde vieram */
+  for(const p of places)if(ids.has(p.id)&&p.junto&&plano.has(p.junto))plano.set(p.id,plano.get(p.junto));
+  return{plano,sobra,dias:new Set(plano.values()).size,semLocal:places.filter(p=>!p.visitado&&!geo(p)&&(refaz||!tem.has(p.dia))).length}}
+async function montarDias(){
+  const r=planejarDias(autoRefaz);if(!r)return;
+  if(!r.plano.size){autoMsg="Não há lugares para distribuir"+(autoRefaz?".":": todos já estão num dia. Ligue “Refazer também o que já tem dia” para montar de novo.");autoDesfaz=null;render();return}
+  if(autoRefaz&&!confirm("Refazer todos os dias? O que você já tinha colocado nos dias vai ser reorganizado."))return;
+  autoDesfaz=places.filter(p=>r.plano.has(p.id)).map(p=>({id:p.id,dia:p.dia||""}));
+  try{for(const p of places){const d=r.plano.get(p.id);if(d&&d!==p.dia)await store.put({...p,dia:d})}}catch(e){$("modo").textContent="A alteração não foi salva. Tente de novo."}
+  autoMsg=`Pronto: ${r.plano.size} ${r.plano.size===1?"lugar distribuído":"lugares distribuídos"} em ${r.dias} ${r.dias===1?"dia":"dias"}.`+
+    (r.sobra.length?` ${r.sobra.length} não ${r.sobra.length===1?"coube":"couberam"} nos dias (${r.sobra.slice(0,3).map(p=>p.nome).join(", ")}${r.sobra.length>3?"…":""}).`:"")+
+    (r.semLocal?` ${r.semLocal} sem localização ficaram de fora.`:"");
+  render()}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-auto]");if(!b)return;const a=b.dataset.auto;
+  if(a==="refaz"){autoRefaz=!autoRefaz;render();return}
+  if(a==="vai"){b.disabled=true;b.textContent="Montando…";await montarDias();return}
+  if(a==="desfaz"&&autoDesfaz){const l=autoDesfaz;autoDesfaz=null;
+    try{for(const x of l){const p=places.find(q=>q.id===x.id);if(!p||(p.dia||"")===x.dia)continue;if(x.dia)await store.put({...p,dia:x.dia});else{const{dia:_,...q}=p;await store.put(q)}}}catch(er){}
+    autoMsg="Desfeito: os dias voltaram como estavam.";render()}});
 /* ---------- dias da viagem: cada lugar pode ter um dia (p.dia = "AAAA-MM-DD") ---------- */
 const VIAGEM="lugares-viagem";
 /* datas da viagem: chegada 17/12/2026 e volta 06/01/2027 (dá para mudar na aba Dias) */
@@ -1634,7 +1704,11 @@ function htmlDias(v){
     <div class="vgcampos">${[["vgIni","Chegada",ini,""],["vgFim","Volta",fim,ini]].map(([id,t,val,min])=>`<label class="vgc" for="${id}"><span class="vgl">${t}</span>
       <span class="vgbox"><span class="vgval">${val?`${val.slice(8)}/${val.slice(5,7)}/${val.slice(0,4)}`:"Escolher"}</span><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12" rx="2.5"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg>
       <input type="date" id="${id}" value="${esc(val)}"${min?` min="${esc(min)}"`:""} aria-label="${t}"></span></label>`).join("")}</div>
-    ${dias.length?`<p class="rotdica vgtot">${dias.length} ${dias.length===1?"dia":"dias"} de viagem</p>`:""}${window.claude?"":`<button type="button" class="pill vgsbtn" data-vgs="abre">${vgCod?"👥 Viagem compartilhada":"👥 Compartilhar viagem"}</button>`}</section>`;
+    ${dias.length?`<p class="rotdica vgtot">${dias.length} ${dias.length===1?"dia":"dias"} de viagem</p>`:""}
+    ${dias.length&&canWrite?`<div class="auto"><button type="button" class="gadd autobtn" data-auto="vai">✨ Montar os dias automaticamente</button>
+      <button type="button" class="autotg" data-auto="refaz" aria-pressed="${autoRefaz}"><i aria-hidden="true">${autoRefaz?"✓":""}</i>Refazer também o que já tem dia</button>
+      <p class="rotdica">Junta todos os roteiros${vgCod?" da viagem compartilhada":""}: cada parque ganha um dia só dele, roteiros perto um do outro ficam no mesmo dia (até umas 9 h), sobram dias livres espalhados para descansar e a chegada e a volta ficam leves.</p>
+      ${autoMsg?`<p class="automsg" role="status">${esc(autoMsg)}${autoDesfaz?` <button type="button" class="linkbtn" data-auto="desfaz">Desfazer</button>`:""}</p>`:""}</div>`:""}${window.claude?"":`<button type="button" class="pill vgsbtn" data-vgs="abre">${vgCod?"👥 Viagem compartilhada":"👥 Compartilhar viagem"}</button>`}</section>`;
   if(!dias.length)return datas;
   const{gs}=agrupar(places,true),rotDeP=new Map();gs.forEach(G=>G.m.forEach(p=>rotDeP.set(p.id,G)));
   const ids=new Set(v.map(p=>p.id));
