@@ -174,6 +174,23 @@ label{display:block;font-size:13px;font-weight:500;color:var(--mut);margin:14px 
 .note{font-size:13px;color:var(--mut);margin:14px 0 0;text-align:center}
 .io{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
 .zapbtn{display:inline-flex;align-items:center;gap:6px}
+.vgdatas{background:var(--card);border-radius:24px;padding:16px;margin:0 0 18px}
+.vgdatas h2{margin:0 0 4px}.vgdatas .rotdica{margin:0 0 10px}
+.vgcampos{display:flex;flex-wrap:wrap;gap:10px}
+.vgcampos label{display:flex;flex-direction:column;gap:4px;font-size:13px;flex:1 1 140px}
+.vgcampos input{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border:0;border-radius:14px;background:var(--field);color:var(--ink)}
+.dlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.dlist li{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border-radius:18px}
+.dlist li.feito{opacity:.55}
+.dlist .dn{flex:1;min-width:0;text-align:left;border:0;background:none;padding:0;color:var(--ink);cursor:pointer;font:inherit}
+.dlist .dn b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlist .dn small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlist .dord{font:600 12px Inter,sans-serif;color:var(--mut);min-width:16px;text-align:center}
+.dsel{font:500 13px Inter,sans-serif;min-height:36px;max-width:140px;border:1px solid var(--hair);border-radius:12px;padding:4px 8px;background:var(--card);color:var(--ink)}
+.dadd{display:flex;align-items:center;gap:8px;margin:8px 4px 0;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.dadd .dsel{max-width:100%;flex:1 1 200px}
+.dvazio{margin:0 4px;color:var(--mut);font-size:14px}
+.dsub{margin:14px 4px 6px;font:600 13px Inter,sans-serif;color:var(--mut);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .zapp h2{margin:0 0 6px}.zapp .rotdica{margin:0 0 12px}
 .zapops{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .zaptxt{width:100%;min-height:42svh;box-sizing:border-box;font:14px/1.45 ui-monospace,Menlo,monospace;padding:12px;border:1px solid var(--line,#ccc);border-radius:14px;background:var(--card);color:var(--ink);resize:vertical}
@@ -476,6 +493,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
       <button type="button" data-v="grupos" aria-pressed="true">Roteiros</button>
       <button type="button" data-v="lista" aria-pressed="false">Lista</button>
       <button type="button" data-v="mapa" aria-pressed="false">Mapa</button>
+      <button type="button" data-v="dias" aria-pressed="false">Dias</button>
     </div>
     <div id="list"></div>
     <footer class="rodape">
@@ -486,7 +504,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 59</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 60</p>
     </footer>
   </section>
 </div></div>
@@ -694,6 +712,7 @@ $("form").addEventListener("submit",async e=>{
   if(old?.lojas)p.lojas=old.lojas;
   if(old?.roteiro)p.roteiro=old.roteiro;
   if(old?.junto)p.junto=old.junto;
+  if(old?.dia)p.dia=old.dia;
   if(picked&&picked.sig===assin()){p.lat=picked.lat;p.lon=picked.lon}
   try{await store.put(p);closeSheet()}
   catch(er){$("err").hidden=false;$("err").textContent=er?.code==="quota_exceeded"?"A lista está cheia. Apague alguns lugares para adicionar outros.":"O lugar não foi salvo. Verifique a conexão e tente de novo."}
@@ -1152,7 +1171,7 @@ function botaoMapa(z,btn){
 }
 const mapRO=new ResizeObserver(()=>{if(lmap)lmap.invalidateSize();else drawMap()});
 function pickPin(id){mapSel=mapSel===id?null:id;if(mapSel)tracarRota(mapSel);else render()}
-let view="grupos";try{{const v=localStorage.getItem("lugares-vista");view=v==="lista"||v==="mapa"?v:"grupos"}}catch(e){}
+let view="grupos";try{{const v=localStorage.getItem("lugares-vista");view=v==="lista"||v==="mapa"||v==="dias"?v:"grupos"}}catch(e){}
 
 /* ---------- busca de endereços (como no app de compras): Photon enquanto digita, Nominatim de reserva ---------- */
 const PHOTON="https://photon.komoot.io",NOMI="https://nominatim.openstreetmap.org";
@@ -1274,6 +1293,7 @@ function render(){queueMicrotask(drawDet);
       <div class="cards">${G.m.map(p=>card(p,false,G.trecho[p.id])).join("")}</div></section>`}).join("")+
       vazios+(sem.length?`<section class="grp"><div class="ghead"><div><h2>Sem localização</h2><p>Adicione o ZIP code da Flórida para pôr estes lugares num roteiro.</p></div></div><div class="cards">${sem.map(p=>card(p)).join("")}</div></section>`:"");
   }
+  else if(view==="dias")$("list").innerHTML=htmlDias(v);
   else if(view==="mapa"){
     const sem=v.filter(p=>!geo(p)).length;
     const gsM=agrupar(v).gs,gnames=gsM.map(G=>G.nome),gcor=Object.fromEntries(gsM.map(G=>[G.nome,G.cor]));
@@ -1563,21 +1583,71 @@ $("det").addEventListener("change",async e=>{const inp=e.target.closest("[data-f
   desenharFotos()});
 
 /* ---------- exportar / importar ---------- */
+/* ---------- dias da viagem: cada lugar pode ter um dia (p.dia = "AAAA-MM-DD") ---------- */
+const VIAGEM="lugares-viagem";
+function vgLer(){try{const v=JSON.parse(localStorage.getItem(VIAGEM)||"{}")||{};return{ini:v.ini||"",fim:v.fim||""}}catch(e){return{ini:"",fim:""}}}
+function vgDias(){const{ini,fim}=vgLer();if(!/^\d{4}-\d{2}-\d{2}$/.test(ini))return[];const f=/^\d{4}-\d{2}-\d{2}$/.test(fim)&&fim>=ini?fim:ini,out=[];
+  let d=new Date(ini+"T12:00:00");for(let k=0;k<60;k++){const iso=d.toISOString().slice(0,10);out.push(iso);if(iso>=f)break;d.setDate(d.getDate()+1)}return out}
+const fmtDia=iso=>new Date(iso+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"short",day:"numeric",month:"short"}).replace(/\./g,"");
+/* ordem do dia: do hotel para o mais perto, depois o mais perto desse, e assim por diante */
+function ordenaDia(m){const pend=m.filter(p=>!p.visitado&&geo(p)),out=[];let at=ORIG;
+  while(pend.length){let i=0;pend.forEach((p,j)=>{if(kmEntre(at,geo(p))<kmEntre(at,geo(pend[i])))i=j});at=geo(pend[i]);out.push(pend.splice(i,1)[0])}
+  return[...out,...m.filter(p=>!p.visitado&&!geo(p)),...m.filter(p=>p.visitado)]}
+function htmlDias(v){
+  const dias=vgDias(),{ini,fim}=vgLer(),tem=new Set(dias);
+  const datas=`<section class="vgdatas"><h2>Datas da viagem</h2><p class="rotdica">Escolha a ida e a volta. Depois coloque cada roteiro ou lugar num dia.</p>
+    <div class="vgcampos"><label>Primeiro dia<input type="date" id="vgIni" value="${esc(ini)}"></label><label>Último dia<input type="date" id="vgFim" value="${esc(fim)}" min="${esc(ini)}"></label></div></section>`;
+  if(!dias.length)return datas;
+  const{gs}=agrupar(places,true),rotDeP=new Map();gs.forEach(G=>G.m.forEach(p=>rotDeP.set(p.id,G)));
+  const ids=new Set(v.map(p=>p.id));
+  const opts=(atual,vazio)=>`<option value="">${vazio}</option>`+dias.map((d,i)=>`<option value="${d}"${d===atual?" selected":""}>Dia ${i+1} · ${d.slice(8)}/${d.slice(5,7)}</option>`).join("");
+  const linha=(p,n)=>{const G=rotDeP.get(p.id);return `<li class="${p.visitado?"feito":""}">${n?`<span class="dord">${n}</span>`:""}<i class="rdot" style="--c:${corDe(p)}"></i>
+    <button type="button" class="dn" data-a="abre" data-id="${esc(p.id)}"><b>${esc(p.nome)}${p.visitado?" ✓":""}</b><small>${esc([G?.nome,addr(p)].filter(Boolean).join(" · "))}</small></button>
+    ${canWrite?`<select class="dsel" data-dia="${esc(p.id)}" aria-label="Dia de ${esc(p.nome)}">${opts(tem.has(p.dia)?p.dia:"",tem.has(p.dia)?"Tirar do dia":"Escolher dia")}</select>`:""}</li>`};
+  const corpo=dias.map((d,i)=>{const m=ordenaDia(places.filter(p=>p.dia===d&&ids.has(p.id))),u=rotaGrupo(m),n=m.filter(p=>!p.visitado).length;
+    const rots=[...new Set(m.map(p=>rotDeP.get(p.id)?.nome).filter(Boolean))];
+    const livres=gs.filter(G=>G.m.some(p=>p.dia!==d));
+    return `<section class="grp"><div class="ghead"><div><h2>Dia ${i+1} · ${esc(fmtDia(d))}</h2><p>${m.length?`${m.length} ${m.length===1?"lugar":"lugares"}${rots.length?" · "+esc(rots.join(", ")):""}`:"Nada planejado ainda"}</p></div>
+      ${u?`<a href="${u}" target="_blank" rel="noopener">${n>1?`Rota com os ${Math.min(n,10)}`:"Rota"}</a>`:""}</div>
+      ${m.length?`<ol class="dlist">${m.map((p,k)=>linha(p,p.visitado?0:k+1)).join("")}</ol>`:""}
+      ${canWrite&&livres.length?`<div class="dadd"><select class="dsel" data-diarot="${d}" aria-label="Pôr um roteiro no dia ${i+1}"><option value="">+ Pôr um roteiro neste dia</option>${livres.map(G=>`<option value="${esc(G.chave)}">${esc(G.nome)} (${G.m.length})</option>`).join("")}</select></div>`:""}</section>`}).join("");
+  const sem=places.filter(p=>!tem.has(p.dia)&&ids.has(p.id)),porRot=new Map();
+  for(const p of sem){const G=rotDeP.get(p.id),k=G?G.chave:"";if(!porRot.has(k))porRot.set(k,{G,m:[]});porRot.get(k).m.push(p)}
+  const semHtml=sem.length?`<section class="grp"><div class="ghead"><div><h2>Ainda sem dia</h2><p>${sem.length} ${sem.length===1?"lugar":"lugares"} · escolha o dia de um roteiro inteiro ou de cada lugar</p></div></div>
+    ${[...porRot.values()].map(({G,m})=>`<div class="dsub"><i class="rdot" style="--c:${G?.cor||"var(--mut)"}"></i>${esc(G?G.nome:"Sem localização")}${canWrite&&G?`<select class="dsel" data-diarotsem="${esc(G.chave)}" aria-label="Dia do roteiro ${esc(G.nome)}">${opts("","Pôr o roteiro no dia…")}</select>`:""}</div>
+      <ul class="dlist">${m.map(p=>linha(p,0)).join("")}</ul>`).join("")}</section>`:"";
+  return datas+corpo+semHtml}
+async function porNoDia(lista,dia){try{for(const p of lista){if((p.dia||"")===dia)continue;if(dia)await store.put({...p,dia});else{const{dia:_,...q}=p;await store.put(q)}}}
+  catch(e){$("modo").textContent="A alteração não foi salva. Tente de novo."}render()}
+$("list").addEventListener("change",e=>{const t=e.target;
+  if(t.id==="vgIni"||t.id==="vgFim"){const v=vgLer();v[t.id==="vgIni"?"ini":"fim"]=t.value;if(v.fim&&v.ini&&v.fim<v.ini)v.fim=v.ini;
+    try{localStorage.setItem(VIAGEM,JSON.stringify(v))}catch(er){}render();return}
+  if(t.dataset.dia!==undefined){const p=places.find(x=>x.id===t.dataset.dia);if(!p)return;
+    porNoDia([p,...places.filter(q=>q.junto===p.id&&(q.dia||"")===(p.dia||""))],t.value);return}
+  const k=t.dataset.diarot||t.dataset.diarotsem;if(k===undefined)return;
+  const dia=t.dataset.diarot||t.value,chave=t.dataset.diarot?t.value:k;if(!dia||!chave)return;
+  const G=agrupar(places,true).gs.find(G=>G.chave===chave);if(G)porNoDia(G.m,dia)});
 /* texto para WhatsApp: lugares e endereços separados por roteiro (*negrito* e _itálico_ do WhatsApp) */
-const zapOp={links:true,vis:false};
+const zapOp={links:true,vis:false,dia:true};
 function textoZap(){
   const linha=(p,i)=>{const end=addr(p),g=geo(p),c=catOf(p);
     return [`${i}. *${p.nome}*${c&&c!=="Outro"?` _(${c})_`:""}${p.visitado?" ✅":""}`,end?`   ${end}`:"",
       zapOp.links&&(end||g)?`   https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(end?p.nome+", "+end:g.lat+","+g.lon)}`:""].filter(Boolean).join("\n")};
-  const lista=places.filter(p=>zapOp.vis||!p.visitado),{gs,sem}=agrupar(lista,true);
+  const lista=places.filter(p=>zapOp.vis||!p.visitado),dias=vgDias();
+  if(zapOp.dia&&dias.length&&lista.some(p=>dias.includes(p.dia))){
+    const blocos=[];dias.forEach((d,i)=>{const m=ordenaDia(lista.filter(p=>p.dia===d));if(m.length)blocos.push(`*📅 Dia ${i+1} · ${fmtDia(d)}*\n`+m.map((p,k)=>linha(p,k+1)).join("\n"))});
+    const fora=lista.filter(p=>!dias.includes(p.dia));if(fora.length)blocos.push("*📍 Ainda sem dia*\n"+fora.map((p,k)=>linha(p,k+1)).join("\n"));
+    const nd=dias.filter(d=>lista.some(p=>p.dia===d)).length;
+    return `*Roteiro da viagem* 🌴\n_${lista.length} ${lista.length===1?"lugar":"lugares"} em ${nd} ${nd===1?"dia":"dias"}_\n\n`+blocos.join("\n\n")}
+  const{gs,sem}=agrupar(lista,true);
   const blocos=gs.map(G=>`*📍 ${G.nome}*\n`+G.m.map((p,i)=>linha(p,i+1)).join("\n"));
   if(sem.length)blocos.push("*📍 Sem roteiro*\n"+sem.map((p,i)=>linha(p,i+1)).join("\n"));
   const n=gs.reduce((a,G)=>a+G.m.length,0)+sem.length;
   return `*Lugares para visitar* 🌴\n_${n} ${n===1?"lugar":"lugares"} em ${gs.length} ${gs.length===1?"roteiro":"roteiros"}_\n\n`+blocos.join("\n\n")}
 function abrirZap(){const el=$("zap"),t=textoZap();
   el.hidden=false;el.innerHTML=`<div class="panel zapp" role="dialog" aria-modal="true" aria-labelledby="zapT"><div class="dhead"><button type="button" class="close" data-z="fecha" aria-label="Fechar">✕</button></div>
-    <h2 id="zapT">Texto para WhatsApp</h2><p class="rotdica">Lugares e endereços separados por roteiro. Você pode editar o texto antes de enviar.</p>
-    <div class="zapops"><button type="button" class="pill" data-z="links" aria-pressed="${zapOp.links}">Link do mapa</button><button type="button" class="pill" data-z="vis" aria-pressed="${zapOp.vis}">Incluir visitados</button></div>
+    <h2 id="zapT">Texto para WhatsApp</h2><p class="rotdica">Lugares e endereços separados por ${zapOp.dia&&places.some(p=>vgDias().includes(p.dia))?"dia":"roteiro"}. Você pode editar o texto antes de enviar.</p>
+    <div class="zapops"><button type="button" class="pill" data-z="links" aria-pressed="${zapOp.links}">Link do mapa</button><button type="button" class="pill" data-z="vis" aria-pressed="${zapOp.vis}">Incluir visitados</button>${vgDias().length&&places.some(p=>vgDias().includes(p.dia))?`<button type="button" class="pill" data-z="dia" aria-pressed="${zapOp.dia}">Separar por dia</button>`:""}</div>
     <textarea class="zaptxt" id="zapTxt" aria-label="Texto para WhatsApp">${esc(t)}</textarea>
     <div class="zapacts"><a class="gadd" id="zapAbrir" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Abrir no WhatsApp</a><button type="button" class="pill" data-z="copia">Copiar texto</button><span class="rotdica" id="zapMsg" role="status"></span></div></div>`;
   setTimeout(()=>el.querySelector(".close")?.focus(),30)}
@@ -1586,7 +1656,7 @@ $("zapBtn").addEventListener("click",abrirZap);
 $("zap").addEventListener("input",e=>{if(e.target.id==="zapTxt")$("zapAbrir").href="https://wa.me/?text="+encodeURIComponent(e.target.value)});
 $("zap").addEventListener("click",async e=>{if(e.target.id==="zap"){fecharZap();return}const b=e.target.closest("[data-z]");if(!b)return;const z=b.dataset.z;
   if(z==="fecha"){fecharZap();return}
-  if(z==="links"||z==="vis"){zapOp[z]=!zapOp[z];abrirZap();return}
+  if(z==="links"||z==="vis"||z==="dia"){zapOp[z]=!zapOp[z];abrirZap();return}
   if(z==="copia"){const t=$("zapTxt").value;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(er){try{$("zapTxt").select();ok=document.execCommand("copy")}catch(e2){}}
     $("zapMsg").textContent=ok?"Copiado! Cole no WhatsApp.":"Não deu para copiar. Selecione o texto e copie."}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("zap").hidden)fecharZap()});
@@ -1621,7 +1691,7 @@ $("importar").addEventListener("change",async e=>{
     const id=typeof x.id==="string"&&/^[A-Za-z0-9_-]{1,60}$/.test(x.id)?x.id:"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     const p={id,nome,endereco,numero:str(x.numero,20),zip:str(x.zip,10),cidade:str(x.cidade,80),categoria:catOf({categoria:str(x.categoria,60)}),
       prioridade:[0,1,2].includes(x.prioridade)?x.prioridade:1,notas:str(x.notas,1000),visitado:x.visitado===true,criado:Number.isFinite(x.criado)?x.criado:Date.now()};
-    {const r=str(x.roteiro,40);if(r)p.roteiro=r;const j=str(x.junto,60);if(/^[A-Za-z0-9_-]+$/.test(j))p.junto=j}
+    {const r=str(x.roteiro,40);if(r)p.roteiro=r;const j=str(x.junto,60);if(/^[A-Za-z0-9_-]+$/.test(j))p.junto=j;if(/^\d{4}-\d{2}-\d{2}$/.test(x.dia||""))p.dia=x.dia}
     if(Array.isArray(x.tipos)){const t=TIPOS_COMPRA.filter(y=>x.tipos.includes(y));if(t.length)p.tipos=t}
     if(Array.isArray(x.lojas))p.lojas=x.lojas.slice(0,100).map(l=>({n:str(l?.n,80),t:str(l?.t,40),v:l?.v===true})).filter(l=>l.n);
     if(Number.isFinite(x.lat)&&Number.isFinite(x.lon)&&Math.abs(x.lat)<=90&&Math.abs(x.lon)<=180){p.lat=x.lat;p.lon=x.lon}
