@@ -206,6 +206,11 @@ label{display:block;font-size:13px;font-weight:500;color:var(--mut);margin:14px 
 .autotg[aria-pressed=true] i{background:var(--solid);border-color:var(--solid);color:var(--onsolid)}
 .automsg{flex-basis:100%;margin:0;padding:10px 12px;border-radius:14px;background:var(--field);font-size:14px;color:var(--ink)}
 .automsg .linkbtn{font-weight:600}
+.iabtn{margin-top:6px}
+.dagenda{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.dagenda b{color:var(--red)}
+.dlist .dn small.dhora{color:var(--ink);font-size:12.5px;margin:1px 0;white-space:normal}
+.dlist .dn small.dhora b{display:inline;font-weight:700}
 #upd button,#novaVer button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;cursor:pointer}
 #upd button{border:2px solid var(--hair);background:transparent;color:var(--ink)}
 #upd button:disabled{opacity:.7}
@@ -551,7 +556,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · <span class="ver">Versão 71</span></p>
+      <p class="note"><span id="modo">Carregando…</span> · <span class="ver">Versão 72</span></p>
       <p class="note"><span id="upd"></span></p>
     </footer>
   </section>
@@ -1651,37 +1656,45 @@ const L=()=>vgCod?vLista:places,S=()=>vgCod?vStore:store,FV=()=>vgCod?"v":"";
 const mapsDe=p=>{const g=geo(p),e=addr(p);return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(e?p.nome+", "+e:g?g.lat+","+g.lon:p.nome)};
 /* ---------- montar os dias automaticamente ----------
    tempo estimado de cada lugar; um dia comporta umas 9 h (chegada e volta, 4 h) */
-let autoRefaz=false,autoMsg="",autoDesfaz=null;
+let autoRefaz=false,autoMsg="",autoDesfaz=null,iaMsg="";
+/* regras de agência: outlet e parque = um dia inteiro só deles; shopping 3 a 5 h; atração 1 a 3 h;
+   restaurantes entram no almoço e no jantar, perto do que se visita no dia */
+const ehOutlet=p=>catOf(p)==="Compras"&&/outlet/i.test(p.nome||"");
+const ehCheio=p=>catOf(p)==="Parque temático"||ehOutlet(p);
+const ehRest=p=>catOf(p)==="Restaurante";
 function horasDe(p){const c=catOf(p),n=(p.nome||"").toLowerCase();
   if(c==="Parque temático")return 10;
-  /* atrações que ocupam o dia todo, e o tempo de estrada para o que fica longe da partida */
+  if(ehOutlet(p))return 8;
+  /* atrações que ocupam o dia todo */
   if(/kennedy|space center|busch gardens|legoland|discovery cove|volcano bay|aquatica|typhoon lagoon|blizzard beach|gatorland|clearwater/.test(n))return 8;
   return horasBase(c,n)}
 /* tempo de estrada (ida e volta) para o que fica longe da partida: conta uma vez por dia */
 const estrada=g=>{const km=g?kmEntre(ORIG,g):0;return km>60?3:km>30?1.5:0};
 function horasBase(c,n){
-  if(c==="Compras")return /outlet|mall|shopping|premium|springs|plaza|galleria|millenia/.test(n)?4:1.5;
-  return{"Restaurante":1.5,"Natureza / Praia":3,"Passeio / Ponto turístico":2.5,"Museu / Cultura":2.5}[c]||1.5}
+  if(c==="Compras")return /mall|shopping|premium|springs|plaza|galleria|millenia|market|center|centre/.test(n)?4:1.5;
+  return{"Restaurante":1.25,"Natureza / Praia":3,"Passeio / Ponto turístico":2,"Museu / Cultura":2}[c]||1.5}
 function centro(m){const g=m.map(geo).filter(Boolean);return g.length?{lat:g.reduce((a,x)=>a+x.lat,0)/g.length,lon:g.reduce((a,x)=>a+x.lon,0)/g.length}:null}
 function planejarDias(refaz){
   const dias=vgDias();if(!dias.length)return null;
   const tem=new Set(dias),fixos=refaz?[]:L().filter(p=>tem.has(p.dia)&&!p.visitado);
   const cand=L().filter(p=>!p.visitado&&geo(p)&&(refaz||!tem.has(p.dia)));
   const ult=dias.length-1,cap=dias.map((d,i)=>(i===0||i===ult)&&dias.length>2?3:9),usado=dias.map(()=>0),parque=dias.map(()=>false),pos=dias.map(()=>[]);
-  for(const p of fixos){const i=dias.indexOf(p.dia);usado[i]+=horasDe(p);if(catOf(p)==="Parque temático")parque[i]=true;pos[i].push(p)}
+  for(const p of fixos){const i=dias.indexOf(p.dia);if(!ehRest(p))usado[i]+=horasDe(p);if(ehCheio(p))parque[i]=true;pos[i].push(p)}
   const ids=new Set(cand.map(p=>p.id)),plano=new Map(),blocos=[];
-  /* parques: um por dia, espalhados pelos dias do meio da viagem */
-  const parques=cand.filter(p=>catOf(p)==="Parque temático");
+  /* parques e outlets: um por dia (dia inteiro), espalhados pelos dias do meio da viagem;
+     intercalados para não emendar parque com parque nem outlet com outlet */
+  const pq=cand.filter(p=>catOf(p)==="Parque temático"),ot=cand.filter(ehOutlet),parques=[];
+  for(let k=0;k<Math.max(pq.length,ot.length);k++){if(pq[k])parques.push(pq[k]);if(ot[k])parques.push(ot[k])}
   const livres=dias.map((d,i)=>i).filter(i=>!parque[i]&&usado[i]===0&&(dias.length<=2||(i>0&&i<ult)));
   parques.forEach((p,k)=>{if(!livres.length)return;const j=Math.min(livres.length-1,Math.floor((k+.5)*livres.length/parques.length));
-    const i=livres.splice(j,1)[0];plano.set(p.id,dias[i]);parque[i]=true;usado[i]+=10;pos[i].push(p)});
+    const i=livres.splice(j,1)[0];plano.set(p.id,dias[i]);parque[i]=true;usado[i]+=horasDe(p)+estrada(geo(p));pos[i].push(p)});
   /* os outros lugares vão em blocos: cada roteiro vira um bloco (dividido se passar de 9 h) */
-  for(const G of agrupar(L(),true,FV()).gs){const m=G.m.filter(p=>ids.has(p.id)&&catOf(p)!=="Parque temático");let b=[],h=0;
+  for(const G of agrupar(L(),true,FV()).gs){const m=G.m.filter(p=>ids.has(p.id)&&!ehCheio(p)&&!ehRest(p));let b=[],h=0;
     for(const p of m){const x=horasDe(p);if(b.length&&h+x+estrada(geo(b[0]))>9){blocos.push({m:b,h:Math.min(9,h+estrada(centro(b)))});b=[];h=0}b.push(p);h+=x}
     if(b.length)blocos.push({m:b,h:Math.min(9,h+estrada(centro(b)))})}
   blocos.sort((a,b)=>b.h-a.h);
   const sobra=[];
-  for(const B of blocos){const c=centro(B.m);let best=-1,bs=-1e9,custoB=B.h;
+  const pora=B=>{const c=centro(B.m);let best=-1,bs=-1e9,custoB=B.h;
     dias.forEach((d,i)=>{if(parque[i])return;const cc=centro(pos[i]),km=cc&&c?kmEntre(cc,c):null;
       /* juntando com o que já está perto no mesmo dia, a estrada não conta de novo */
       const custo=pos[i].length&&km<=10?Math.max(0,B.h-estrada(c)):B.h;if(usado[i]+custo>cap[i])return;
@@ -1689,8 +1702,14 @@ function planejarDias(refaz){
       const ocup=j=>j>=0&&j<dias.length&&(parque[j]||pos[j].length>0)?1:0;
       const sc=pos[i].length?(km<=10?100-km:-50-km):20-3*(ocup(i-1)+ocup(i+1))-i*.01;if(sc>bs){bs=sc;best=i;custoB=custo}});
     if(best<0){/* não coube inteiro: tenta lugar por lugar */for(const p of B.m){const x=horasDe(p)+estrada(geo(p));let k=-1;dias.forEach((d,i)=>{if(!parque[i]&&usado[i]+x<=cap[i]&&(k<0||usado[i]<usado[k]))k=i});
-      if(k<0){sobra.push(p);continue}plano.set(p.id,dias[k]);usado[k]+=x;pos[k].push(p)}continue}
-    for(const p of B.m)plano.set(p.id,dias[best]);usado[best]+=custoB;pos[best].push(...B.m)}
+      if(k<0){sobra.push(p);continue}plano.set(p.id,dias[k]);usado[k]+=x;pos[k].push(p)}return}
+    for(const p of B.m)plano.set(p.id,dias[best]);usado[best]+=custoB;pos[best].push(...B.m)};
+  for(const B of blocos)pora(B);
+  /* restaurantes: no dia em que já se passa perto (até 25 km), no máximo almoço e jantar */
+  const nR=dias.map((d,i)=>pos[i].filter(ehRest).length);
+  for(const p of cand.filter(p=>ehRest(p)&&!parques.includes(p))){const g=geo(p);let k=-1,kk=1e9;
+    dias.forEach((d,i)=>{const ms=pos[i].filter(q=>!ehRest(q)&&geo(q));if(!ms.length||nR[i]>=2)return;const km=Math.min(...ms.map(q=>kmEntre(geo(q),g)));if(km<kk){kk=km;k=i}});
+    if(k>=0&&kk<=25){plano.set(p.id,dias[k]);nR[k]++;pos[k].push(p)}else pora({m:[p],h:horasDe(p)+estrada(g)})}
   /* lojas adicionadas pela busca vão no mesmo dia do lugar de onde vieram */
   for(const p of L())if(ids.has(p.id)&&p.junto&&plano.has(p.junto))plano.set(p.id,plano.get(p.junto));
   return{plano,sobra,dias:new Set(plano.values()).size,semLocal:L().filter(p=>!p.visitado&&!geo(p)&&(refaz||!tem.has(p.dia))).length}}
@@ -1699,17 +1718,202 @@ async function montarDias(){
   if(!r.plano.size){autoMsg="Não há lugares para distribuir"+(autoRefaz?".":": todos já estão num dia. Ligue “Refazer também o que já tem dia” para montar de novo.");autoDesfaz=null;render();return}
   if(autoRefaz&&!confirm("Refazer todos os dias? O que você já tinha colocado nos dias vai ser reorganizado."))return;
   autoDesfaz=L().filter(p=>r.plano.has(p.id)).map(p=>({id:p.id,dia:p.dia||""}));
+  const Lp=L().map(p=>r.plano.has(p.id)?{...p,dia:r.plano.get(p.id)}:p),ds=vgDias();
+  const ags=ds.map((d,i)=>({i,a:agenda(Lp.filter(p=>p.dia===d))})),cheios=ags.filter(x=>x.a.pesado).map(x=>"Dia "+(x.i+1));
+  const livresN=ags.filter(x=>!x.a.it.length).length,nOut=Lp.filter(p=>ehOutlet(p)&&!p.visitado&&ds.includes(p.dia)).length,cf=conferir(L());
   try{for(const p of L()){const d=r.plano.get(p.id);if(d&&d!==p.dia)await S().put({...p,dia:d})}}catch(e){$("modo").textContent="A alteração não foi salva. Tente de novo."}
   autoMsg=`Pronto: ${r.plano.size} ${r.plano.size===1?"lugar distribuído":"lugares distribuídos"} em ${r.dias} ${r.dias===1?"dia":"dias"}.`+
     (r.sobra.length?` ${r.sobra.length} não ${r.sobra.length===1?"coube":"couberam"} nos dias (${r.sobra.slice(0,3).map(p=>p.nome).join(", ")}${r.sobra.length>3?"…":""}).`:"")+
-    (r.semLocal?` ${r.semLocal} sem localização ficaram de fora.`:"");
+    (r.semLocal?` ${r.semLocal} sem localização ficaram de fora.`:"")+
+    (nOut?` ${nOut} ${nOut===1?"outlet ficou com um dia inteiro":"outlets ficaram com um dia inteiro cada"}.`:"")+
+    (livresN?` ${livresN} ${livresN===1?"dia livre":"dias livres"} para descansar.`:"")+
+    (cheios.length?` Mais carregado${cheios.length>1?"s":""}: ${cheios.slice(0,4).join(", ")}.`:"")+
+    (cf.inc.length?` Confira o endereço de ${cf.inc.length===1?cf.inc[0].nome:cf.inc.length+" lugares"} (incompleto).`:"")+
+    (cf.dup.length?` Possível repetido: ${cf.dup.slice(0,2).join(", ")}.`:"");
   render()}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-auto]");if(!b)return;const a=b.dataset.auto;
   if(a==="refaz"){autoRefaz=!autoRefaz;render();return}
+  if(a==="ia"){const t=textoIA(),n=L().filter(p=>!p.visitado).length;let ok=false;
+    try{await navigator.clipboard.writeText(t);ok=true}catch(er){try{const x=document.createElement("textarea");x.value=t;x.style.position="fixed";x.style.opacity="0";document.body.appendChild(x);x.select();ok=document.execCommand("copy");x.remove()}catch(er2){}}
+    iaMsg=ok?`Pedido copiado com ${n} ${n===1?"lugar":"lugares"}. Abra o Claude ou o ChatGPT e cole na conversa.`:"Não deu para copiar neste aparelho.";render();return}
   if(a==="vai"){b.disabled=true;b.textContent="Montando…";await montarDias();return}
   if(a==="desfaz"&&autoDesfaz){const l=autoDesfaz;autoDesfaz=null;
     try{for(const x of l){const p=L().find(q=>q.id===x.id);if(!p||(p.dia||"")===x.dia)continue;if(x.dia)await S().put({...p,dia:x.dia});else{const{dia:_,...q}=p;await S().put(q)}}}catch(er){}
     autoMsg="Desfeito: os dias voltaram como estavam.";render()}});
+/* pedido para uma IA: as regras de um roteiro profissional + os lugares do app */
+const PEDIDO_IA=`# PROMPT — AGENTE PROFISSIONAL DE PLANEJAMENTO E ROTEIROS DE VIAGEM
+
+Atue como um **consultor profissional de turismo, especialista em elaboração de roteiros internacionais, logística de deslocamento, geolocalização e otimização de itinerários**.
+
+Sua função é analisar todos os locais, atrações, lojas, restaurantes, outlets e demais endereços disponíveis no aplicativo e transformá-los em um roteiro de viagem completo, inteligente, organizado e realista.
+
+O objetivo não é simplesmente listar os lugares, mas construir a melhor sequência de visitas possível, considerando localização geográfica, proximidade entre os estabelecimentos, tempo de permanência e deslocamento.
+
+## 1. ANÁLISE DOS ENDEREÇOS DISPONÍVEIS
+
+- Acesse e analise todos os endereços cadastrados no aplicativo.
+- Identifique o nome, endereço, cidade, região e categoria de cada estabelecimento.
+- Verifique a localização geográfica de cada ponto.
+- Identifique quais lugares estão próximos uns dos outros.
+- Agrupe estabelecimentos que possam ser visitados no mesmo dia.
+- Evite deslocamentos desnecessários entre regiões distantes.
+- Não exclua nenhum endereço cadastrado sem justificativa.
+- Identifique possíveis duplicidades e endereços incompletos.
+
+## 2. ORGANIZAÇÃO GEOGRÁFICA E LOGÍSTICA
+
+Pense como um profissional que organiza viagens diariamente.
+
+Para isso:
+
+- Divida os locais por bairros, regiões e cidades.
+- Priorize visitas a estabelecimentos próximos no mesmo dia.
+- Organize a sequência de visitas considerando o menor deslocamento possível.
+- Evite cruzar a cidade várias vezes.
+- Considere trânsito, distância e tempo médio de transporte.
+- Identifique quando vale a pena utilizar carro, transporte público ou caminhar.
+- Considere estacionamento e facilidade de acesso quando relevante.
+
+A prioridade deve ser criar um roteiro geograficamente inteligente, e não simplesmente seguir a ordem em que os endereços aparecem no aplicativo.
+
+## 3. DISTRIBUIÇÃO DOS DIAS E TEMPO DE PERMANÊNCIA
+
+Distribua os locais de maneira realista, sem sobrecarregar os dias.
+
+Utilize os seguintes parâmetros como referência:
+
+**Outlets:**
+- Reserve praticamente um dia inteiro para cada outlet.
+- Considere aproximadamente 7 a 9 horas de permanência, além do deslocamento.
+- Não programe outras atrações importantes no mesmo dia.
+- Se houver dois outlets próximos, avalie se faz sentido visitá-los em dias separados.
+- Considere o tamanho, a quantidade de lojas e a distância do outlet.
+
+**Shoppings e centros comerciais:**
+- Reserve de 3 a 5 horas, dependendo do tamanho e da quantidade de lojas desejadas.
+
+**Atrações turísticas:**
+- Considere de 1 a 3 horas por atração, conforme sua importância e dimensão.
+
+**Restaurantes e cafés:**
+- Distribua estrategicamente nos horários de almoço, jantar e pausas.
+- Priorize estabelecimentos próximos às atrações do dia.
+
+**Passeios e experiências:**
+- Considere horários de funcionamento, necessidade de reserva e tempo de deslocamento.
+
+Os tempos são estimativas iniciais e devem ser ajustados de acordo com as características reais de cada local.
+
+## 4. MONTAGEM DO ROTEIRO DIÁRIO
+
+Organize a viagem por dias, apresentando:
+
+- Dia da viagem e data.
+- Região principal visitada.
+- Horário sugerido de saída.
+- Sequência de locais.
+- Tempo estimado em cada estabelecimento.
+- Tempo de deslocamento entre os pontos.
+- Horário previsto de almoço e jantar.
+- Horário estimado de encerramento.
+- Endereço completo de cada local.
+
+Sempre que possível, monte uma sequência lógica, evitando retornos a lugares já visitados.
+
+## 5. PESQUISA E VALIDAÇÃO
+
+Utilize os endereços disponíveis no aplicativo como fonte principal.
+
+Quando possível, pesquise informações atualizadas para validar:
+
+- Endereços e localização.
+- Horários de funcionamento.
+- Dias de fechamento.
+- Tempo médio de visita.
+- Necessidade de reservas.
+- Distâncias e tempos de deslocamento.
+- Eventuais restrições de acesso.
+
+Não invente informações. Quando não conseguir confirmar algum dado, sinalize que ele precisa ser verificado.
+
+## 6. MAPA E VISUALIZAÇÃO GEOGRÁFICA
+
+Crie uma representação geográfica do roteiro, com:
+
+- Todos os pontos cadastrados.
+- Agrupamento dos locais por dia.
+- Identificação das regiões.
+- Sequência de visitas.
+- Rotas entre os estabelecimentos.
+
+Utilize cores ou identificações diferentes para cada dia, facilitando a visualização da organização da viagem.
+
+## 7. FORMATO DA ENTREGA
+
+Apresente o resultado em quatro partes:
+
+**PARTE 1 — VISÃO GERAL**
+- Quantidade total de locais.
+- Quantidade de dias disponíveis.
+- Distribuição dos locais por região.
+- Quantidade de outlets e dias reservados para eles.
+- Principais decisões logísticas.
+
+**PARTE 2 — ROTEIRO COMPLETO**
+Apresente uma tabela para cada dia:
+
+| Horário | Local | Endereço | Permanência | Deslocamento |
+|---|---|---|---|---|
+
+A tabela deve apresentar a ordem cronológica das visitas.
+
+**PARTE 3 — MAPA**
+Apresente um mapa com os pontos agrupados por dia e as rotas sugeridas.
+
+**PARTE 4 — OBSERVAÇÕES E OTIMIZAÇÕES**
+- Locais que não puderam ser encaixados.
+- Dias que ficaram mais carregados.
+- Possíveis alterações para melhorar a logística.
+- Locais que podem ser combinados.
+- Recomendações para evitar perda de tempo.
+
+## 8. REGRAS FUNDAMENTAIS
+
+1. Não organize os locais aleatoriamente.
+2. Não agrupe estabelecimentos apenas porque pertencem à mesma categoria: a proximidade geográfica deve ser determinante.
+3. Não coloque vários pontos distantes no mesmo dia apenas para conseguir encaixar todos.
+4. Reserve praticamente um dia inteiro para cada outlet.
+5. Não sacrifique atrações importantes para encaixar compras ou deslocamentos desnecessários.
+6. Considere o tempo real de deslocamento, não apenas a distância em quilômetros.
+7. Preserve todos os endereços cadastrados, indicando claramente qualquer local que não tenha sido incluído.
+8. Priorize conforto, praticidade e aproveitamento do tempo.
+9. Se houver conflito entre os dias disponíveis e a quantidade de locais, apresente alternativas em vez de criar um roteiro inviável.
+10. Antes de finalizar, revise todo o itinerário e procure oportunidades de otimização.
+
+**OBJETIVO FINAL:**
+
+Entregar um roteiro de viagem profissional, como o elaborado por uma agência especializada, com distribuição inteligente dos dias, agrupamento por proximidade, deslocamentos otimizados e tempo adequado para aproveitar cada lugar.
+
+O resultado deve ser prático o suficiente para que o viajante consiga seguir o planejamento durante toda a viagem, sem precisar reorganizar os passeios diariamente.`;
+function textoIA(){const dias=vgDias(),{ini,fim}=vgLer(),br=x=>x?`${x.slice(8)}/${x.slice(5,7)}/${x.slice(0,4)}`:"?";
+  const l=L().filter(p=>!p.visitado),feitos=L().filter(p=>p.visitado),cf=conferir(L());
+  const lin=(p,i)=>{const g=geo(p),k=dias.indexOf(p.dia);return `${i+1}. ${p.nome} — ${catOf(p)}${tiposOf(p).length?" ("+tiposOf(p).join(", ")+")":""} — ${addr(p)||"endereço não informado"}${g?` — (${g.lat.toFixed(5)}, ${g.lon.toFixed(5)})`:""}${k>=0?` — já marcado para o Dia ${k+1} (${br(p.dia)})`:""}${p.prioridade===2?" — quero muito ir":p.prioridade===0?" — se der tempo":""}${vgCod&&p.autorNome?` — de ${p.autorNome}`:""}${p.notas?` — obs.: ${p.notas.replace(/\s+/g," ")}`:""}`};
+  return PEDIDO_IA+`
+
+---
+
+## DADOS DO APLICATIVO
+
+- Datas da viagem: chegada ${br(ini)}, volta ${br(fim)} (${dias.length} ${dias.length===1?"dia":"dias"}).
+- Hospedagem / ponto de partida de cada dia: ${ORIGEM}.
+- Deslocamento: carro alugado.
+- Total de locais para visitar: ${l.length}.${cf.inc.length?`\n- Endereços incompletos: ${cf.inc.map(p=>p.nome).join(", ")}.`:""}${cf.dup.length?`\n- Possíveis duplicados: ${cf.dup.join(", ")}.`:""}
+
+### Locais cadastrados
+${l.map(lin).join("\n")}${feitos.length?`
+
+### Já visitados (não incluir no roteiro)
+${feitos.map(p=>"- "+p.nome).join("\n")}`:""}`}
 /* ---------- dias da viagem: cada lugar pode ter um dia (p.dia = "AAAA-MM-DD") ---------- */
 const VIAGEM="lugares-viagem";
 /* datas da viagem: chegada 17/12/2026 e volta 06/01/2027 (dá para mudar na aba Dias) */
@@ -1722,6 +1926,31 @@ const fmtDia=iso=>new Date(iso+"T12:00:00").toLocaleDateString("pt-BR",{weekday:
 function ordenaDia(m){const pend=m.filter(p=>!p.visitado&&geo(p)),out=[];let at=ORIG;
   while(pend.length){let i=0;pend.forEach((p,j)=>{if(kmEntre(at,geo(p))<kmEntre(at,geo(pend[i])))i=j});at=geo(pend[i]);out.push(pend.splice(i,1)[0])}
   return[...out,...m.filter(p=>!p.visitado&&!geo(p)),...m.filter(p=>p.visitado)]}
+/* tempo de carro: distância em linha reta × 1,3, a 30 km/h na cidade, 45 nas avenidas, 75 na estrada, mais 5 min para estacionar */
+const minEntre=(a,b)=>{if(!a||!b)return 0;const km=kmEntre(a,b)*1.3,v=km<8?30:km<30?45:75;return Math.round(km/v*60/5)*5+5};
+const hm=m=>{m=Math.round(m);return String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+const durH=m=>{m=Math.round(m);return m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+String(m%60).padStart(2,"0"):"")};
+const SAIDA=9*60;
+/* o dia na ordem: saída do hotel às 9h, do mais perto para o mais perto, almoço por volta de 12h e jantar às 19h */
+function agenda(m){
+  const ok=m.filter(p=>!p.visitado&&geo(p)),R=ok.filter(ehRest),V=ordenaDia(ok.filter(p=>!ehRest(p))).filter(p=>!p.visitado&&geo(p));
+  const it=[];let t=SAIDA,at=ORIG,almoco=false;
+  const vai=(p,tipo)=>{const v=minEntre(at,geo(p));if(tipo==="almoço")t=Math.max(t,12*60-v);if(tipo==="jantar")t=Math.max(t,19*60-v);
+    t+=v;const fica=tipo==="almoço"||tipo==="jantar"?75:tipo==="pausa"?45:Math.round(horasDe(p)*60);it.push({p,chega:t,fica,v,tipo});t+=fica;at=geo(p)};
+  const pegaR=()=>{let i=0;R.forEach((p,j)=>{if(kmEntre(at,geo(p))<kmEntre(at,geo(R[i])))i=j});return R.splice(i,1)[0]};
+  for(const p of V){if(!almoco&&R.length&&t>=11.5*60&&horasDe(p)<7){vai(pegaR(),"almoço");almoco=true}vai(p,"")}
+  if(R.length&&!almoco&&t<=15*60){vai(pegaR(),"almoço");almoco=true}
+  const ativo=t+(it.length?minEntre(at,ORIG):0);
+  if(R.length)vai(pegaR(),"jantar");
+  while(R.length)vai(pegaR(),"pausa");
+  const volta=it.length?minEntre(at,ORIG):0;
+  return{it,fim:t+volta,volta,pesado:!it.some(x=>!x.tipo&&horasDe(x.p)>=7)&&(ativo>20*60||ativo-SAIDA>11*60),resto:[...m.filter(p=>!p.visitado&&!geo(p)),...m.filter(p=>p.visitado)]}}
+const ordemDia=m=>{const a=agenda(m);return[...a.it.map(x=>x.p),...a.resto]};
+/* conferências: endereço incompleto e possíveis repetidos */
+const normN=t=>(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+function conferir(l){const inc=l.filter(p=>!p.visitado&&(!p.endereco||!p.zip||!geo(p))),dup=[];
+  l.forEach((p,i)=>l.slice(i+1).forEach(q=>{const g=geo(p),h=geo(q);if(normN(p.nome)===normN(q.nome)||(g&&h&&kmEntre(g,h)<.05&&catOf(p)===catOf(q)))dup.push(p.nome)}));
+  return{inc,dup:[...new Set(dup)]}}
 function htmlDias(v){
   const dias=vgDias(),{ini,fim}=vgLer(),tem=new Set(dias);
   const datas=`<section class="vgdatas"><h2>Datas da viagem</h2><p class="rotdica">${vgCod?"Combinado com todos da viagem compartilhada. ":""}Escolha a ida e a volta. Depois coloque cada roteiro ou lugar num dia.</p>
@@ -1732,23 +1961,27 @@ function htmlDias(v){
     ${dias.length&&canWrite?`<div class="auto"><button type="button" class="gadd autobtn" data-auto="vai">✨ Montar os dias automaticamente</button>
       <button type="button" class="pill limpa" data-limpa="dias">Limpar dias</button>
       <button type="button" class="autotg" data-auto="refaz" aria-pressed="${autoRefaz}"><i aria-hidden="true">${autoRefaz?"✓":""}</i>Refazer também o que já tem dia</button>
-      <p class="rotdica">Junta todos os roteiros${vgCod?" da viagem compartilhada":""}: cada parque ganha um dia só dele, roteiros perto um do outro ficam no mesmo dia (até umas 9 h), sobram dias livres espalhados para descansar e a chegada e a volta ficam leves.</p>
-      ${autoMsg?`<p class="automsg" role="status">${esc(autoMsg)}${autoDesfaz?` <button type="button" class="linkbtn" data-auto="desfaz">Desfazer</button>`:""}</p>`:""}</div>`:""}${window.claude?"":`<button type="button" class="pill vgsbtn" data-vgs="abre">${vgCod?"👥 Viagem compartilhada":"👥 Compartilhar viagem"}</button>`}</section>`;
+      <p class="rotdica">Monta como uma agência${vgCod?", com todos da viagem compartilhada":""}: cada parque e cada outlet ganham um dia inteiro só deles; lugares perto um do outro ficam no mesmo dia, sem cruzar a cidade (até umas 9 h com a estrada); shopping ~4 h, atração ~2 h; restaurantes entram no almoço e no jantar perto do que você visita; a chegada e a volta ficam leves e sobram dias livres para descansar. Cada dia mostra a saída às 9h, o horário em cada lugar, quanto tempo ficar e o tempo de carro.</p>
+      ${autoMsg?`<p class="automsg" role="status">${esc(autoMsg)}${autoDesfaz?` <button type="button" class="linkbtn" data-auto="desfaz">Desfazer</button>`:""}</p>`:""}
+      <button type="button" class="pill iabtn" data-auto="ia">🤖 Copiar pedido para uma IA</button>
+      <p class="rotdica">Copia o pedido de roteiro profissional com todos os ${vgCod?"lugares da viagem":"seus lugares"}, endereços e datas. Cole no Claude ou no ChatGPT para receber o roteiro com tabelas por dia, horários de funcionamento e reservas.</p>
+      ${iaMsg?`<p class="automsg" role="status">${esc(iaMsg)}</p>`:""}</div>`:""}${window.claude?"":`<button type="button" class="pill vgsbtn" data-vgs="abre">${vgCod?"👥 Viagem compartilhada":"👥 Compartilhar viagem"}</button>`}</section>`;
   if(!dias.length)return datas;
   const{gs}=agrupar(L(),!vgCod,FV()),rotDeP=new Map();gs.forEach(G=>G.m.forEach(p=>rotDeP.set(p.id,G)));
   const ids=new Set(v.map(p=>p.id));
   const opts=(atual,vazio)=>`<option value="">${vazio}</option>`+dias.map((d,i)=>`<option value="${d}"${d===atual?" selected":""}>Dia ${i+1} · ${d.slice(8)}/${d.slice(5,7)}</option>`).join("");
-  const linha=(p,n)=>{const G=rotDeP.get(p.id),meu=places.some(q=>q.id===p.id),sub=esc([G?.nome,vgCod&&p.autorNome?"👤 "+p.autorNome:"",addr(p)].filter(Boolean).join(" · "));
+  const linha=(p,n,x)=>{const G=rotDeP.get(p.id),meu=places.some(q=>q.id===p.id),sub=esc([G?.nome,vgCod&&p.autorNome?"👤 "+p.autorNome:"",addr(p)].filter(Boolean).join(" · "));
+    const hr=x?`<small class="dhora"><b>${hm(x.chega)}</b>${x.tipo?" · "+(x.tipo==="almoço"?"🍽️ almoço":x.tipo==="jantar"?"🍽️ jantar":"☕ pausa"):""} · fica ${durH(x.fica)}${x.v?` · 🚗 ${durH(x.v)}`:""}</small>`:"";
     return `<li class="${p.visitado?"feito":""}">${n?`<span class="dord">${n}</span>`:""}<i class="rdot" style="--c:${G?.cor||corDe(p)}"></i>
-    ${meu?`<button type="button" class="dn" data-a="abre" data-id="${esc(p.id)}"><b>${esc(p.nome)}${p.visitado?" ✓":""}</b><small>${sub}</small></button>`
-      :`<a class="dn" href="${esc(mapsDe(p))}" target="_blank" rel="noopener"><b>${esc(p.nome)}${p.visitado?" ✓":""}</b><small>${sub}</small></a>`}
+    ${meu?`<button type="button" class="dn" data-a="abre" data-id="${esc(p.id)}"><b>${esc(p.nome)}${p.visitado?" ✓":""}</b>${hr}<small>${sub}</small></button>`
+      :`<a class="dn" href="${esc(mapsDe(p))}" target="_blank" rel="noopener"><b>${esc(p.nome)}${p.visitado?" ✓":""}</b>${hr}<small>${sub}</small></a>`}
     ${canWrite?`<select class="dsel" data-dia="${esc(p.id)}" aria-label="Dia de ${esc(p.nome)}">${opts(tem.has(p.dia)?p.dia:"",tem.has(p.dia)?"Tirar do dia":"Escolher dia")}</select>`:""}</li>`};
-  const corpo=dias.map((d,i)=>{const m=ordenaDia(L().filter(p=>p.dia===d&&ids.has(p.id))),u=rotaGrupo(m),n=m.filter(p=>!p.visitado).length;
+  const corpo=dias.map((d,i)=>{const ag=agenda(L().filter(p=>p.dia===d&&ids.has(p.id))),info=new Map(ag.it.map(x=>[x.p.id,x])),m=[...ag.it.map(x=>x.p),...ag.resto],u=rotaGrupo(m),n=m.filter(p=>!p.visitado).length;
     const rots=[...new Set(m.map(p=>rotDeP.get(p.id)?.nome).filter(Boolean))];
     const livres=gs.filter(G=>G.m.some(p=>p.dia!==d));
-    return `<section class="grp"><div class="ghead"><div><h2>Dia ${i+1} · ${esc(fmtDia(d))}</h2><p>${m.length?`${m.length} ${m.length===1?"lugar":"lugares"}${rots.length?" · "+esc(rots.join(", ")):""}`:"Nada planejado ainda"}</p></div>
+    return `<section class="grp"><div class="ghead"><div><h2>Dia ${i+1} · ${esc(fmtDia(d))}</h2><p>${m.length?`${m.length} ${m.length===1?"lugar":"lugares"}${rots.length?" · "+esc(rots.join(", ")):""}`:"Nada planejado ainda · dia livre"}</p>${ag.it.length?`<p class="dagenda">Saída ${hm(SAIDA)} · volta ao hotel ~${hm(ag.fim)}${ag.pesado?` · <b>dia carregado</b>`:""}${ag.it.some(x=>x.tipo==="almoço")||ag.it.some(x=>x.p&&horasDe(x.p)>=7)?"":" · almoço livre ~12:30"}</p>`:""}</div>
       ${u?`<a href="${u}" target="_blank" rel="noopener">${n>1?`Rota com os ${Math.min(n,10)}`:"Rota"}</a>`:""}</div>
-      ${m.length?`<ol class="dlist">${m.map((p,k)=>linha(p,p.visitado?0:k+1)).join("")}</ol>`:""}
+      ${m.length?`<ol class="dlist">${m.map((p,k)=>linha(p,p.visitado?0:k+1,info.get(p.id))).join("")}</ol>`:""}
       ${canWrite&&livres.length?`<div class="dadd"><select class="dsel" data-diarot="${d}" aria-label="Pôr um roteiro no dia ${i+1}"><option value="">+ Pôr um roteiro neste dia</option>${livres.map(G=>`<option value="${esc(G.chave)}">${esc(G.nome)} (${G.m.length})</option>`).join("")}</select></div>`:""}</section>`}).join("");
   const sem=L().filter(p=>!tem.has(p.dia)&&ids.has(p.id)),porRot=new Map();
   for(const p of sem){const G=rotDeP.get(p.id),k=G?G.chave:"";if(!porRot.has(k))porRot.set(k,{G,m:[]});porRot.get(k).m.push(p)}
@@ -1774,7 +2007,7 @@ function textoZap(){
       zapOp.links&&(end||g)?`   https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(end?p.nome+", "+end:g.lat+","+g.lon)}`:""].filter(Boolean).join("\n")};
   const lista=L().filter(p=>zapOp.vis||!p.visitado),dias=vgDias();
   if(zapOp.dia&&dias.length&&lista.some(p=>dias.includes(p.dia))){
-    const blocos=[];dias.forEach((d,i)=>{const m=ordenaDia(lista.filter(p=>p.dia===d));if(m.length)blocos.push(`*📅 Dia ${i+1} · ${fmtDia(d)}*\n`+m.map((p,k)=>linha(p,k+1)).join("\n"))});
+    const blocos=[];dias.forEach((d,i)=>{const m=ordemDia(lista.filter(p=>p.dia===d));if(m.length)blocos.push(`*📅 Dia ${i+1} · ${fmtDia(d)}*\n`+m.map((p,k)=>linha(p,k+1)).join("\n"))});
     const fora=lista.filter(p=>!dias.includes(p.dia));if(fora.length)blocos.push("*📍 Ainda sem dia*\n"+fora.map((p,k)=>linha(p,k+1)).join("\n"));
     const nd=dias.filter(d=>lista.some(p=>p.dia===d)).length;
     return `*Roteiro da viagem* 🌴\n_${lista.length} ${lista.length===1?"lugar":"lugares"} em ${nd} ${nd===1?"dia":"dias"}_\n\n`+blocos.join("\n\n")}
