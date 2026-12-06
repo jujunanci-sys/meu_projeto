@@ -540,7 +540,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · <span class="ver">Versão 65</span></p>
+      <p class="note"><span id="modo">Carregando…</span> · <span class="ver">Versão 66</span></p>
       <p class="note"><span id="upd"></span></p>
     </footer>
   </section>
@@ -1857,15 +1857,19 @@ function entrarViagem(c,levar,criar){
     if(lista.length){const pk="lugares-viagem-pend-"+c,pp=lsGet(pk,{});for(const p of lista)pp[p.id]={op:"put",p};lsSet(pk,pp)}
     if(criar)localStorage.setItem("lugares-viagem-subir","true")}catch(e){}
   location.replace(location.pathname)}
-function sairViagem(){const n=Object.keys(pend).length;
-  if(!confirm((n?`Ainda há ${n} ${n===1?"alteração":"alterações"} sem enviar. `:"")+"Sair desta viagem? Uma cópia da lista fica neste aparelho, mas ela não vai mais se atualizar com as outras pessoas."))return;
-  try{localStorage.setItem(LS,JSON.stringify(places));localStorage.removeItem(VCOD)}catch(e){}location.replace(location.pathname)}
+/* sair: os lugares da viagem compartilhada são apagados deste aparelho e volta a lista que você tinha antes de entrar */
+function sairViagem(){const n=Object.keys(pend).length,antes=local.load().length;
+  if(!confirm((n?`Ainda há ${n} ${n===1?"alteração":"alterações"} sem enviar, que vão se perder. `:"")+"Sair desta viagem? Os lugares da viagem compartilhada serão apagados deste aparelho"+
+    (antes?` e volta a sua lista de antes (${antes} ${antes===1?"lugar":"lugares"}).`:".")+" Para os outros, a viagem continua igual."))return;
+  try{localStorage.removeItem(CACHE);localStorage.removeItem(PEND);localStorage.removeItem(VCOD)}catch(e){}
+  try{indexedDB.databases?.().then(l=>l.filter(d=>/firestore/i.test(d.name||"")).forEach(d=>indexedDB.deleteDatabase(d.name))).catch(()=>{})}catch(e){}
+  setTimeout(()=>location.replace(location.pathname),300)}
 function abrirVgs(msg){const el=$("vgs");el.hidden=false;
   const corpo=vgCod?`<h2 id="vgsT">Viagem compartilhada</h2>
     <p class="rotdica">${esc($("modo").textContent)}. Todos com o convite veem e editam os mesmos lugares, roteiros, dias e datas.</p>
     <label class="vgl" for="vgsLink">Convite</label><input id="vgsLink" readonly value="${esc(linkViagem(vgCod))}">
     <div class="linha"><a class="gadd" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Entra na nossa viagem no Aí: "+linkViagem(vgCod))}">Convidar pelo WhatsApp</a><button type="button" class="pill" data-vgs="copia">Copiar convite</button></div>
-    <p class="rotdica">Código: <span class="cod">${esc(vgCod)}</span></p><hr><button type="button" class="sair" data-vgs="sair">Sair desta viagem</button>`
+    <p class="rotdica">Código: <span class="cod">${esc(vgCod)}</span></p><hr><button type="button" class="sair" data-vgs="sair">Sair desta viagem</button><p class="rotdica">Ao sair, os lugares da viagem são apagados deste aparelho e volta a lista que você tinha antes.</p>`
    :`<h2 id="vgsT">Viagem compartilhada</h2>
     <p class="rotdica">Junte várias pessoas numa lista só. Lugares, roteiros, dias e datas ficam iguais para todos e se atualizam na hora, até sem internet (sincroniza quando ela volta).</p>
     <div class="linha"><button type="button" class="gadd" data-vgs="cria">Criar viagem compartilhada</button></div>
