@@ -58,7 +58,9 @@ textarea{min-height:80px;resize:vertical}
 .seg button{font:500 14px Inter,sans-serif;border:0;border-radius:999px;padding:8px 16px;min-height:36px;background:transparent;color:var(--mut);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--solid);color:var(--onsolid)}
 /* abas da viagem compartilhada em outra cor */
-.seg button.comp{--vc:light-dark(#0b7a75,#5ed6cf);color:var(--vc);background:color-mix(in srgb,var(--vc) 12%,transparent);margin-left:2px}
+.seg .compbox{--vc:light-dark(#0b7a75,#5ed6cf);display:inline-flex;flex:none;gap:0;margin-left:4px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--vc) 16%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--vc) 45%,transparent)}
+.seg .compbox[hidden]{display:none}
+.seg button.comp{color:var(--vc);min-height:30px}
 .seg button.comp[aria-pressed=true]{background:var(--vc);color:light-dark(#fff,#0b1f1e)}
 .grp{margin-bottom:32px}
 .ghead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px 16px;flex-wrap:wrap;margin:0 4px 12px}
@@ -537,8 +539,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
       <button type="button" data-v="grupos" aria-pressed="true">Lugares</button>
       <button type="button" data-v="mapa" aria-pressed="false">Mapa</button>
       <button type="button" data-v="dias" aria-pressed="false">Roteiro</button>
-      <button type="button" class="comp" data-v="pessoas" aria-pressed="false" hidden>Pessoas</button>
-      <button type="button" class="comp" data-v="juntos" aria-pressed="false" hidden>Juntos</button>
+      <span class="compbox" role="group" aria-label="Viagem compartilhada" hidden><button type="button" class="comp" data-v="pessoas" aria-pressed="false">Pessoas</button><button type="button" class="comp" data-v="juntos" aria-pressed="false">Juntos</button></span>
     </div>
     <div id="list"></div>
     <footer class="rodape">
@@ -550,7 +551,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · <span class="ver">Versão 70</span></p>
+      <p class="note"><span id="modo">Carregando…</span> · <span class="ver">Versão 71</span></p>
       <p class="note"><span id="upd"></span></p>
     </footer>
   </section>
@@ -1329,7 +1330,7 @@ function render(){queueMicrotask(drawDet);
   const total=places.length;
   const v=visible();
   if((view==="pessoas"||view==="juntos")&&!vgCod)view="grupos";
-  document.querySelectorAll('.seg [data-v="pessoas"],.seg [data-v="juntos"]').forEach(b=>b.hidden=!vgCod);
+  document.querySelector('.seg .compbox').hidden=!vgCod;
   if(view==="mapa"&&total&&v.length);else if(lmap){lmap.remove();lmap=null}
   if(vgCod&&view==="dias")$("list").innerHTML=htmlDias(vLista);
   else if(view==="pessoas")$("list").innerHTML=htmlPessoas();
