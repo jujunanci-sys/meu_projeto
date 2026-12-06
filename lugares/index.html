@@ -57,6 +57,9 @@ textarea{min-height:80px;resize:vertical}
 .seg button{white-space:nowrap;flex:none}
 .seg button{font:500 14px Inter,sans-serif;border:0;border-radius:999px;padding:8px 16px;min-height:36px;background:transparent;color:var(--mut);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--solid);color:var(--onsolid)}
+/* abas da viagem compartilhada em outra cor */
+.seg button.comp{--vc:light-dark(#0b7a75,#5ed6cf);color:var(--vc);background:color-mix(in srgb,var(--vc) 12%,transparent);margin-left:2px}
+.seg button.comp[aria-pressed=true]{background:var(--vc);color:light-dark(#fff,#0b1f1e)}
 .grp{margin-bottom:32px}
 .ghead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px 16px;flex-wrap:wrap;margin:0 4px 12px}
 .ghead h2{font:400 clamp(24px,3vw,30px)/1.02 "Newsreader",Georgia,serif;letter-spacing:-.035em;margin:0}
@@ -275,7 +278,7 @@ label{display:block;font-size:13px;font-weight:500;color:var(--mut);margin:14px 
 .cacts a,.cacts .lbtn{padding-inline:12px}
 .cacts{gap:4px}
 .cacts button.ic:hover{background:var(--field);color:var(--ink)}
-.seg button{min-height:40px}
+.seg button{min-height:40px;padding:8px 10px}.seg{gap:0}
 .origin a{display:inline-flex;align-items:center;min-height:40px}
 .rodape{margin-top:40px;padding-top:8px}
 .rodape .note{margin-top:12px}
@@ -532,11 +535,10 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
     </div>
     <div class="seg" role="group" aria-label="Organizar">
       <button type="button" data-v="grupos" aria-pressed="true">Lugares</button>
-      <button type="button" data-v="lista" aria-pressed="false">Lista</button>
       <button type="button" data-v="mapa" aria-pressed="false">Mapa</button>
       <button type="button" data-v="dias" aria-pressed="false">Roteiro</button>
-      <button type="button" data-v="pessoas" aria-pressed="false" hidden>Pessoas</button>
-      <button type="button" data-v="juntos" aria-pressed="false" hidden>Juntos</button>
+      <button type="button" class="comp" data-v="pessoas" aria-pressed="false" hidden>Pessoas</button>
+      <button type="button" class="comp" data-v="juntos" aria-pressed="false" hidden>Juntos</button>
     </div>
     <div id="list"></div>
     <footer class="rodape">
@@ -548,7 +550,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · <span class="ver">Versão 69</span></p>
+      <p class="note"><span id="modo">Carregando…</span> · <span class="ver">Versão 70</span></p>
       <p class="note"><span id="upd"></span></p>
     </footer>
   </section>
@@ -1226,7 +1228,7 @@ function botaoMapa(z,btn){
 }
 const mapRO=new ResizeObserver(()=>{if(lmap)lmap.invalidateSize();else drawMap()});
 function pickPin(id){mapSel=mapSel===id?null:id;if(mapSel)tracarRota(mapSel);else render()}
-let view="grupos";try{{const v=localStorage.getItem("lugares-vista");view=["lista","mapa","dias","pessoas","juntos"].includes(v)?v:"grupos"}}catch(e){}
+let view="grupos";try{{const v=localStorage.getItem("lugares-vista");view=["mapa","dias","pessoas","juntos"].includes(v)?v:"grupos"}}catch(e){}
 
 /* ---------- busca de endereços (como no app de compras): Photon enquanto digita, Nominatim de reserva ---------- */
 const PHOTON="https://photon.komoot.io",NOMI="https://nominatim.openstreetmap.org";
