@@ -176,9 +176,16 @@ label{display:block;font-size:13px;font-weight:500;color:var(--mut);margin:14px 
 .zapbtn{display:inline-flex;align-items:center;gap:6px}
 .vgdatas{background:var(--card);border-radius:24px;padding:16px;margin:0 0 18px}
 .vgdatas h2{margin:0 0 4px}.vgdatas .rotdica{margin:0 0 10px}
-.vgcampos{display:flex;flex-wrap:wrap;gap:10px}
-.vgcampos label{display:flex;flex-direction:column;gap:4px;font-size:13px;flex:1 1 140px}
-.vgcampos input{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border:0;border-radius:14px;background:var(--field);color:var(--ink)}
+.vgcampos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.vgc{display:flex;flex-direction:column;gap:4px;min-width:0}
+.vgl{font-size:13px;color:var(--mut)}
+/* o campo mostra a data curta (17/12/2026); o seletor de data do iPhone fica por cima, invisível, e abre ao tocar */
+.vgbox{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:46px;padding:0 12px;border-radius:14px;background:var(--field);color:var(--ink);overflow:hidden}
+.vgval{font:600 clamp(14px,4.1vw,16px) Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vgbox svg{flex:none;color:var(--mut)}
+.vgbox input{position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0;padding:0;border:0;opacity:0;-webkit-appearance:none;appearance:none;font-size:16px;cursor:pointer}
+.vgbox:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.vgtot{margin:10px 0 0}
 .dlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .dlist li{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border-radius:18px}
 .dlist li.feito{opacity:.55}
@@ -504,7 +511,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · Versão 61</p>
+      <p class="note"><span id="modo">Carregando…</span> · Versão 62</p>
     </footer>
   </section>
 </div></div>
@@ -1598,7 +1605,10 @@ function ordenaDia(m){const pend=m.filter(p=>!p.visitado&&geo(p)),out=[];let at=
 function htmlDias(v){
   const dias=vgDias(),{ini,fim}=vgLer(),tem=new Set(dias);
   const datas=`<section class="vgdatas"><h2>Datas da viagem</h2><p class="rotdica">Escolha a ida e a volta. Depois coloque cada roteiro ou lugar num dia.</p>
-    <div class="vgcampos"><label>Primeiro dia<input type="date" id="vgIni" value="${esc(ini)}"></label><label>Último dia<input type="date" id="vgFim" value="${esc(fim)}" min="${esc(ini)}"></label></div></section>`;
+    <div class="vgcampos">${[["vgIni","Chegada",ini,""],["vgFim","Volta",fim,ini]].map(([id,t,val,min])=>`<label class="vgc" for="${id}"><span class="vgl">${t}</span>
+      <span class="vgbox"><span class="vgval">${val?`${val.slice(8)}/${val.slice(5,7)}/${val.slice(0,4)}`:"Escolher"}</span><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12" rx="2.5"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg>
+      <input type="date" id="${id}" value="${esc(val)}"${min?` min="${esc(min)}"`:""} aria-label="${t}"></span></label>`).join("")}</div>
+    ${dias.length?`<p class="rotdica vgtot">${dias.length} ${dias.length===1?"dia":"dias"} de viagem</p>`:""}</section>`;
   if(!dias.length)return datas;
   const{gs}=agrupar(places,true),rotDeP=new Map();gs.forEach(G=>G.m.forEach(p=>rotDeP.set(p.id,G)));
   const ids=new Set(v.map(p=>p.id));
