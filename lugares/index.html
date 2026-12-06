@@ -548,7 +548,7 @@ html,body,button,a,input,label,select,textarea{touch-action:manipulation}
         <input type="file" id="importar" accept=".json,application/json" hidden>
       </div>
       <p class="note iomsg" id="ioMsg" hidden></p>
-      <p class="note"><span id="modo">Carregando…</span> · <span class="ver">Versão 67</span></p>
+      <p class="note"><span id="modo">Carregando…</span> · <span class="ver">Versão 68</span></p>
       <p class="note"><span id="upd"></span></p>
     </footer>
   </section>
@@ -671,7 +671,7 @@ function useLocal(){store=local;places=local.load();$("modo").textContent="Salvo
 const VCOD="lugares-viagem-codigo";
 const vgCod=(()=>{try{const c=localStorage.getItem(VCOD)||"";return /^[a-z0-9]{12,40}$/.test(c)?c:""}catch(e){return""}})();
 /* numa viagem compartilhada, a cópia no aparelho e a fila de alterações são só daquela viagem */
-const CACHE=vgCod?"lugares-viagem-cache-"+vgCod:"lugares-cache-v1",PEND=vgCod?"lugares-viagem-pend-"+vgCod:"lugares-pendentes-v1";
+const SOLTOS="lugares-viagem-soltos-"+vgCod,CACHE=vgCod?"lugares-viagem-cache-"+vgCod:"lugares-cache-v1",PEND=vgCod?"lugares-viagem-pend-"+vgCod:"lugares-pendentes-v1";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"null")??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let pend=lsGet(PEND,{}),server=null,col=null,flushing=false,synced=false;
@@ -1855,7 +1855,9 @@ let conciliado=false;
 function conciliar(){if(conciliado)return;conciliado=true;
   const srv=new Map((server||[]).map(p=>[p.id,p])),meus=new Set(places.map(p=>p.id)),sem=o=>{const{dia:_,...q}=o;return JSON.stringify(q)};
   for(const p of places){const e=espelho(p),a=srv.get(p.id);if(!a||sem(a)!==sem(e))queue(p.id,{op:"put",p:e})}
-  for(const a of server||[])if(a.autor===EU&&!meus.has(a.id))queue(a.id,{op:"del"})}
+  /* os que você tirou com "Limpar roteiros" ficam na viagem */
+  const soltos=new Set(lsGet(SOLTOS,[]));
+  for(const a of server||[])if(a.autor===EU&&!meus.has(a.id)&&!soltos.has(a.id))queue(a.id,{op:"del"})}
 async function startViagem(){
   places=local.load();
   store={async put(p){await local.put(p);queue(p.id,{op:"put",p:espelho(p)})},async del(id){await local.del(id);if(vLista.some(x=>x.id===id&&x.autor===EU))queue(id,{op:"del"})}};
@@ -1894,7 +1896,7 @@ function entrarViagem(c,criar){if(!meuNome()&&!pedirNome())try{localStorage.setI
 /* sair: a viagem some deste aparelho e fica só a sua lista pessoal */
 function sairViagem(){const n=Object.keys(pend).length;
   if(!confirm((n?`Ainda há ${n} ${n===1?"alteração":"alterações"} sem enviar, que vão se perder. `:"")+"Sair desta viagem? Os lugares da viagem compartilhada serão apagados deste aparelho e fica só a sua lista. Para os outros, a viagem continua igual."))return;
-  try{for(const k of[CACHE,PEND,VCOD,RNOMES_V])localStorage.removeItem(k)}catch(e){}
+  try{for(const k of[CACHE,PEND,VCOD,RNOMES_V,SOLTOS])localStorage.removeItem(k)}catch(e){}
   try{indexedDB.databases?.().then(l=>l.filter(d=>/firestore/i.test(d.name||"")).forEach(d=>indexedDB.deleteDatabase(d.name))).catch(()=>{})}catch(e){}
   setTimeout(()=>location.replace(location.pathname),300)}
 function abrirVgs(msg){const el=$("vgs");el.hidden=false;
@@ -1956,13 +1958,15 @@ function htmlJuntos(){if(!vLista.length)return vazioV("A viagem ainda não tem l
 
 /* ---------- limpar roteiros e limpar dias ---------- */
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-limpa]");if(!b)return;
-  if(b.dataset.limpa==="rot"){const n=places.filter(p=>rotDe(p)).length;
-    if(!confirm(`Limpar os roteiros? ${n?`Os ${n} ${n===1?"lugar sai":"lugares saem"} dos roteiros criados por você e `:""}os nomes que você deu voltam a ser automáticos. Os lugares continuam na lista.`))return;
+  if(b.dataset.limpa==="rot"){const n=places.length;
+    if(!confirm(`Limpar os roteiros? ${n?`${n===1?"O lugar salvo":`Os ${n} lugares salvos`} neste aparelho ${n===1?"será apagado":"serão apagados"} e `:""}os nomes que você deu aos roteiros voltam a ser automáticos.${vgCod&&n?" Na viagem compartilhada eles continuam para os outros.":""}`))return;
     try{localStorage.removeItem(RNOMES)}catch(er){}
-    try{for(const p of places.filter(p=>rotDe(p))){const{roteiro:_,...q}=p;await store.put(q)}}catch(er){}
+    if(vgCod&&n)try{localStorage.setItem(SOLTOS,JSON.stringify([...new Set([...lsGet(SOLTOS,[]),...places.map(p=>p.id)])]))}catch(er){}
+    places=[];local.save();
     criarRot=null;renRot=null;render();return}
-  if(b.dataset.limpa==="dias"){const l=L().filter(p=>p.dia);if(!l.length)return;
-    if(!confirm(`Limpar os dias? ${l.length} ${l.length===1?"lugar sai":"lugares saem"} dos dias${vgCod?" para todos da viagem":""}. As datas da viagem continuam.`))return;
+  if(b.dataset.limpa==="dias"){const l=L().filter(p=>p.dia&&(!vgCod||p.autor===EU));
+    if(!l.length){autoMsg=vgCod?"Nenhum lugar seu está num dia.":"Nenhum lugar está num dia.";render();return}
+    if(!confirm(`Limpar os dias? ${l.length} ${vgCod?(l.length===1?"lugar seu sai":"lugares seus saem"):(l.length===1?"lugar sai":"lugares saem")} dos dias.${vgCod?" Os lugares dos outros continuam onde estão.":""} As datas da viagem continuam.`))return;
     autoDesfaz=l.map(p=>({id:p.id,dia:p.dia}));
     try{for(const p of l){const{dia:_,...q}=p;await S().put(q)}}catch(er){}
     autoMsg=`Dias limpos: ${l.length} ${l.length===1?"lugar voltou":"lugares voltaram"} para “Ainda sem dia”.`;render()}});
