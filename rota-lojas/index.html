@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rota das lojas · Fan Palm Way</title>
+<meta name="claude:search" content="Aplicativo para montar uma rota de compras em Orlando e Kissimmee. Você escolhe as lojas, ele coloca na ordem mais curta a partir de 8169 Fan Palm Way e abre o trajeto no Google Maps. Visual de placa de rodovia americana, em verde e amarelo. Parecido com um planejador de errands ou otimizador de rotas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--sign:#0E5A3C;--sign-deep:#0A3F2B;--road:#E8EBE8;--ink:#14201A;--mute:#5B6A62;--yellow:#FFCB1F;--white:#fff;--line:#C9D0CB;
+--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:Barlow,system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--road);color:var(--ink);font:400 16px/1.45 var(--body);-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.sign{background:var(--sign);color:var(--white);padding:22px 18px 20px;position:relative}
+.sign::before{content:"";position:absolute;inset:8px;border:2px solid var(--white);border-radius:10px;pointer-events:none}
+.sign .in{max-width:640px;margin:0 auto;padding:6px 10px}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin:0 0 4px}
+h1{font:700 clamp(40px,11vw,60px)/.92 var(--display);text-transform:uppercase;margin:0;letter-spacing:.01em}
+.from{margin:10px 0 0;font:500 15px var(--body);display:flex;gap:8px;align-items:baseline}
+.from b{font:600 12px var(--mono);background:var(--yellow);color:var(--ink);padding:2px 6px;border-radius:3px;letter-spacing:.04em}
+</style>
+<header class="sign"><div class="in">
+  <p class="eyebrow">Orlando · Kissimmee</p>
+  <h1>Rota das lojas</h1>
+  <p class="from"><b>SAÍDA</b><span>8169 Fan Palm Way</span></p>
+</div></header>
+
+<style>
+main{max-width:640px;margin:0 auto;padding:20px 16px 56px}
+h2{font:700 24px/1 var(--display);text-transform:uppercase;letter-spacing:.02em;margin:28px 0 10px}
+.add{display:flex;gap:8px}
+.add input{flex:1;min-width:0;font:500 17px var(--body);padding:13px 14px;border:2px solid var(--ink);border-radius:8px;background:var(--white);color:var(--ink)}
+.btn{font:700 18px var(--display);text-transform:uppercase;letter-spacing:.04em;border:2px solid var(--ink);background:var(--ink);color:var(--white);border-radius:8px;padding:0 18px;cursor:pointer;min-height:48px}
+.btn.y{background:var(--yellow);color:var(--ink)}
+.btn:focus-visible,input:focus-visible,.chip button:focus-visible,.q:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;box-shadow:0 0 0 5px var(--ink)}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.q{font:500 14px var(--body);border:1.5px solid var(--line);background:var(--white);border-radius:99px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+.q:hover{border-color:var(--ink)}
+.q[disabled]{opacity:.4;cursor:default}
+.custom{margin-top:12px;padding:12px;border:2px dashed var(--ink);border-radius:8px;background:var(--white)}
+.custom[hidden]{display:none}
+.custom p{margin:0 0 8px;font-size:15px}
+.custom .add input{font-size:15px;font-family:var(--mono)}
+.err{color:#A3200F;font-size:14px;margin:6px 0 0}
+.stops{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:flex;align-items:center;gap:2px;background:var(--sign);color:var(--white);border-radius:6px;padding:4px 4px 4px 12px;font-weight:600;font-size:15px}
+.chip button{background:none;border:0;color:var(--white);font-size:20px;line-height:1;cursor:pointer;padding:4px 8px;border-radius:4px}
+.empty{color:var(--mute);margin:12px 0 0}
+</style>
+<main>
+  <h2>Onde você quer ir?</h2>
+  <form class="add" id="f" autocomplete="off">
+    <input id="in" list="cat" placeholder="Florida Mall, Target, New Balance…" aria-label="Nome da loja ou lugar" enterkeyhint="done">
+    <button class="btn" type="submit">Incluir</button>
+  </form>
+  <datalist id="cat"></datalist>
+  <div class="quick" id="quick" aria-label="Atalhos"></div>
+  <div class="custom" id="custom" hidden>
+    <p id="customMsg"></p>
+    <form class="add" id="cf">
+      <input id="cin" placeholder="Cole o link do Maps ou 28.45, -81.39" aria-label="Link do Google Maps ou coordenadas">
+      <button class="btn" type="submit">Salvar</button>
+    </form>
+    <p class="err" id="cerr" hidden></p>
+  </div>
+  <ul class="stops" id="stops"></ul>
+  <p class="empty" id="empty">Nenhuma parada ainda. Inclua pelo menos uma loja.</p>
+
+  <section id="result" hidden>
+    <h2>Ordem sugerida</h2>
+    <label class="rt"><input type="checkbox" id="rt"> Voltar para casa no final</label>
+    <ol class="route" id="route"></ol>
+    <div class="total" id="total"></div>
+    <a class="btn y go" id="go" href="#" target="_blank" rel="noopener">Abrir no Google Maps</a>
+    <h2>Mapa esquemático</h2>
+    <svg id="map" viewBox="0 0 360 250" role="img" aria-label="Esquema da rota"></svg>
+    <p class="note">Distâncias estimadas em linha reta × 1,3, e tempo a ~28 mph. As posições das lojas são aproximadas: a ordem vale, mas confira o trajeto real no Maps.</p>
+  </section>
+</main>
+
+<style>
+.rt{display:flex;gap:8px;align-items:center;font-size:15px;margin:0 0 14px}
+.rt input{width:20px;height:20px;accent-color:var(--sign)}
+.route{list-style:none;margin:0;padding:0}
+.route li{position:relative;padding:0 0 18px 46px}
+.route li::before{content:"";position:absolute;left:15px;top:30px;bottom:-2px;border-left:4px dotted var(--sign)}
+.route li:last-child::before{display:none}
+.pin{position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--sign);color:var(--white);font:700 20px/34px var(--display);text-align:center;border:2px solid var(--white);box-shadow:0 0 0 2px var(--sign)}
+.pin.home{background:var(--yellow);color:var(--ink);border-radius:6px;box-shadow:0 0 0 2px var(--ink);border-color:var(--yellow);font-size:16px}
+.route .nm{font:700 22px/1.05 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.route .br{font-size:14px;color:var(--mute);margin-top:2px}
+.route .leg{font:500 13px var(--mono);margin-top:4px;color:var(--sign)}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:3px solid var(--ink);padding-top:10px;margin:2px 0 16px;font:500 14px var(--mono)}
+.total b{font:700 28px var(--display);letter-spacing:.02em}
+.go{display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:22px;min-height:56px}
+#map{width:100%;height:auto;background:var(--sign-deep);border-radius:10px;display:block}
+.note{font-size:13px;color:var(--mute);margin:12px 0 0}
+#map .rl{stroke-dasharray:6 6;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-12}}
+</style>
+
+<script>
+(function(){
+"use strict";
+var ORIGIN={lat:28.3085,lng:-81.6110,q:"8169 Fan Palm Way, Orlando, FL"};
+var M={
+ florida:{n:"The Florida Mall",lat:28.4478,lng:-81.3943,q:"The Florida Mall, Orlando, FL"},
+ millenia:{n:"The Mall at Millenia",lat:28.4857,lng:-81.4312,q:"The Mall at Millenia, Orlando, FL"},
+ ipo:{n:"Premium Outlets International Dr",lat:28.4718,lng:-81.4668,q:"Orlando International Premium Outlets, 4951 International Dr, Orlando, FL"},
+ vine:{n:"Premium Outlets Vineland",lat:28.3855,lng:-81.4965,q:"Orlando Vineland Premium Outlets, 8200 Vineland Ave, Orlando, FL"},
+ springs:{n:"Disney Springs",lat:28.3707,lng:-81.5156,q:"Disney Springs, Lake Buena Vista, FL"},
+ pointe:{n:"Pointe Orlando",lat:28.4338,lng:-81.4693,q:"Pointe Orlando, 9101 International Dr, Orlando, FL"},
+ wgv:{n:"Winter Garden Village",lat:28.5392,lng:-81.6168,q:"Winter Garden Village, Winter Garden, FL"}
+};
+function inMalls(name,keys){return keys.map(function(k){var m=M[k];return{label:m.n,lat:m.lat,lng:m.lng,q:name+" "+m.q}})}
+var CAT=[
+ {n:"Florida Mall",al:["the florida mall","florida mall"],c:[M.florida]},
+ {n:"Mall at Millenia",al:["millenia","the mall at millenia"],c:[M.millenia]},
+ {n:"Premium Outlets (International Dr)",al:["premium outlets","international premium outlets","outlet"],c:[M.ipo]},
+ {n:"Premium Outlets (Vineland)",al:["vineland premium outlets","vineland outlets"],c:[M.vine]},
+ {n:"Disney Springs",al:["springs"],c:[M.springs]},
+ {n:"Pointe Orlando",al:["pointe"],c:[M.pointe]},
+ {n:"Winter Garden Village",al:["winter garden"],c:[M.wgv]},
+ {n:"Target",al:["target"],c:[
+   {label:"Super Target, Rolling Oaks Blvd",lat:28.3245,lng:-81.6040,q:"Target, 3200 Rolling Oaks Blvd, Kissimmee, FL 34747"},
+   {label:"Target, Hwy 192",lat:28.3360,lng:-81.5390,q:"Target, 4795 W Irlo Bronson Memorial Hwy, Kissimmee, FL 34746"},
+   {label:"Target, Sand Lake Rd",lat:28.4490,lng:-81.4160,q:"Target, 880 Sand Lake Rd, Orlando, FL"}]},
+ {n:"New Balance",al:["newbalance","nb"],c:inMalls("New Balance",["florida","vine","ipo"])},
+ {n:"Uniqlo",al:[],c:inMalls("Uniqlo",["florida","millenia"])},
+ {n:"Levi's",al:["levis","levi"],c:inMalls("Levi's",["florida","vine","ipo"])},
+ {n:"Abercrombie & Fitch",al:["abercrombie"],c:inMalls("Abercrombie & Fitch",["florida","millenia"])},
+ {n:"Polo Ralph Lauren",al:["polo","ralph lauren"],c:inMalls("Polo Ralph Lauren",["millenia","vine","ipo"])},
+ {n:"Nike",al:[],c:inMalls("Nike",["florida","vine","ipo"])},
+ {n:"Apple Store",al:["apple"],c:inMalls("Apple Store",["florida","millenia","springs"])}
+];
+var QUICK=["Florida Mall","Target","New Balance","Uniqlo","Levi's","Abercrombie & Fitch","Polo Ralph Lauren","Disney Springs"];
+
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function norm(s){return s.toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
+
+var stops=[];       // {name, cands:[{label,lat,lng,q}]}
+var roundTrip=false, pending=null;
+try{var sv=JSON.parse(localStorage.getItem("rota-lojas")||"null");if(sv&&Array.isArray(sv.stops)){stops=sv.stops;roundTrip=!!sv.rt}}catch(e){}
+function save(){try{localStorage.setItem("rota-lojas",JSON.stringify({stops:stops,rt:roundTrip}))}catch(e){}}
+
+function find(text){
+  var t=norm(text);if(!t)return null;
+  for(var i=0;i<CAT.length;i++){var e=CAT[i];if(norm(e.n)===t||e.al.some(function(a){return norm(a)===t}))return e}
+  for(var j=0;j<CAT.length;j++){var f=CAT[j];if(norm(f.n).indexOf(t)===0||norm(f.n).indexOf(t)>-1&&t.length>3)return f}
+  return null;
+}
+function has(n){return stops.some(function(s){return s.name===n})}
+
+function km(a,b){var R=3958.8,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lng-a.lng)*r;
+  var h=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)*Math.sin(dn/2);
+  return 2*R*Math.asin(Math.sqrt(h))}  // miles, straight line
+
+function plan(){
+  var n=stops.length;if(!n)return null;
+  var best={d:Infinity,seq:null};
+  if(n<=9){
+    (function dfs(pos,left,seq,d){
+      if(d>=best.d)return;
+      if(!left.length){var tot=d+(roundTrip?km(pos,ORIGIN):0);if(tot<best.d){best={d:tot,seq:seq.slice()}}return}
+      for(var k=0;k<left.length;k++){
+        var i=left[k],rest=left.filter(function(x){return x!==i});
+        for(var c=0;c<stops[i].cands.length;c++){
+          var cd=stops[i].cands[c];seq.push([i,c]);dfs(cd,rest,seq,d+km(pos,cd));seq.pop();
+        }
+      }
+    })(ORIGIN,stops.map(function(_,i){return i}),[],0);
+  }else{
+    var left=stops.map(function(_,i){return i}),pos=ORIGIN,seq=[],d=0;
+    while(left.length){var bi=-1,bc=0,bd=Infinity;
+      left.forEach(function(i){stops[i].cands.forEach(function(cd,c){var x=km(pos,cd);if(x<bd){bd=x;bi=i;bc=c}})});
+      seq.push([bi,bc]);d+=bd;pos=stops[bi].cands[bc];left=left.filter(function(x){return x!==bi})}
+    best={d:d,seq:seq};
+  }
+  var pts=best.seq.map(function(s){var cd=stops[s[0]].cands[s[1]];return{name:stops[s[0]].name,c:cd}});
+  var legs=[],prev=ORIGIN,tm=0,tmin=0;
+  pts.forEach(function(p){var m=km(prev,p.c)*1.3;legs.push({m:m,min:m/28*60});tm+=m;tmin+=m/28*60;prev=p.c});
+  if(roundTrip){var mb=km(prev,ORIGIN)*1.3;legs.push({m:mb,min:mb/28*60,back:true});tm+=mb;tmin+=mb/28*60}
+  return{pts:pts,legs:legs,mi:tm,min:tmin};
+}
+
+function fmtMin(x){x=Math.max(1,Math.round(x/1)*1);if(x<60)return x+" min";return Math.floor(x/60)+" h "+(x%60?(x%60)+" min":"")}
+
+function render(){
+  // chips
+  var ul=$("stops");ul.innerHTML="";
+  stops.forEach(function(s,i){var li=document.createElement("li");li.className="chip";
+    li.innerHTML="<span>"+esc(s.name)+"</span><button type=\"button\" aria-label=\"Remover "+esc(s.name)+"\">×</button>";
+    li.querySelector("button").onclick=function(){stops.splice(i,1);save();render()};ul.appendChild(li)});
+  $("empty").hidden=stops.length>0;
+  // quick
+  var q=$("quick");q.innerHTML="";
+  QUICK.forEach(function(n){var b=document.createElement("button");b.type="button";b.className="q";b.textContent="+ "+n;b.disabled=has(n);
+    b.onclick=function(){addByName(n)};q.appendChild(b)});
+  var r=plan();$("result").hidden=!r;
+  $("rt").checked=roundTrip;
+  if(!r)return;
+  var h='<li><span class="pin home" aria-hidden="true">SAÍ</span><div class="nm">Casa</div><div class="br">8169 Fan Palm Way</div></li>';
+  r.pts.forEach(function(p,i){var L=r.legs[i];
+    h+='<li><span class="pin">'+(i+1)+'</span><div class="nm">'+esc(p.name)+'</div>'+
+       (p.c.label&&p.c.label!==p.name?'<div class="br">'+esc(p.c.label)+'</div>':'')+
+       '<div class="leg">'+L.m.toFixed(1)+' mi · ~'+fmtMin(L.min)+'</div></li>'});
+  if(roundTrip){var B=r.legs[r.legs.length-1];
+    h+='<li><span class="pin home" aria-hidden="true">FIM</span><div class="nm">De volta em casa</div><div class="leg">'+B.m.toFixed(1)+' mi · ~'+fmtMin(B.min)+'</div></li>'}
+  $("route").innerHTML=h;
+  $("total").innerHTML='<span>TOTAL ESTIMADO</span><b>'+r.mi.toFixed(1)+' mi · ~'+fmtMin(r.min)+'</b>';
+  // maps link
+  var qs=r.pts.map(function(p){return p.c.q});
+  var dest=roundTrip?ORIGIN.q:qs[qs.length-1], wp=roundTrip?qs:qs.slice(0,-1);
+  var url="https://www.google.com/maps/dir/?api=1&travelmode=driving&origin="+encodeURIComponent(ORIGIN.q)+"&destination="+encodeURIComponent(dest)+
+    (wp.length?"&waypoints="+encodeURIComponent(wp.join("|")):"");
+  $("go").href=url;
+  drawMap(r);
+}
+
+function drawMap(r){
+  var W=360,H=250,P=30,pts=[ORIGIN].concat(r.pts.map(function(p){return p.c}));if(roundTrip)pts.push(ORIGIN);
+  var la=pts.map(function(p){return p.lat}),ln=pts.map(function(p){return p.lng});
+  var minA=Math.min.apply(0,la),maxA=Math.max.apply(0,la),minN=Math.min.apply(0,ln),maxN=Math.max.apply(0,ln);
+  var k=Math.cos(((minA+maxA)/2)*Math.PI/180),w=Math.max((maxN-minN)*k,.01),hh=Math.max(maxA-minA,.01);
+  var s=Math.min((W-2*P)/w,(H-2*P)/hh),ox=(W-w*s)/2,oy=(H-hh*s)/2;
+  function X(p){return ox+(p.lng-minN)*k*s}function Y(p){return oy+(maxA-p.lat)*s}
+  var g="";for(var x=0;x<=W;x+=30)g+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="'+H+'" stroke="#fff" stroke-opacity=".07"/>';
+  for(var y=0;y<=H;y+=30)g+='<line x1="0" y1="'+y+'" x2="'+W+'" y2="'+y+'" stroke="#fff" stroke-opacity=".07"/>';
+  var line=pts.map(function(p){return X(p).toFixed(1)+","+Y(p).toFixed(1)}).join(" ");
+  var m=g+'<polyline class="rl" points="'+line+'" fill="none" stroke="#FFCB1F" stroke-width="3" stroke-linejoin="round"/>';
+  m+='<rect x="'+(X(ORIGIN)-8)+'" y="'+(Y(ORIGIN)-8)+'" width="16" height="16" rx="3" fill="#FFCB1F" stroke="#0A3F2B" stroke-width="2"/>';
+  r.pts.forEach(function(p,i){var cx=X(p.c),cy=Y(p.c);
+    m+='<circle cx="'+cx+'" cy="'+cy+'" r="11" fill="#fff"/><text x="'+cx+'" y="'+(cy+5)+'" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="16" fill="#0E5A3C">'+(i+1)+'</text>'});
+  $("map").innerHTML=m;
+}
+
+function addStop(name,cands){if(has(name))return;stops.push({name:name,cands:cands});save();render()}
+function addByName(text){
+  var e=find(text);
+  if(e){addStop(e.n,e.c);return true}
+  pending=text.trim();
+  $("customMsg").textContent="Ainda não conheço “"+pending+"”. Cole o link dele no Google Maps, ou as coordenadas (latitude, longitude), para eu encaixar na rota.";
+  $("custom").hidden=false;$("cerr").hidden=true;$("cin").value="";$("cin").focus();
+  return false;
+}
+function parseCoords(t){
+  var m=t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||t.match(/(?:^|[^\d.-])(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)/);
+  if(!m)return null;var a=+m[1],b=+m[2];
+  if(Math.abs(a)>90||Math.abs(b)>180)return null;return{lat:a,lng:b}}
+
+$("f").onsubmit=function(e){e.preventDefault();var v=$("in").value.trim();if(!v)return;
+  if(addByName(v))$("in").value="";};
+$("cf").onsubmit=function(e){e.preventDefault();var c=parseCoords($("cin").value);
+  if(!c){$("cerr").textContent="Não achei coordenadas nesse texto. Links curtos (maps.app.goo.gl) não servem: abra o link e copie o endereço completo da barra do navegador.";$("cerr").hidden=false;return}
+  addStop(pending,[{label:pending,lat:c.lat,lng:c.lng,q:c.lat+","+c.lng}]);
+  $("custom").hidden=true;$("in").value="";pending=null;};
+$("rt").onchange=function(){roundTrip=this.checked;save();render()};
+
+var dl=$("cat");CAT.forEach(function(e){var o=document.createElement("option");o.value=e.n;dl.appendChild(o)});
+if(!stops.length){["Florida Mall","Target","New Balance"].forEach(function(n){var e=find(n);stops.push({name:e.n,cands:e.c})})}
+render();
+})();
+</script>
+</body>
+</html>
