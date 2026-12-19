@@ -133,7 +133,8 @@ var CAT=[
    {label:"Super Target, Rolling Oaks Blvd",lat:28.3245,lng:-81.6040,q:"Target, 3200 Rolling Oaks Blvd, Kissimmee, FL 34747"},
    {label:"Target, Hwy 192",lat:28.3360,lng:-81.5390,q:"Target, 4795 W Irlo Bronson Memorial Hwy, Kissimmee, FL 34746"},
    {label:"Target, Sand Lake Rd",lat:28.4490,lng:-81.4160,q:"Target, 880 Sand Lake Rd, Orlando, FL"}]},
- {n:"New Balance",al:["newbalance","nb"],c:inMalls("New Balance",["florida","vine","ipo"])},
+ {n:"New Balance",al:["newbalance","nb"],c:[{label:"Factory Store, US 192 (Kissimmee)",lat:28.3340,lng:-81.5500,q:"New Balance Factory Store, 5881 US-192, Kissimmee, FL 34746"}].concat(inMalls("New Balance",["florida","vine","ipo"]))},
+ {n:"Trader Joe's",al:["trader joes","trader joe","tj"],c:[{label:"Dr. Phillips, Sand Lake Rd",lat:28.4536,lng:-81.4900,q:"Trader Joe's, 8323 Sand Lake Rd, Orlando, FL 32819"}]},
  {n:"Uniqlo",al:[],c:inMalls("Uniqlo",["florida","millenia"])},
  {n:"Levi's",al:["levis","levi"],c:inMalls("Levi's",["florida","vine","ipo"])},
  {n:"Abercrombie & Fitch",al:["abercrombie"],c:inMalls("Abercrombie & Fitch",["florida","millenia"])},
@@ -141,7 +142,7 @@ var CAT=[
  {n:"Nike",al:[],c:inMalls("Nike",["florida","vine","ipo"])},
  {n:"Apple Store",al:["apple"],c:inMalls("Apple Store",["florida","millenia","springs"])}
 ];
-var QUICK=["Florida Mall","Target","New Balance","Uniqlo","Levi's","Abercrombie & Fitch","Polo Ralph Lauren","Disney Springs"];
+var QUICK=["Florida Mall","Target","New Balance","Trader Joe's","Uniqlo","Levi's","Abercrombie & Fitch","Polo Ralph Lauren","Disney Springs"];
 
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -266,7 +267,8 @@ $("cf").onsubmit=function(e){e.preventDefault();var c=parseCoords($("cin").value
 $("rt").onchange=function(){roundTrip=this.checked;save();render()};
 
 var dl=$("cat");CAT.forEach(function(e){var o=document.createElement("option");o.value=e.n;dl.appendChild(o)});
-if(!stops.length){["Florida Mall","Target","New Balance"].forEach(function(n){var e=find(n);stops.push({name:e.n,cands:e.c})})}
+stops.forEach(function(s){var e=find(s.name);if(e&&e.n===s.name)s.cands=e.c});
+if(!stops.length){["Florida Mall","Target","New Balance","Trader Joe's"].forEach(function(n){var e=find(n);stops.push({name:e.n,cands:e.c})})}
 render();
 })();
 </script>
